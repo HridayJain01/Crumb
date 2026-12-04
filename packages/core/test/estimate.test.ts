@@ -123,7 +123,7 @@ describe('buildItemFromAi', () => {
   it('unknown food with plausible AI nutrition → Low, labelled as an AI estimate', () => {
     const item = buildItemFromAi(
       ai({
-        name: 'quinoa tabbouleh',
+        name: 'lebanese tabbouleh',
         unit: 'bowl',
         identification: 'medium',
         per100g: { kcal: 140, proteinG: 4, carbsG: 20, fatG: 5 },
