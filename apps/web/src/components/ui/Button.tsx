@@ -5,17 +5,18 @@ type Variant = 'primary' | 'secondary' | 'soft' | 'ghost' | 'danger';
 type Size = 'sm' | 'md' | 'lg';
 
 const VARIANTS: Record<Variant, string> = {
-  primary: 'bg-primary text-white shadow-float hover:bg-primary-strong active:scale-[0.98]',
-  secondary: 'bg-teal text-white hover:brightness-95 active:scale-[0.98]',
-  soft: 'bg-primary-soft text-primary-ink hover:brightness-[0.97] active:scale-[0.98]',
+  primary: 'bg-ink text-white hover:bg-black active:scale-[0.98]',
+  secondary:
+    'bg-surface text-ink ring-1 ring-inset ring-line hover:ring-[#c9cdd2] active:scale-[0.98]',
+  soft: 'bg-surface-2 text-ink hover:bg-[#e4e8ec] active:scale-[0.98]',
   ghost: 'bg-transparent text-ink hover:bg-surface-2',
   danger: 'bg-danger text-white hover:brightness-95 active:scale-[0.98]',
 };
 
 const SIZES: Record<Size, string> = {
-  sm: 'h-9 px-3 text-sm gap-1.5',
+  sm: 'h-9 px-3.5 text-[14px] gap-1.5',
   md: 'h-11 px-4 text-[15px] gap-2',
-  lg: 'h-14 px-6 text-base gap-2',
+  lg: 'h-13 px-6 text-[16px] gap-2',
 };
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
@@ -43,7 +44,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
   return (
     <button
       ref={ref}
-      className={`inline-flex items-center justify-center rounded-full font-bold transition duration-150 disabled:opacity-50 disabled:pointer-events-none ${VARIANTS[variant]} ${SIZES[size]} ${block ? 'w-full' : ''} ${className}`}
+      className={`inline-flex items-center justify-center rounded-full font-semibold transition duration-150 disabled:opacity-50 disabled:pointer-events-none ${VARIANTS[variant]} ${SIZES[size]} ${block ? 'w-full' : ''} ${className}`}
       disabled={disabled || loading}
       aria-busy={loading || undefined}
       {...rest}

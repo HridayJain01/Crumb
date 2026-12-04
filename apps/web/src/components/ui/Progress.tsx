@@ -9,7 +9,9 @@ export function ProgressRing({
   color = 'var(--color-kcal)',
   children,
   label,
+  className = '',
 }: {
+  className?: string;
   value: number;
   target: number;
   size?: number;
@@ -25,7 +27,7 @@ export function ProgressRing({
   const over = Math.min(Math.max(ratio - 1, 0), 1);
   return (
     <div
-      className="relative shrink-0"
+      className={`relative shrink-0 ${className}`}
       style={{ width: size, height: size }}
       role="img"
       aria-label={label}
@@ -56,7 +58,7 @@ export function ProgressRing({
             cy={size / 2}
             r={r}
             fill="none"
-            stroke="var(--color-primary-strong)"
+            stroke="var(--color-primary-ink)"
             strokeWidth={stroke}
             strokeLinecap="round"
             strokeDasharray={`${c * over} ${c}`}
@@ -65,57 +67,6 @@ export function ProgressRing({
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
         {children}
-      </div>
-    </div>
-  );
-}
-
-export function MacroBar({
-  label,
-  value,
-  target,
-  unit = 'g',
-  color,
-  emphasis,
-}: {
-  label: string;
-  value: number;
-  target: number;
-  unit?: string;
-  color: string;
-  emphasis?: boolean;
-}) {
-  const pctValue = target > 0 ? Math.min(100, (value / target) * 100) : 0;
-  return (
-    <div>
-      <div className="mb-1 flex items-baseline justify-between gap-2">
-        <span className={`text-[13px] font-bold ${emphasis ? 'text-ink' : 'text-muted'}`}>
-          {label}
-        </span>
-        <span className="text-[13px] font-bold tabular text-ink">
-          {Math.round(value)}
-          <span className="text-muted">
-            {' '}
-            / ~{Math.round(target)} {unit}
-          </span>
-        </span>
-      </div>
-      <div
-        className={`${emphasis ? 'h-3' : 'h-2'} overflow-hidden rounded-full bg-surface-2`}
-        role="progressbar"
-        aria-label={label}
-        aria-valuenow={Math.round(value)}
-        aria-valuemin={0}
-        aria-valuemax={Math.round(target)}
-      >
-        <div
-          className="h-full rounded-full"
-          style={{
-            width: `${pctValue}%`,
-            background: color,
-            transition: 'width 600ms cubic-bezier(0.2,0.8,0.2,1)',
-          }}
-        />
       </div>
     </div>
   );

@@ -27,16 +27,16 @@ export function Sheet({
       repositionInputs={false}
     >
       <Drawer.Portal>
-        <Drawer.Overlay className="fixed inset-0 z-40 bg-ink/40 backdrop-blur-[2px]" />
+        <Drawer.Overlay className="fixed inset-0 z-40 bg-ink/40" />
         <Drawer.Content
           className="fixed inset-x-0 bottom-0 z-50 mx-auto flex max-h-[92dvh] max-w-lg flex-col rounded-t-sheet bg-bg outline-none"
           aria-describedby={description ? undefined : undefined}
         >
           <Drawer.Handle className="mx-auto mt-3 mb-1 !h-1.5 !w-12 !rounded-full !bg-line" />
           <div className="px-5 pt-2 pb-3">
-            <Drawer.Title className="text-xl font-extrabold">{title}</Drawer.Title>
+            <Drawer.Title className="text-xl font-semibold">{title}</Drawer.Title>
             {description ? (
-              <Drawer.Description className="mt-0.5 text-sm font-semibold text-muted">
+              <Drawer.Description className="mt-0.5 text-sm font-normal text-muted">
                 {description}
               </Drawer.Description>
             ) : (

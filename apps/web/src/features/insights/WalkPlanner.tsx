@@ -46,7 +46,7 @@ function LoopSketch({ route }: { route: RouteOption }) {
     pts.map((p, i) => `${i ? 'L' : 'M'}${sx(p.lng).toFixed(1)},${sy(p.lat).toFixed(1)}`).join(' ') +
     ' Z';
   return (
-    <svg viewBox="0 0 300 140" className="h-36 w-full rounded-2xl bg-teal-soft" aria-hidden>
+    <svg viewBox="0 0 300 140" className="h-36 w-full rounded-control bg-teal-soft" aria-hidden>
       <path
         d={d}
         fill="none"
@@ -70,11 +70,11 @@ function LoopSketch({ route }: { route: RouteOption }) {
 
 function RouteCard({ route }: { route: RouteOption }) {
   return (
-    <div className="rounded-card bg-surface p-3 shadow-card">
+    <div className="rounded-card bg-surface p-3">
       {EMBED_KEY ? (
         <iframe
           title={`Map preview: ${route.label}`}
-          className="h-44 w-full rounded-2xl border-0"
+          className="h-44 w-full rounded-control border-0"
           loading="lazy"
           referrerPolicy="no-referrer-when-downgrade"
           src={mapsEmbedUrl(EMBED_KEY, route.origin, route.waypoints)}
@@ -84,8 +84,8 @@ function RouteCard({ route }: { route: RouteOption }) {
       )}
       <div className="mt-3 flex items-start justify-between gap-2">
         <div>
-          <p className="text-[16px] font-extrabold">🚶 {route.label}</p>
-          <p className="text-[14px] font-bold text-muted tabular">
+          <p className="text-[16px] font-semibold">🚶 {route.label}</p>
+          <p className="text-[14px] font-medium text-muted tabular">
             ~{route.distanceKm} km · ~{route.durationMin} min · ~
             {formatRange(route.kcal.low, route.kcal.high)} extra kcal
           </p>
@@ -95,7 +95,7 @@ function RouteCard({ route }: { route: RouteOption }) {
         </Pill>
       </div>
       {route.warnings.map((w) => (
-        <p key={w} className="mt-2 flex items-start gap-1.5 text-[12px] font-bold text-warning">
+        <p key={w} className="mt-2 flex items-start gap-1.5 text-[12px] font-medium text-warning">
           <TriangleAlert className="mt-0.5 size-3.5 shrink-0" aria-hidden /> {w}
         </p>
       ))}
@@ -103,7 +103,7 @@ function RouteCard({ route }: { route: RouteOption }) {
         href={route.mapsUrl}
         target="_blank"
         rel="noreferrer"
-        className="mt-3 inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-teal font-bold text-white transition active:scale-[0.98]"
+        className="mt-3 inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-teal font-medium text-white transition active:scale-[0.98]"
       >
         <Navigation className="size-5" aria-hidden /> Open in Google Maps
         <ExternalLink className="size-4 opacity-80" aria-hidden />
@@ -189,7 +189,7 @@ export function WalkPlanner({
           ]}
         />
         <div className="flex items-center justify-between">
-          <span className="text-[15px] font-extrabold">
+          <span className="text-[15px] font-semibold">
             {mode === 'time' ? 'Minutes' : 'Extra kcal'}
           </span>
           {mode === 'time' ? (
@@ -224,11 +224,11 @@ export function WalkPlanner({
             { value: 'brisk', label: 'Brisk' },
           ]}
         />
-        <div className="rounded-2xl bg-teal-soft p-3 text-teal">
-          <p className="text-[18px] font-black tabular">
+        <div className="rounded-control bg-teal-soft p-3 text-teal">
+          <p className="text-[18px] font-bold tabular">
             ~{plan.distanceKm} km · ~{plan.durationMin} min
           </p>
-          <p className="text-[13px] font-bold">
+          <p className="text-[13px] font-medium">
             ≈ {formatRange(plan.low, plan.high)} extra kcal for you. Estimated from your weight and
             pace.
           </p>
@@ -243,11 +243,11 @@ export function WalkPlanner({
         >
           Find routes near me
         </Button>
-        <p className="text-center text-[12px] font-semibold text-muted">
+        <p className="text-center text-[12px] font-normal text-muted">
           Your location is used once to plan the loop and is never stored.
         </p>
         {error && (
-          <p className="rounded-2xl bg-warning-soft p-3 text-[14px] font-bold text-warning">
+          <p className="rounded-control bg-warning-soft p-3 text-[14px] font-medium text-warning">
             {error}
           </p>
         )}
@@ -256,7 +256,7 @@ export function WalkPlanner({
             {routes.map((r) => (
               <RouteCard key={r.id} route={r} />
             ))}
-            <p className="text-[12px] font-semibold text-muted">{WALK_DISCLAIMER}</p>
+            <p className="text-[12px] font-normal text-muted">{WALK_DISCLAIMER}</p>
           </div>
         )}
       </div>

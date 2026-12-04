@@ -46,30 +46,30 @@ export function ActivityCard({
         <button
           type="button"
           onClick={() => setStepsOpen(true)}
-          className="rounded-2xl bg-surface-2 p-3 text-left transition active:scale-[0.98]"
+          className="rounded-control bg-surface-2 p-3 text-left transition active:scale-[0.98]"
           aria-label={`Steps today: ${summary.steps}. Tap to update.`}
         >
-          <span className="block text-[26px] font-black leading-none tabular">
+          <span className="block text-[26px] font-bold leading-none tabular">
             {summary.steps ? summary.steps.toLocaleString('en-IN') : '—'}
           </span>
-          <span className="mt-1 block text-[13px] font-bold text-muted">
+          <span className="mt-1 block text-[13px] font-medium text-muted">
             {summary.steps ? 'steps' : 'Add steps'}
           </span>
         </button>
-        <div className="rounded-2xl bg-teal-soft p-3">
-          <span className="block text-[26px] font-black leading-none text-teal tabular">
+        <div className="rounded-control bg-teal-soft p-3">
+          <span className="block text-[26px] font-bold leading-none text-teal tabular">
             {summary.activeKcal > 0 ? approxKcal(summary.activeKcal) : '—'}
           </span>
-          <span className="mt-1 block text-[13px] font-bold text-teal">extra kcal moved</span>
+          <span className="mt-1 block text-[13px] font-medium text-teal">extra kcal moved</span>
         </div>
       </div>
       {workouts.length > 0 && (
         <ul className="mt-3 space-y-1.5">
           {workouts.map((w) => (
             <li key={w.id} className="flex items-center justify-between rounded-xl px-1 py-1">
-              <span className="text-[14px] font-extrabold">
+              <span className="text-[14px] font-semibold">
                 {w.label}
-                <span className="font-bold text-muted">
+                <span className="font-medium text-muted">
                   {' '}
                   · {w.durationMin ?? '?'} min · ~{formatRange(w.range.low, w.range.high)} kcal
                 </span>

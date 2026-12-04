@@ -9,14 +9,11 @@ export function Card({
   const tones = {
     default: 'bg-surface',
     warm: 'bg-surface-2',
-    teal: 'bg-teal-soft',
+    teal: 'bg-protein-soft',
     primary: 'bg-primary-soft',
   } as const;
   return (
-    <div
-      className={`rounded-card ${tones[tone]} p-4 shadow-card animate-fade-up ${className}`}
-      {...rest}
-    >
+    <div className={`rounded-card ${tones[tone]} p-5 ${className}`} {...rest}>
       {children}
     </div>
   );
@@ -38,8 +35,8 @@ export function CardHeader({
       <div className="flex items-center gap-2">
         {icon && <span className="text-muted">{icon}</span>}
         <div>
-          <h2 className="text-[17px] font-extrabold leading-tight">{title}</h2>
-          {subtitle && <p className="text-[13px] font-semibold text-muted">{subtitle}</p>}
+          <h2 className="text-[18px] font-semibold leading-tight tracking-[-0.01em]">{title}</h2>
+          {subtitle && <p className="mt-0.5 text-[14px] text-muted">{subtitle}</p>}
         </div>
       </div>
       {action}
@@ -49,8 +46,8 @@ export function CardHeader({
 
 export function SectionTitle({ children, action }: { children: ReactNode; action?: ReactNode }) {
   return (
-    <div className="mb-2 mt-6 flex items-center justify-between px-1">
-      <h2 className="text-[13px] font-extrabold uppercase tracking-wider text-muted">{children}</h2>
+    <div className="mb-3 mt-8 flex items-center justify-between px-1">
+      <h2 className="text-[20px] font-semibold tracking-[-0.01em]">{children}</h2>
       {action}
     </div>
   );

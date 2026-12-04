@@ -58,14 +58,14 @@ export function ItemRow({
   }
 
   return (
-    <li className="rounded-2xl bg-surface p-3 shadow-card animate-fade-up">
+    <li className="rounded-control bg-surface p-3">
       <div className="flex items-start gap-3">
         <span className="mt-0.5 text-[28px] leading-none" aria-hidden>
           {item.emoji}
         </span>
         <div className="min-w-0 flex-1">
           <div className="flex items-start justify-between gap-2">
-            <p className="text-[16px] font-extrabold leading-tight">{item.name}</p>
+            <p className="text-[16px] font-semibold leading-tight">{item.name}</p>
             <button
               type="button"
               onClick={onRemove}
@@ -76,11 +76,11 @@ export function ItemRow({
             </button>
           </div>
           {item.needsInput ? (
-            <p className="mt-0.5 text-[13px] font-bold text-danger">
+            <p className="mt-0.5 text-[13px] font-medium text-danger">
               Not sure what this is — tell me below.
             </p>
           ) : (
-            <p className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] font-bold text-muted">
+            <p className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] font-medium text-muted">
               <span className="text-ink tabular">{range === '0' ? '~0' : `~${range}`} kcal</span>
               <span aria-hidden>·</span>
               <span className="tabular">{Math.round(item.nutrition.proteinG)} g protein</span>
@@ -109,7 +109,7 @@ export function ItemRow({
                 onChange={(quantity) => onChange(recomputeItem(item, { quantity }))}
               />
             )}
-            <label className="relative inline-flex h-9 items-center rounded-chip bg-surface-2 pl-3 pr-7 text-[14px] font-extrabold">
+            <label className="relative inline-flex h-9 items-center rounded-chip bg-surface-2 pl-3 pr-7 text-[14px] font-semibold">
               <span className="sr-only">Unit</span>
               <select
                 value={item.unit}
@@ -153,16 +153,16 @@ export function ItemRow({
                   onChange={(e) => setGrams(e.target.value.replace(/\D/g, ''))}
                   onBlur={(e) => e.currentTarget.form?.requestSubmit()}
                   aria-label="Grams"
-                  className="w-14 bg-transparent text-[14px] font-extrabold outline-none tabular"
+                  className="w-14 bg-transparent text-[14px] font-semibold outline-none tabular"
                 />
-                <span className="text-[13px] font-bold text-muted">g</span>
+                <span className="text-[13px] font-medium text-muted">g</span>
               </form>
             ) : (
               !isWeight && (
                 <button
                   type="button"
                   onClick={() => setEditingGrams(true)}
-                  className="h-9 rounded-chip px-3 text-[13px] font-bold text-muted underline decoration-dotted underline-offset-4 hover:bg-surface-2"
+                  className="h-9 rounded-chip px-3 text-[13px] font-medium text-muted underline decoration-dotted underline-offset-4 hover:bg-surface-2"
                   aria-label={`About ${Math.round(item.grams)} grams. Tap to enter exact grams.`}
                 >
                   ~{Math.round(item.grams)} g
@@ -173,7 +173,7 @@ export function ItemRow({
               type="button"
               onClick={() => setOpen((o) => !o)}
               aria-expanded={open}
-              className="ml-auto h-9 rounded-chip px-2 text-[13px] font-extrabold text-primary-ink hover:bg-primary-soft"
+              className="ml-auto h-9 rounded-chip px-2 text-[13px] font-semibold text-primary-ink hover:bg-primary-soft"
             >
               {open ? 'Hide' : 'Why?'}
             </button>
@@ -181,13 +181,13 @@ export function ItemRow({
 
           {item.alternatives && item.alternatives.length > 0 && !item.basis.userChoseFood && (
             <div className="mt-2 flex flex-wrap items-center gap-1.5">
-              <span className="text-[12px] font-bold text-muted">Or was it:</span>
+              <span className="text-[12px] font-medium text-muted">Or was it:</span>
               {item.alternatives.map((alt) => (
                 <button
                   key={alt}
                   type="button"
                   onClick={() => pickAlternative(alt)}
-                  className="rounded-chip border border-line px-2.5 py-1 text-[12px] font-extrabold hover:border-primary"
+                  className="rounded-chip border border-line px-2.5 py-1 text-[12px] font-semibold hover:border-primary"
                 >
                   {alt}
                 </button>
@@ -196,7 +196,7 @@ export function ItemRow({
           )}
 
           {open && (
-            <ul className="mt-2 space-y-1 rounded-xl bg-surface-2 p-3 text-[13px] font-semibold text-muted">
+            <ul className="mt-2 space-y-1 rounded-xl bg-surface-2 p-3 text-[13px] font-normal text-muted">
               {item.assumptions.map((a) => (
                 <li key={a}>• {a}</li>
               ))}

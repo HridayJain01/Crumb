@@ -38,8 +38,10 @@ export function EnergyCard({
         <span className="flex items-center gap-2">
           <Scale className="size-5 text-muted" aria-hidden />
           <span>
-            <span className="block text-[17px] font-extrabold">Energy picture</span>
-            <span className="block text-[13px] font-bold text-muted">{headline} · approximate</span>
+            <span className="block text-[17px] font-semibold">Energy picture</span>
+            <span className="block text-[13px] font-medium text-muted">
+              {headline} · approximate
+            </span>
           </span>
         </span>
         <span className="flex items-center gap-2">
@@ -53,7 +55,7 @@ export function EnergyCard({
         </span>
       </button>
       {open && (
-        <dl className="mt-4 space-y-2 text-[14px] font-bold">
+        <dl className="mt-4 space-y-2 text-[14px] font-medium">
           <div className="flex justify-between">
             <dt className="text-muted">Food so far</dt>
             <dd className="tabular">
@@ -80,7 +82,7 @@ export function EnergyCard({
                 : `${approxKcal(Math.abs(b.kcal))} kcal ${inProgress && b.kcal < 0 ? 'under today’s estimated burn' : label.text}`}
             </dd>
           </div>
-          <p className="pt-1 text-[12px] font-semibold text-muted">
+          <p className="pt-1 text-[12px] font-normal text-muted">
             Burn = resting energy (BMR × 1.2 for an ordinary day) + steps beyond ~3,000 + logged
             workouts. It’s an estimate, not a measurement.
           </p>

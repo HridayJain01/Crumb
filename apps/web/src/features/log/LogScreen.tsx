@@ -104,9 +104,9 @@ export function LogScreen() {
   }
 
   return (
-    <div className="pb-6">
-      <h1 className="pt-2 text-[28px] font-black tracking-tight">What did you eat?</h1>
-      <p className="mb-4 text-[15px] font-semibold text-muted">
+    <div className="max-w-[860px] pb-6">
+      <h1 className="pt-2 text-[28px] font-bold tracking-[-0.02em]">What did you eat?</h1>
+      <p className="mb-4 text-[15px] font-normal text-muted">
         Snap it, say it or type it — I’ll do the counting.
       </p>
 
@@ -128,11 +128,11 @@ export function LogScreen() {
           rows={3}
           maxLength={1000}
           placeholder={`e.g. ${placeholder}`}
-          className="w-full resize-none bg-transparent text-[18px] font-bold leading-snug outline-none placeholder:text-muted"
+          className="w-full resize-none bg-transparent text-[18px] font-medium leading-snug outline-none placeholder:text-muted"
         />
-        {speech.error && <p className="mb-2 text-[13px] font-bold text-danger">{speech.error}</p>}
+        {speech.error && <p className="mb-2 text-[13px] font-medium text-danger">{speech.error}</p>}
         {polishing && (
-          <p className="mb-2 text-[13px] font-bold text-muted" role="status">
+          <p className="mb-2 text-[13px] font-medium text-muted" role="status">
             Sharpening what you said…
           </p>
         )}
@@ -188,16 +188,16 @@ export function LogScreen() {
                 key={`${s.kind}:${s.id}`}
                 type="button"
                 onClick={() => void flow.quickAdd(s.kind, s.id)}
-                className="flex shrink-0 items-center gap-2 rounded-2xl bg-surface px-3 py-2 text-left shadow-card transition active:scale-[0.97]"
+                className="flex shrink-0 items-center gap-2 rounded-control bg-surface px-3 py-2 text-left transition active:scale-[0.97]"
               >
                 <span className="text-2xl" aria-hidden>
                   {s.emoji}
                 </span>
                 <span>
-                  <span className="block max-w-40 truncate text-[14px] font-extrabold">
+                  <span className="block max-w-40 truncate text-[14px] font-semibold">
                     {s.label}
                   </span>
-                  <span className="block text-[12px] font-semibold text-muted">{s.subtitle}</span>
+                  <span className="block text-[12px] font-normal text-muted">{s.subtitle}</span>
                 </span>
               </button>
             ))}
@@ -209,7 +209,7 @@ export function LogScreen() {
         action={
           !searching && (
             <button
-              className="text-[13px] font-extrabold text-primary-ink"
+              className="text-[13px] font-semibold text-primary-ink"
               onClick={() => setSearching(true)}
             >
               <Search className="mr-1 inline size-4" aria-hidden />
@@ -230,7 +230,7 @@ export function LogScreen() {
           }}
         />
       ) : (
-        <p className="px-1 text-[14px] font-semibold text-muted">
+        <p className="px-1 text-[14px] font-normal text-muted">
           Prefer to pick exactly? Search Crumb’s food list — it works offline too.
         </p>
       )}

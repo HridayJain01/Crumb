@@ -21,9 +21,9 @@ function Analyzing({ preview }: { preview?: string }) {
   return (
     <div className="space-y-3" role="status" aria-live="polite">
       {preview && (
-        <img src={preview} alt="Your meal" className="h-40 w-full rounded-2xl object-cover" />
+        <img src={preview} alt="Your meal" className="h-40 w-full rounded-control object-cover" />
       )}
-      <p className="flex items-center gap-2 text-[15px] font-extrabold text-muted">
+      <p className="flex items-center gap-2 text-[15px] font-semibold text-muted">
         <Sparkles className="size-5 animate-pulse text-primary" aria-hidden />
         Analyzing your meal…
       </p>
@@ -69,12 +69,10 @@ export function ConfirmSheet({
     state.status === 'ready' ? (
       <div>
         <div className="mb-3 flex items-baseline justify-between">
-          <span className="text-[13px] font-extrabold uppercase tracking-wide text-muted">
-            Total
-          </span>
-          <span className="text-lg font-black tabular">
+          <span className="text-[13px] font-medium text-muted">Total</span>
+          <span className="text-lg font-bold tabular">
             ~{formatRange(totals.kcal.low, totals.kcal.high)} kcal
-            <span className="text-[14px] font-bold text-muted">
+            <span className="text-[14px] font-medium text-muted">
               {' '}
               · {Math.round(totals.nutrition.proteinG)} g protein
             </span>
@@ -89,7 +87,7 @@ export function ConfirmSheet({
         >
           {blocked ? 'Tell me what the unknown item is' : 'Looks right'}
         </Button>
-        <p className="mt-2 pb-1 text-center text-[11px] font-semibold text-muted">
+        <p className="mt-2 pb-1 text-center text-[11px] font-normal text-muted">
           Estimates, not medical advice. You can edit anything later.
         </p>
       </div>
@@ -103,7 +101,7 @@ export function ConfirmSheet({
         <div className="space-y-5">
           {state.basicMode && (
             <p
-              className="flex items-start gap-2 rounded-2xl bg-warning-soft p-3 text-[13px] font-bold text-warning"
+              className="flex items-start gap-2 rounded-control bg-warning-soft p-3 text-[13px] font-medium text-warning"
               role="status"
             >
               <Info className="mt-0.5 size-4 shrink-0" aria-hidden />
@@ -112,7 +110,7 @@ export function ConfirmSheet({
             </p>
           )}
           {state.question && (
-            <p className="flex items-start gap-2 rounded-2xl bg-teal-soft p-3 text-[13px] font-bold text-teal">
+            <p className="flex items-start gap-2 rounded-control bg-teal-soft p-3 text-[13px] font-medium text-teal">
               <Info className="mt-0.5 size-4 shrink-0" aria-hidden />
               {state.question}
             </p>
@@ -121,7 +119,7 @@ export function ConfirmSheet({
             <img
               src={state.photo.previewUrl}
               alt="Your meal"
-              className="h-32 w-full rounded-2xl object-cover"
+              className="h-32 w-full rounded-control object-cover"
             />
           )}
           {drafts.map((draft, di) => (
@@ -183,7 +181,7 @@ export function ConfirmSheet({
                 <button
                   type="button"
                   onClick={() => setAdding(di)}
-                  className="mt-2 inline-flex h-10 items-center gap-1.5 rounded-chip px-3 text-[14px] font-extrabold text-primary-ink hover:bg-primary-soft"
+                  className="mt-2 inline-flex h-10 items-center gap-1.5 rounded-chip px-3 text-[14px] font-semibold text-primary-ink hover:bg-primary-soft"
                 >
                   <Plus className="size-4" /> Add something
                 </button>

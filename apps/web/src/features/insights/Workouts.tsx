@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Check, Dumbbell } from 'lucide-react';
+import { Check } from 'lucide-react';
 import {
   formatRange,
   workoutKcal,
@@ -66,19 +66,16 @@ export function WorkoutTemplateSheet({
     >
       <ol className="space-y-2">
         {workout.exercises.map((e, i) => (
-          <li
-            key={e.name}
-            className="flex items-center gap-3 rounded-2xl bg-surface p-3 shadow-card"
-          >
-            <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary-soft text-[14px] font-black text-primary-ink">
+          <li key={e.name} className="flex items-center gap-3 rounded-control bg-surface p-3">
+            <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary-soft text-[14px] font-bold text-primary-ink">
               {i + 1}
             </span>
-            <span className="flex-1 text-[15px] font-extrabold">{e.name}</span>
-            <span className="text-[14px] font-bold text-muted">{e.prescription}</span>
+            <span className="flex-1 text-[15px] font-semibold">{e.name}</span>
+            <span className="text-[14px] font-medium text-muted">{e.prescription}</span>
           </li>
         ))}
       </ol>
-      <p className="mt-3 text-[12px] font-semibold text-muted">
+      <p className="mt-3 text-[12px] font-normal text-muted">
         Go at your own pace and stop if anything hurts. Not medical advice.
       </p>
     </Sheet>
@@ -108,11 +105,10 @@ export function WorkoutList({
               key={w.id}
               type="button"
               onClick={() => setActive(w)}
-              className="rounded-card bg-surface p-3 text-left shadow-card transition active:scale-[0.98]"
+              className="rounded-card bg-surface p-4 text-left transition hover:bg-[#fafbfc] active:scale-[0.98]"
             >
-              <Dumbbell className="size-5 text-primary" aria-hidden />
-              <span className="mt-1 block text-[15px] font-extrabold leading-tight">{w.title}</span>
-              <span className="block text-[12px] font-bold text-muted">
+              <span className="block text-[16px] font-semibold leading-tight">{w.title}</span>
+              <span className="mt-1 block text-[13px] text-muted">
                 {w.focus} · ~{formatRange(k.low, k.high)} kcal
               </span>
             </button>

@@ -1,5 +1,5 @@
 import { useNavigate } from 'react-router';
-import { Dumbbell, Footprints, Sparkles } from 'lucide-react';
+import { Dumbbell, Footprints } from 'lucide-react';
 import {
   buildManualItem,
   mealTypeForHour,
@@ -62,27 +62,24 @@ export function NextStepCard({
   }
 
   return (
-    <Card tone="warm">
-      <div className="flex items-start gap-3">
-        <span className="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-surface text-primary">
-          <Sparkles className="size-5" aria-hidden />
-        </span>
-        <div className="min-w-0 flex-1">
-          <h2 className="text-[13px] font-extrabold uppercase tracking-wide text-muted">
-            Today’s nudge
-          </h2>
+    <Card>
+      <div>
+        <div>
+          <h2 className="text-[13px] font-medium text-muted">Today’s nudge</h2>
           {loading ? (
             <Skeleton className="mt-1 h-5 w-4/5" />
           ) : (
-            <p className="mt-0.5 text-[16px] font-extrabold leading-snug">{insight.insight}</p>
+            <p className="mt-1 text-[18px] font-semibold leading-snug tracking-[-0.01em]">
+              {insight.insight}
+            </p>
           )}
         </div>
       </div>
 
       {top && (
-        <div className="mt-3 rounded-2xl bg-surface p-3">
-          <p className="text-[15px] font-extrabold">{top.title}</p>
-          <p className="text-[14px] font-semibold text-muted">
+        <div className="mt-4 rounded-control bg-surface-2 p-4">
+          <p className="text-[15px] font-semibold">{top.title}</p>
+          <p className="text-[14px] font-normal text-muted">
             {insight.source === 'ai' ? insight.action : top.text}
           </p>
           {top.proteinIdeas && top.proteinIdeas.length > 0 && (
@@ -92,12 +89,12 @@ export function NextStepCard({
                   key={idea.id}
                   type="button"
                   onClick={() => void logIdea(idea.foodId, idea.quantity, idea.unit)}
-                  className="flex items-center gap-1.5 rounded-chip border border-line bg-bg px-3 py-1.5 text-[13px] font-extrabold transition hover:border-teal active:scale-[0.97]"
+                  className="flex items-center gap-1.5 rounded-chip border border-line bg-surface px-3 py-1.5 text-[13px] font-semibold transition hover:border-protein active:scale-[0.97]"
                   title={`Log ${idea.portion} (~${idea.proteinG} g protein)`}
                 >
                   <span aria-hidden>{idea.emoji}</span>
                   {idea.label}
-                  <span className="text-teal">+{idea.proteinG} g</span>
+                  <span className="text-protein">+{idea.proteinG} g</span>
                 </button>
               ))}
             </div>
@@ -141,7 +138,7 @@ export function NextStepCard({
                 ? navigate(`/insights?workout=${second.workout.id}`)
                 : undefined
           }
-          className="mt-2 w-full rounded-2xl px-3 py-2 text-left text-[14px] font-bold text-muted hover:bg-surface"
+          className="mt-2 w-full rounded-control px-3 py-2 text-left text-[14px] font-medium text-muted hover:bg-surface-2"
         >
           Also: <span className="text-ink">{second.title}</span>
         </button>

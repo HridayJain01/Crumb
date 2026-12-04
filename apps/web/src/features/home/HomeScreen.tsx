@@ -109,73 +109,12 @@ export function HomeScreen() {
 
   const name = profile.name ? `, ${profile.name}` : '';
   const empty = !day.loading && day.entries.length === 0;
-
-  return (
-    <div className="space-y-3 pb-4">
-      <header className="flex items-start justify-between pt-2">
-        <div>
-          <p className="text-[14px] font-bold text-muted">
-            {isToday ? `${greeting(hour)}${name} 👋` : 'Looking back'}
-          </p>
-          <div className="flex items-center gap-1">
-            <button
-              type="button"
-              aria-label="Previous day"
-              onClick={() => setDate((d) => addDays(d, -1))}
-              className="-ml-2 flex size-9 items-center justify-center rounded-full hover:bg-surface-2"
-            >
-              <ChevronLeft className="size-5" />
-            </button>
-            <h1 className="text-[26px] font-black tracking-tight">{dayTitle(date, today)}</h1>
-            {!isToday && (
-              <button
-                type="button"
-                aria-label="Next day"
-                onClick={() => setDate((d) => (d < today ? addDays(d, 1) : d))}
-                className="flex size-9 items-center justify-center rounded-full hover:bg-surface-2"
-              >
-                <ChevronRight className="size-5" />
-              </button>
-            )}
-          </div>
-        </div>
-        {sampleData && (
-          <Pill className="mt-2" title="Generated for a demo, not real health data">
-            Sample history
-          </Pill>
-        )}
-        {!sampleData && streak > 1 && (
-          <Pill tone="primary" className="mt-2">
-            <Flame className="size-3.5" aria-hidden /> {streak}-day streak
-          </Pill>
-        )}
-      </header>
-
-      <NutritionCard summary={day.summary} targets={targets} isToday={isToday} />
-      {isToday && (
-        <NextStepCard
-          uid={uid}
-          date={date}
-          timezone={profile.timezone}
-          insight={insight.insight}
-          loading={insight.loading}
-          recommendations={recommendations}
-          memory={memory.map}
-        />
-      )}
-      <ActivityCard
-        uid={uid}
-        date={date}
-        profile={profile}
-        summary={day.summary}
-        activities={day.activities}
-      />
-      <EnergyCard summary={day.summary} inProgress={isToday && hour < 20} />
-
+  const meals = (
+    <section>
       <SectionTitle
         action={
           isToday && (
-            <Link to="/log" className="text-[13px] font-extrabold text-primary-ink">
+            <Link to="/log" className="text-[13px] font-semibold text-primary-ink">
               + Add meal
             </Link>
           )
@@ -184,7 +123,7 @@ export function HomeScreen() {
         Meals
       </SectionTitle>
       {empty ? (
-        <div className="rounded-card bg-surface shadow-card">
+        <div className="rounded-card bg-surface">
           <EmptyState
             title={isToday ? 'Nothing logged yet' : 'Nothing logged this day'}
             body={isToday ? 'Snap a photo or type one sentence — it takes seconds.' : undefined}
@@ -212,7 +151,78 @@ export function HomeScreen() {
       ) : (
         <MealTimeline uid={uid} entries={day.entries} diet={profile.diet} />
       )}
-      <p className="px-2 pt-4 text-center text-[11px] font-semibold text-muted">{DISCLAIMER}</p>
+    </section>
+  );
+
+  return (
+    <div className="pb-4">
+      <header className="mb-5 flex items-start justify-between pt-2">
+        <div>
+          <p className="text-[14px] font-medium text-muted">
+            {isToday ? `${greeting(hour)}${name}` : 'Looking back'}
+          </p>
+          <div className="flex items-center gap-1">
+            <button
+              type="button"
+              aria-label="Previous day"
+              onClick={() => setDate((d) => addDays(d, -1))}
+              className="-ml-2 flex size-9 items-center justify-center rounded-full hover:bg-surface-2"
+            >
+              <ChevronLeft className="size-5" />
+            </button>
+            <h1 className="text-[28px] font-bold tracking-[-0.02em]">{dayTitle(date, today)}</h1>
+            {!isToday && (
+              <button
+                type="button"
+                aria-label="Next day"
+                onClick={() => setDate((d) => (d < today ? addDays(d, 1) : d))}
+                className="flex size-9 items-center justify-center rounded-full hover:bg-surface-2"
+              >
+                <ChevronRight className="size-5" />
+              </button>
+            )}
+          </div>
+        </div>
+        {sampleData && (
+          <Pill className="mt-2" title="Generated for a demo, not real health data">
+            Sample history
+          </Pill>
+        )}
+        {!sampleData && streak > 1 && (
+          <Pill tone="primary" className="mt-2">
+            <Flame className="size-3.5" aria-hidden /> {streak}-day streak
+          </Pill>
+        )}
+      </header>
+
+      <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start lg:gap-6">
+        <div className="space-y-4">
+          <NutritionCard summary={day.summary} targets={targets} isToday={isToday} />
+          {isToday && (
+            <NextStepCard
+              uid={uid}
+              date={date}
+              timezone={profile.timezone}
+              insight={insight.insight}
+              loading={insight.loading}
+              recommendations={recommendations}
+              memory={memory.map}
+            />
+          )}
+          {meals}
+        </div>
+        <div className="mt-4 space-y-4 lg:mt-0">
+          <ActivityCard
+            uid={uid}
+            date={date}
+            profile={profile}
+            summary={day.summary}
+            activities={day.activities}
+          />
+          <EnergyCard summary={day.summary} inProgress={isToday && hour < 20} />
+        </div>
+      </div>
+      <p className="px-2 pt-4 text-center text-[11px] font-normal text-muted">{DISCLAIMER}</p>
     </div>
   );
 }
