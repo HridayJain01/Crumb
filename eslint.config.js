@@ -4,7 +4,16 @@ import reactHooks from 'eslint-plugin-react-hooks';
 import tseslint from 'typescript-eslint';
 
 export default tseslint.config(
-  { ignores: ['**/dist/**', '**/.deploy/**', '**/coverage/**', '**/dev-dist/**', '.vercel/**', 'apps/web/android/**'] },
+  {
+    ignores: [
+      '**/dist/**',
+      '**/.deploy/**',
+      '**/coverage/**',
+      '**/dev-dist/**',
+      '.vercel/**',
+      'apps/web/android/**',
+    ],
+  },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {

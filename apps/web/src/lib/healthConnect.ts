@@ -20,8 +20,29 @@ export const isAndroidApp = Capacitor.getPlatform() === 'android';
 
 const READ = ['steps', 'distance', 'calories', 'workouts'] as const;
 
+/** The plugin, with a time limit on every native call so a stuck call can't spin forever. */
 async function plugin() {
-  return (await import('@capgo/capacitor-health')).Health;
+  const { Health } = await import('@capgo/capacitor-health');
+  return new Proxy(Health, {
+    get(target, name) {
+      const fn = (target as unknown as Record<string, unknown>)[name as string];
+      if (typeof fn !== 'function') return fn;
+      // The permission sheet waits on the user; everything else should answer in seconds.
+      const ms = name === 'requestAuthorization' ? 120_000 : 20_000;
+      return (...args: unknown[]) =>
+        new Promise((resolve, reject) => {
+          const timer = setTimeout(() => {
+            const msg = `Health Connect didn't answer (${String(name)})`;
+            report(msg);
+            reject(new Error(msg));
+          }, ms);
+          Promise.resolve(fn.apply(target, args)).then(
+            (v) => (clearTimeout(timer), resolve(v)),
+            (e) => (clearTimeout(timer), reject(e)),
+          );
+        });
+    },
+  });
 }
 
 const TYPE: Partial<Record<string, WorkoutType>> = {
@@ -104,7 +125,8 @@ export async function healthConnectAuthorized(): Promise<boolean> {
     const Health = await plugin();
     const status = await Health.checkAuthorization({ read: [...READ] });
     return status.readAuthorized.includes('steps');
-  } catch {
+  } catch (e) {
+    report(`check failed: ${errText(e)}`);
     return false;
   }
 }
