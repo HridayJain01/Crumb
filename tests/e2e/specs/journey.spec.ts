@@ -81,14 +81,16 @@ test('the PRD demo: log, move, get a nudge, plan a walk, keep going offline', as
       await expect(page).toHaveURL(/\/$/);
     }
     await page.getByRole('link', { name: 'Log' }).click();
-    await expect(page.getByRole('button', { name: /Idli/ })).toBeVisible();
+    await expect(page).toHaveURL(/\/log/);
+    // The quick-add chip's name starts with the food (Home's meal rows start with a time).
+    await expect(page.getByRole('button', { name: /^Idli/ })).toBeVisible();
   });
 
   const uid = await currentUid(page);
 
   await test.step('offline: quick add and basic-mode logging still work', async () => {
     await context.setOffline(true);
-    await page.getByRole('button', { name: /Idli/ }).click();
+    await page.getByRole('button', { name: /^Idli/ }).click();
     await expect(page.getByText(/Added · ~[\d,]+ kcal/)).toBeVisible();
 
     await page.getByLabel('Describe your meal').fill('2 idlis and sambar');
