@@ -1,6 +1,6 @@
 import { approxKcal, formatRange, type DailySummary, type Targets } from '@crumb/core';
 import { Card } from '../../components/ui/Card';
-import { ProgressRing } from '../../components/ui/Progress';
+import { RingStack } from '../../components/ui/Progress';
 import { Pill } from '../../components/ui/Badge';
 
 function status(
@@ -15,7 +15,7 @@ function status(
   return { tone: 'neutral', label: today ? 'In progress' : 'Below target' };
 }
 
-/** "How am I doing today?" — calories ring + macro bars, always shown as approximate. */
+/** "How am I doing today?" — calorie + macro rings and tiles, always shown as approximate. */
 export function NutritionCard({
   summary,
   targets,
@@ -46,22 +46,30 @@ export function NutritionCard({
         <Pill tone={s.tone}>{s.label}</Pill>
       </div>
       <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
-        <ProgressRing
-          value={kcal}
-          target={targets.kcal}
-          size={156}
-          stroke={10}
-          color="var(--color-primary)"
+        <RingStack
           className="self-center"
-          label={`About ${Math.round(kcal)} of ${targets.kcal} kilocalories`}
+          rings={[
+            { value: kcal, target: targets.kcal, color: 'var(--color-kcal)' },
+            ...macros.map((m) => ({
+              value: m.value,
+              target: m.target,
+              color: `var(--color-${m.key})`,
+            })),
+          ]}
+          label={[
+            `About ${Math.round(kcal)} of ${targets.kcal} kilocalories`,
+            ...macros.map((m) => `${m.label} ${Math.round(m.value)} of ${Math.round(m.target)} g`),
+          ].join(', ')}
         >
-          <span className="text-[34px] font-semibold leading-none tracking-[-0.02em] tabular">
+          <span className="text-[26px] font-semibold leading-none tracking-[-0.02em] tabular">
             {approxKcal(kcal).replace('~', '')}
           </span>
-          <span className="mt-1.5 text-[13px] text-muted tabular">
-            of ~{targets.kcal.toLocaleString('en-IN')} kcal
+          <span className="mt-1 text-[11px] text-muted tabular">
+            of ~{targets.kcal.toLocaleString('en-IN')}
           </span>
-        </ProgressRing>
+          {/* Coloured like the outer ring so it reads as its legend. */}
+          <span className="text-[11px] font-semibold text-kcal">kcal</span>
+        </RingStack>
         {/* Each macro is a pale tile with the dark of its own hue as ink. */}
         <ul className="grid flex-1 grid-cols-3 gap-2.5">
           {macros.map((m) => {
