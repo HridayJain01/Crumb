@@ -96,7 +96,7 @@ export function HealthConnectCard({ uid, profile }: { uid: string; profile: Prof
       ) : (
         <>
           <a
-            href="/crumb.apk"
+            href="https://github.com/HridayJain01/Crumb/releases/latest/download/crumb.apk"
             className="inline-flex h-10 items-center gap-2 rounded-full bg-surface px-4 text-[14px] font-semibold ring-1 ring-line transition hover:bg-surface-2"
           >
             <Download className="size-4" aria-hidden /> Get the Android app
