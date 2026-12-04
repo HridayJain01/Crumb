@@ -42,7 +42,12 @@ function thinkingFor(model: string, setting: Env['AI_THINKING']): ThinkingConfig
 }
 
 function describeError(err: unknown): { quota: boolean; text: string } {
-  if (err instanceof ApiError) return { quota: err.status === 429, text: `status ${err.status}` };
+  if (err instanceof ApiError)
+    return {
+      quota: err.status === 429,
+      text:
+        err.status === 400 ? `status 400: ${err.message.slice(0, 300)}` : `status ${err.status}`,
+    };
   if (err instanceof SyntaxError) return { quota: false, text: 'invalid JSON' };
   if (err instanceof Error && err.name === 'AbortError') return { quota: false, text: 'timeout' };
   return { quota: false, text: err instanceof Error ? err.name : 'unknown' };
