@@ -1,4 +1,12 @@
-import { deleteDoc, doc, getDocs, setDoc, updateDoc, writeBatch } from 'firebase/firestore';
+import {
+  deleteDoc,
+  doc,
+  getDocs,
+  increment,
+  setDoc,
+  updateDoc,
+  writeBatch,
+} from 'firebase/firestore';
 import {
   diffCorrections,
   findTemplateCandidate,
@@ -229,4 +237,32 @@ export function touchTemplate(uid: string, id: string, count: number) {
 
 export function deleteTemplate(uid: string, id: string) {
   settle(deleteDoc(refs.meal(uid, id)));
+}
+
+/** One weigh-in per day; the latest also becomes the profile weight, so targets follow. */
+export function saveWeight(uid: string, date: string, kg: number) {
+  settle(setDoc(refs.weight(uid, date), { date, kg, createdAt: new Date().toISOString() }));
+}
+
+export function deleteWeight(uid: string, date: string) {
+  settle(deleteDoc(refs.weight(uid, date)));
+}
+
+/** +1 / −1 glass. Never below zero (the rules reject it, and the button is disabled at 0). */
+export function addWater(uid: string, date: string, delta: 1 | -1) {
+  settle(
+    setDoc(
+      refs.water(uid, date),
+      { date, glasses: increment(delta), updatedAt: new Date().toISOString() },
+      { merge: true },
+    ),
+  );
+}
+
+export function saveRecipe(uid: string, recipe: FoodMemory) {
+  settle(setDoc(refs.memoryItem(uid, recipe.key), recipe));
+}
+
+export function deleteRecipe(uid: string, key: string) {
+  settle(deleteDoc(refs.memoryItem(uid, key)));
 }

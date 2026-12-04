@@ -14,6 +14,7 @@ import { Sheet } from '../../components/ui/Sheet';
 import { api, ApiError } from '../../lib/api';
 import { deviceTimeZone, todayKey } from '../../lib/time';
 import { ProfileForm } from '../onboarding/ProfileForm';
+import { MealReminders, Recipes } from './Habits';
 
 const GOAL_LABEL = {
   lose_fat: 'Lose fat',
@@ -204,6 +205,8 @@ async function exportData(uid: string): Promise<void> {
     meals: refs.meals(uid),
     corrections: refs.corrections(uid),
     insights: collection(refs.user(uid), 'insights'),
+    weights: refs.weights(uid),
+    water: collection(refs.user(uid), 'water'),
   };
   for (const [name, ref] of Object.entries(sources)) {
     const snap = await getDocs(ref);
@@ -295,6 +298,9 @@ export default function ProfileScreen() {
           </p>
         ))}
       </Card>
+
+      <Recipes uid={uid} />
+      <MealReminders uid={uid} timezone={profile.timezone} />
 
       <HowWeEstimate />
 

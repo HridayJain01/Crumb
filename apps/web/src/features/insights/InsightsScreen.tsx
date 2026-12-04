@@ -23,6 +23,7 @@ import { todayKey, weekdayShort } from '../../lib/time';
 import { BarChart } from './BarChart';
 import { WalkPlanner } from './WalkPlanner';
 import { WorkoutList } from './Workouts';
+import { WeightCard } from './WeightCard';
 
 /** Averages of typed-in step counts read better rounded: "~7,300". */
 function approxSteps(n: number): string {
@@ -189,6 +190,8 @@ export default function InsightsScreen() {
           </div>
         </>
       )}
+
+      <WeightCard uid={uid} profile={profile} today={today} />
 
       <SectionTitle>Move more</SectionTitle>
       <Card tone="teal">

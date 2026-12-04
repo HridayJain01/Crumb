@@ -16,16 +16,17 @@ parser ("basic mode").
 
 ## Features
 
-|                        |                                                                                                                                                           |
-| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Log in seconds**     | One sentence ("2 rotis, dal and a glass of milk"), a photo or your voice → review sheet → one tap. Several meals in one sentence are split automatically. |
-| **One-tap repeats**    | Foods you log often and "Your usual breakfast" (offered after the same meal 3 times in 2 weeks) log instantly, with undo.                                 |
-| **Honest numbers**     | Per-item ranges and High/Medium/Low confidence, editable with steppers; totals are plain sums. See [docs/estimation.md](docs/estimation.md).              |
-| **Activity & energy**  | Steps and workouts (manual first; Google Health sync optional), net "extra" calories, and an approximate energy picture for the day.                      |
-| **Next steps**         | Goal- and diet-aware nudges (veg, vegan, Jain, eggetarian, allergies), worded by Gemini, chosen by rules.                                                 |
-| **Move more**          | Walking loops from where you are (Routes API, shown in Google Maps) sized for minutes or calories, plus 10–30 min home workouts.                          |
-| **Insights**           | Weekly averages from complete days, charts that each answer one question, streaks and gentle patterns with data-sufficiency labels.                       |
-| **Private by default** | Photos are never stored, location is never stored, guest mode, export and delete-everything. See [docs/privacy.md](docs/privacy.md).                      |
+|                        |                                                                                                                                                                                        |
+| ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Log in seconds**     | One sentence ("2 rotis, dal and a glass of milk"), a photo or your voice → review sheet → one tap. Several meals in one sentence are split automatically.                              |
+| **One-tap repeats**    | Foods you log often and "Your usual breakfast" (offered after the same meal 3 times in 2 weeks) log instantly, with undo.                                                              |
+| **Honest numbers**     | Per-item ranges and High/Medium/Low confidence, editable with steppers; totals are plain sums. See [docs/estimation.md](docs/estimation.md).                                           |
+| **Activity & energy**  | Steps and workouts (manual first; Google Health sync optional), net "extra" calories, and an approximate energy picture for the day.                                                   |
+| **Next steps**         | Goal- and diet-aware nudges (veg, vegan, Jain, eggetarian, allergies), worded by Gemini, chosen by rules.                                                                              |
+| **Move more**          | Walking loops from where you are (Routes API, shown in Google Maps) sized for minutes or calories, plus 10–30 min home workouts.                                                       |
+| **Habits**             | Weekly weigh-ins (trend on Insights; targets follow), a one-tap water count, home recipes ("Mom's dal": whole pot ÷ servings, then log by name) and meal reminders as a calendar file. |
+| **Insights**           | Weekly averages from complete days, charts that each answer one question, streaks and gentle patterns with data-sufficiency labels.                                                    |
+| **Private by default** | Photos are never stored, location is never stored, guest mode, export and delete-everything. See [docs/privacy.md](docs/privacy.md).                                                   |
 
 ## Architecture (all free tier)
 

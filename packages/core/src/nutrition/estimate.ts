@@ -380,9 +380,12 @@ export function buildItemFromAi(ai: AiFoodItem, ctx: ItemContext): FoodItem {
   const photo = ctx.inputType === 'photo';
   const byLabel = findMemory(ctx.memory, ai.name, null);
   const labelFood = byLabel?.foodId ? ctx.db.byId.get(byLabel.foodId) : undefined;
+  // A home recipe named exactly wins over a fuzzy table match ("Mom's dal" is not plain dal).
   const match: FoodMatch | null = labelFood
     ? { food: labelFood, method: 'exact', score: 0 }
-    : bestMatch(ctx.db, ai);
+    : byLabel?.recipe
+      ? null
+      : bestMatch(ctx.db, ai);
   const food = match?.food ?? null;
   const memory = findMemory(ctx.memory, ai.name, food?.id ?? null) ?? byLabel;
 

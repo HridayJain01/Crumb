@@ -1,6 +1,6 @@
 import type { DateKey, MealType } from '../schemas/common';
 import type { DailySummary } from '../schemas/summary';
-import { isWeekend } from '../dates';
+import { addDays, isWeekend } from '../dates';
 import { mean } from '../util';
 
 /*
@@ -150,5 +150,27 @@ export function periodStats(
       ? { date: best.date, proteinG: Math.round(best.intake.proteinG) }
       : undefined,
     observations,
+  };
+}
+
+/** Latest weigh-in and the change since the check-in closest to `days` earlier. */
+export function weightTrend(
+  checkIns: readonly { date: DateKey; kg: number }[],
+  days = 28,
+): {
+  latest: { date: DateKey; kg: number };
+  changeKg: number | null;
+  sinceDate: DateKey | null;
+} | null {
+  const sorted = [...checkIns].sort((a, b) => a.date.localeCompare(b.date));
+  const latest = sorted.at(-1);
+  if (!latest) return null;
+  const cutoff = addDays(latest.date, -days);
+  // Oldest check-in within the window (so two weeks of data still shows a change).
+  const base = sorted.find((c) => c.date >= cutoff && c.date < latest.date);
+  return {
+    latest,
+    changeKg: base ? Math.round((latest.kg - base.kg) * 10) / 10 : null,
+    sinceDate: base?.date ?? null,
   };
 }
