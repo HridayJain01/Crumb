@@ -102,6 +102,24 @@ service cloud.firestore {
         allow read, write: if isOwner(uid);
       }
 
+      match /weights/{date} {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid) && isDateKey(date)
+          && request.resource.data.keys().hasOnly(['date', 'kg', 'createdAt'])
+          && request.resource.data.date == date
+          && request.resource.data.kg is number
+          && request.resource.data.kg >= 30 && request.resource.data.kg <= 300;
+      }
+
+      match /water/{date} {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid) && isDateKey(date)
+          && request.resource.data.keys().hasOnly(['date', 'glasses', 'updatedAt'])
+          && request.resource.data.date == date
+          && request.resource.data.glasses is int
+          && request.resource.data.glasses >= 0 && request.resource.data.glasses <= 40;
+      }
+
       match /integrations/{provider} {
         allow read: if isOwner(uid);
       }

@@ -4,7 +4,13 @@ import type { MemoryHint } from '../schemas/api';
 import type { Correction, FoodMemory, MealTemplate, MealTemplateWithId } from '../schemas/memory';
 import { mealTypeForHour, MEAL_LABEL } from '../dates';
 import { approxKcal } from '../format';
-import { applyFatFactor, finalizeItem, memoryKeyFor } from '../nutrition/estimate';
+import {
+  applyFatFactor,
+  finalizeItem,
+  memoryKeyFor,
+  MEMORY_MIN_COUNT,
+  sumItems,
+} from '../nutrition/estimate';
 import { formatQuantity, naturalQuantity } from '../nutrition/units';
 import { makeId, round1 } from '../util';
 
@@ -57,6 +63,47 @@ export function updateFoodMemory(
       [mealType]: (prev?.mealTypeCounts?.[mealType] ?? 0) + 1,
     },
     corrections: (prev?.corrections ?? 0) + (corrected ? 1 : 0),
+    ...(prev?.recipe ? { recipe: prev.recipe } : {}),
+  };
+}
+
+/**
+ * A home recipe ("Mom's dal") as a food memory: per-100 g density of the whole pot and
+ * grams per serving. Typing its name, or tapping it, then logs a serving from these numbers.
+ * Starts at MEMORY_MIN_COUNT so its serving size is trusted straight away.
+ */
+export function recipeMemory(
+  name: string,
+  ingredients: readonly FoodItem[],
+  servings: number,
+  at: Date,
+  ingredientsText = '',
+): FoodMemory | null {
+  const known = ingredients.filter((i) => !i.needsInput && i.grams > 0);
+  const grams = known.reduce((s, i) => s + i.grams, 0);
+  const label = name.trim().slice(0, 80);
+  if (!label || grams <= 0 || servings < 1) return null;
+  const total = sumItems(known).nutrition;
+  const per = (v: number) => round1((v / grams) * 100);
+  return {
+    key: memoryKeyFor(label, null),
+    label,
+    foodId: null,
+    emoji: '🍲',
+    count: MEMORY_MIN_COUNT,
+    lastUsed: at.toISOString(),
+    typicalUnit: 'serving',
+    typicalQuantity: 1,
+    gramsPerUnit: { serving: round1(grams / servings) },
+    per100g: {
+      kcal: per(total.kcal),
+      proteinG: per(total.proteinG),
+      carbsG: per(total.carbsG),
+      fatG: per(total.fatG),
+    },
+    mealTypeCounts: {},
+    corrections: 0,
+    recipe: { ingredients: ingredientsText.slice(0, 1000), servings },
   };
 }
 

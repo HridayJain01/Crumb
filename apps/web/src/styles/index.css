@@ -41,7 +41,7 @@
   --color-carbs-soft: #dcf1ff;
   --color-fat: #b0306a;
   --color-fat-soft: #fde4ef;
-  --color-kcal: #b45309;
+  --color-kcal: #a3480a; /* 5.3:1 on kcal-soft (WCAG AA) */
   --color-kcal-soft: #fdf0dc;
 
   /* Theme plumbing: text on ink actions, toast/offline bar, and the light edge on glass. */

@@ -23,6 +23,7 @@ import { ActivityCard } from './ActivityCard';
 import { EnergyCard } from './EnergyCard';
 import { NextStepCard } from './NextStepCard';
 import { MealTimeline } from './MealTimeline';
+import { WaterCard } from './WaterCard';
 import { useHealthConnectAutoSync } from '../profile/HealthConnect';
 import { useInsight } from './useInsight';
 
@@ -287,6 +288,7 @@ export function HomeScreen() {
             summary={day.summary}
             activities={day.activities}
           />
+          <WaterCard uid={uid} date={date} />
           <EnergyCard summary={day.summary} inProgress={isToday && hour < 20} />
         </div>
       </div>

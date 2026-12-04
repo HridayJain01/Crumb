@@ -1,3 +1,4 @@
+/* global self */
 // Imported into the generated service worker: tapping a reminder opens (or focuses) Crumb.
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();

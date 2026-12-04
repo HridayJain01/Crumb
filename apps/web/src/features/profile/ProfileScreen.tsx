@@ -17,6 +17,7 @@ import { api, ApiError } from '../../lib/api';
 import { deviceTimeZone, todayKey } from '../../lib/time';
 import { ProfileForm } from '../onboarding/ProfileForm';
 import { RemindersCard } from './Reminders';
+import { Recipes } from './Habits';
 import { HealthConnectCard } from './HealthConnect';
 
 const GOAL_LABEL = {
@@ -227,6 +228,8 @@ async function exportData(uid: string): Promise<void> {
     meals: refs.meals(uid),
     corrections: refs.corrections(uid),
     insights: collection(refs.user(uid), 'insights'),
+    weights: refs.weights(uid),
+    water: collection(refs.user(uid), 'water'),
   };
   for (const [name, ref] of Object.entries(sources)) {
     const snap = await getDocs(ref);
@@ -329,6 +332,7 @@ export default function ProfileScreen() {
         ))}
       </Card>
 
+      <Recipes uid={uid} />
       <Appearance />
       <HowWeEstimate />
 

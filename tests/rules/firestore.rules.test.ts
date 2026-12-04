@@ -5,7 +5,16 @@ import {
   initializeTestEnvironment,
   type RulesTestEnvironment,
 } from '@firebase/rules-unit-testing';
-import { deleteDoc, doc, getDoc, getDocs, collection, setDoc, updateDoc } from 'firebase/firestore';
+import {
+  collection,
+  deleteDoc,
+  doc,
+  getDoc,
+  getDocs,
+  increment,
+  setDoc,
+  updateDoc,
+} from 'firebase/firestore';
 import { afterAll, beforeAll, beforeEach, describe, it } from 'vitest';
 
 /*
@@ -194,5 +203,23 @@ describe('server-only data', () => {
     await assertFails(getDoc(doc(alice(), 'private/alice/tokens/google_health')));
     await assertFails(setDoc(doc(alice(), 'rateLimits/alice_2026-10-07_ai'), { count: 0 }));
     await assertFails(getDoc(doc(alice(), 'ingestTokens/t1')));
+  });
+});
+
+describe('weight and water', () => {
+  it('accepts a sane weigh-in from its owner only, keyed by its date', async () => {
+    const w = { date: '2026-12-04', kg: 72.4, createdAt: iso };
+    await assertSucceeds(setDoc(doc(alice(), 'users/alice/weights/2026-12-04'), w));
+    await assertFails(setDoc(doc(bob(), 'users/alice/weights/2026-12-04'), w));
+    await assertFails(setDoc(doc(alice(), 'users/alice/weights/2026-12-05'), w));
+    await assertFails(setDoc(doc(alice(), 'users/alice/weights/2026-12-04'), { ...w, kg: 12 }));
+  });
+
+  it('counts glasses with increments and never below zero', async () => {
+    const ref = doc(alice(), 'users/alice/water/2026-12-04');
+    const base = { date: '2026-12-04', updatedAt: iso };
+    await assertSucceeds(setDoc(ref, { ...base, glasses: increment(1) }, { merge: true }));
+    await assertFails(setDoc(ref, { ...base, glasses: increment(-2) }, { merge: true }));
+    await assertFails(setDoc(doc(bob(), 'users/alice/water/2026-12-04'), { ...base, glasses: 1 }));
   });
 });

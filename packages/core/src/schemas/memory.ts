@@ -16,6 +16,10 @@ export const FoodMemorySchema = z.object({
   per100g: NutrientsSchema,
   mealTypeCounts: z.record(z.string(), z.number().int().min(0)),
   corrections: z.number().int().min(0),
+  /** Set for a home recipe the user entered: the whole pot, split into servings. */
+  recipe: z
+    .object({ ingredients: z.string().max(1000), servings: z.number().min(1).max(50) })
+    .optional(),
 });
 export type FoodMemory = z.infer<typeof FoodMemorySchema>;
 
@@ -41,3 +45,10 @@ export const CorrectionSchema = z.object({
   createdAt: z.string(),
 });
 export type Correction = z.infer<typeof CorrectionSchema>;
+
+export const WeightCheckInSchema = z.object({
+  date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  kg: z.number().min(30).max(300),
+  createdAt: z.string(),
+});
+export type WeightCheckIn = z.infer<typeof WeightCheckInSchema>;
