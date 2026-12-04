@@ -1,4 +1,5 @@
-import { useCallback, useState } from 'react';
+import { useCallback } from 'react';
+import { useKeptState } from '../../lib/keptState';
 import { useNavigate } from 'react-router';
 import {
   approxKcal,
@@ -62,11 +63,12 @@ export function useLogFlow(opts: {
   templates: readonly MealTemplateWithId[];
   date?: string;
 }) {
-  const [sheet, setSheet] = useState<LogSheetState>(CLOSED);
+  // Kept across tab switches, so an analysis or an unconfirmed meal is never lost.
+  const [sheet, setSheet] = useKeptState<LogSheetState>(`log-sheet:${opts.uid}`, CLOSED);
   const toast = useToast();
   const navigate = useNavigate();
 
-  const close = useCallback(() => setSheet(CLOSED), []);
+  const close = useCallback(() => setSheet(CLOSED), [setSheet]);
 
   const toDrafts = useCallback(
     async (interp: AiMealInterpretation, inputType: InputType, mealTypeHint?: MealType) => {
@@ -157,7 +159,7 @@ export function useLogFlow(opts: {
         question: interpretation.clarifyingQuestion,
       }));
     },
-    [opts.profile, opts.memoryList, opts.templates, toDrafts],
+    [opts.profile, opts.memoryList, opts.templates, toDrafts, setSheet],
   );
 
   /** Manual entry: open the sheet with items the user picked themselves. */
@@ -172,7 +174,7 @@ export function useLogFlow(opts: {
         originals: [],
       });
     },
-    [opts.profile.timezone],
+    [opts.profile.timezone, setSheet],
   );
 
   const offerTemplate = useCallback(
@@ -229,6 +231,7 @@ export function useLogFlow(opts: {
       if (first) void offerTemplate(first);
     },
     [
+      setSheet,
       opts.uid,
       opts.date,
       opts.profile.timezone,

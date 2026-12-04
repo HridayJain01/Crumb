@@ -14,8 +14,8 @@ export function OnboardingScreen() {
 
   return (
     <div className="mx-auto min-h-dvh max-w-lg px-4 pt-[max(env(safe-area-inset-top),1.5rem)]">
-      <h1 className="text-3xl font-black tracking-tight">Let’s set your targets</h1>
-      <p className="mt-1 mb-6 text-[15px] font-semibold text-muted">
+      <h1 className="text-3xl font-bold tracking-tight">Let’s set your targets</h1>
+      <p className="mt-1 mb-6 text-[15px] font-normal text-muted">
         A few basics, about 30 seconds. You can change them anytime.
       </p>
       <ProfileForm
@@ -26,7 +26,7 @@ export function OnboardingScreen() {
           navigate('/', { replace: true });
         }}
       />
-      <p className="py-4 text-center text-[12px] font-semibold text-muted">{DISCLAIMER}</p>
+      <p className="py-4 text-center text-[12px] font-normal text-muted">{DISCLAIMER}</p>
     </div>
   );
 }

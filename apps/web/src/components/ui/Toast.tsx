@@ -40,7 +40,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
         {toasts.map((t) => (
           <div
             key={t.id}
-            className="pointer-events-auto flex w-full items-center gap-3 rounded-2xl bg-ink px-4 py-3 text-[15px] font-semibold text-white shadow-lg animate-pop"
+            className="pointer-events-auto flex w-full items-center gap-3 rounded-control bg-ink px-4 py-3 text-[15px] font-normal text-white shadow-lg animate-pop"
           >
             {t.tone === 'warning' ? (
               <TriangleAlert className="size-5 shrink-0 text-[#FFD27A]" aria-hidden />
@@ -52,7 +52,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             <span className="flex-1">{t.message}</span>
             {t.action && (
               <button
-                className="rounded-full px-2 py-1 font-extrabold text-[#FFB59E] hover:bg-white/10"
+                className="rounded-full px-2 py-1 font-semibold text-[#FFB59E] hover:bg-white/10"
                 onClick={() => {
                   t.action?.onClick();
                   dismiss(t.id);

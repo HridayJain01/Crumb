@@ -31,7 +31,7 @@ describe('AppShell', () => {
     expect(screen.getByText('home page')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('link', { name: 'Log' }));
     expect(screen.getByText('log page')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Home' })).toBeInTheDocument();
+    expect(screen.getAllByRole('link', { name: 'Today' }).length).toBeGreaterThan(0);
     expect(scrollTo).toHaveBeenCalled();
     expect(errors).not.toHaveBeenCalled();
     vi.unstubAllGlobals();

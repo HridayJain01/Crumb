@@ -29,6 +29,9 @@ parser ("basic mode").
 
 ## Architecture (all free tier)
 
+Deployed today on Vercel + Firebase (see below); the diagram shows the original
+Google Cloud layout, which still works via `scripts/deploy-*.sh`.
+
 ```
 PWA (React 19 + Vite + Tailwind, installable, offline)
  ├─ Firebase Auth (Google or guest)            free
@@ -95,35 +98,53 @@ pnpm ai:eval --mock                        # same harness, offline parser, free
 
 CI (`.github/workflows/ci.yml`) runs all of these except the paid model eval.
 
-## Deploy on the free tiers
+## Deploy for free (Firebase + Vercel)
 
-1. **Create a Google Cloud project with billing linked** (needed for Cloud Run, Routes API
-   and Vertex AI even within free tiers; new accounts get $300 of credits). Install `gcloud`.
-2. **One-time setup** (APIs, Firestore in `asia-south1`, least-privilege service account,
-   secrets, image cleanup policy; optional Maps keys and budget alerts):
-   ```bash
-   PROJECT_ID=my-crumb WITH_MAPS=1 BILLING_ACCOUNT=XXXXXX-XXXXXX-XXXXXX pnpm setup:gcp
-   ```
-3. **Firebase console:** enable **Google** and **Anonymous** sign-in; add a **Web app** and
-   copy its config into `apps/web/.env.production.local` (template:
-   `apps/web/.env.production.example`), plus the Maps Embed key printed by the setup.
-4. **Deploy:**
-   ```bash
-   PROJECT_ID=my-crumb pnpm deploy:api    # Cloud Run from source (Cloud Build + Dockerfile)
-   PROJECT_ID=my-crumb pnpm deploy:web    # Hosting + Firestore rules and indexes
-   ```
-   Hosting rewrites `/api/**` to the Cloud Run service, so the app and API share one origin.
-5. **Demo day:** `MIN_INSTANCES=1 pnpm deploy:api` avoids cold starts (paid from credits);
-   set it back to 0 afterwards. To show history, run
-   `pnpm seed:demo --project my-crumb --email you@gmail.com --yes` after signing in once
-   (uses `gcloud auth application-default login`; the history is labelled as sample data).
+Everything below is on free plans and needs **no credit card**: Firebase **Spark** (Auth +
+Firestore), **Vercel Hobby** (web app + `/api` as a Vercel Function), a **Gemini** key from
+Google AI Studio, and optionally an **OpenRouter** key as a backup AI.
 
-**Optional — Google Health sync** (needs a Fitbit or Pixel Watch): create an OAuth client
-(Web application) with redirect URI `https://<project>.web.app/api/integrations/google-health/callback`,
-add the read-only activity scope and your test users to the consent screen (Testing mode),
-store the secret with
-`printf %s "$SECRET" | gcloud secrets create crumb-google-health-client-secret --data-file=-`,
-and deploy with `GOOGLE_HEALTH_CLIENT_ID=... pnpm deploy:api`.
+1. **Firebase** ([console.firebase.google.com](https://console.firebase.google.com)) → Add project
+   (keep the free Spark plan).
+   - Build → **Authentication** → enable **Google** and **Anonymous**.
+   - Build → **Firestore Database** → Create database (production mode, region `asia-south1`).
+   - Project settings → General → **Add app → Web**; keep the config values for step 4.
+   - Project settings → **Service accounts** → Generate new private key (a JSON file; keep it secret).
+2. **Security rules** (one time, free):
+   ```bash
+   npx firebase-tools login
+   npx firebase-tools deploy --only firestore:rules,firestore:indexes --project <your-project-id>
+   ```
+3. **AI keys**: a Gemini key from [aistudio.google.com/apikey](https://aistudio.google.com/apikey)
+   and, optionally, an OpenRouter key from [openrouter.ai/keys](https://openrouter.ai/keys).
+   Gemini reads photos and voice notes; if it is busy or out of free quota, OpenRouter's free
+   models take over (text and photos), and if both are down the app switches to its
+   on-device parser.
+4. **Vercel** ([vercel.com/new](https://vercel.com/new)) → import the GitHub repo, keep the
+   defaults (`vercel.json` sets the build), and add these **Environment Variables**:
+
+   | Name                        | Value                                                 |
+   | --------------------------- | ----------------------------------------------------- |
+   | `VITE_FIREBASE_API_KEY`     | from the web app config                               |
+   | `VITE_FIREBASE_AUTH_DOMAIN` | `<your-project-id>.firebaseapp.com`                   |
+   | `VITE_FIREBASE_PROJECT_ID`  | `<your-project-id>`                                   |
+   | `VITE_FIREBASE_APP_ID`      | from the web app config                               |
+   | `FIREBASE_PROJECT_ID`       | `<your-project-id>`                                   |
+   | `FIREBASE_SERVICE_ACCOUNT`  | the whole service-account JSON, pasted as one value   |
+   | `AI_PROVIDER`               | `gemini-api` (or `openrouter` to use only OpenRouter) |
+   | `GEMINI_API_KEY`            | your AI Studio key                                    |
+   | `OPENROUTER_API_KEY`        | optional backup                                       |
+   | `PUBLIC_APP_URL`            | `https://<your-app>.vercel.app`                       |
+
+   Click **Deploy**.
+
+5. Back in Firebase → Authentication → Settings → **Authorized domains** → add
+   `<your-app>.vercel.app`, so "Continue with Google" works there.
+
+Free-tier limits worth knowing: Gemini's free tier has per-minute and per-day caps (the
+app also caps each user at 60 AI calls/day) and Google may use free-tier prompts to improve
+its products, so demo with your own meals, not other people's health data. Model IDs are
+configuration (`AI_MODEL_TEXT`, `AI_MODEL_VISION`, `AI_FALLBACK_MODELS`, `OPENROUTER_MODELS`).
 
 ## Notes and limits
 

@@ -8,12 +8,14 @@ import { Button, IconButton } from '../../components/ui/Button';
 import { Card, SectionTitle } from '../../components/ui/Card';
 import { Chip, ChipRow } from '../../components/ui/Chip';
 import { useToast } from '../../components/ui/Toast';
-import { preparePhoto } from '../../lib/image';
+import { api } from '../../lib/api';
+import { blobToBase64, preparePhoto } from '../../lib/image';
 import { useSpeech } from '../../lib/speech';
 import { hourNow, todayKey } from '../../lib/time';
 import { ConfirmSheet } from './ConfirmSheet';
 import { FoodSearch } from './FoodSearch';
 import { useLogFlow } from './useLogFlow';
+import { useKeptState } from '../../lib/keptState';
 import { StepsSheet, WorkoutSheet, WORKOUT_CHOICES } from '../activity/ActivitySheets';
 
 const EXAMPLES = [
@@ -31,7 +33,7 @@ export function LogScreen() {
   const flow = useLogFlow({ uid, profile, memory: memory.map, memoryList: memory.list, templates });
   const toast = useToast();
   const [params, setParams] = useSearchParams();
-  const [text, setText] = useState('');
+  const [text, setText] = useKeptState(`log-text:${uid}`, '');
   const [photoBusy, setPhotoBusy] = useState(false);
   const [searching, setSearching] = useState(false);
   const [workout, setWorkout] = useState<WorkoutType | null>(null);
@@ -41,11 +43,32 @@ export function LogScreen() {
   const today = todayKey(profile.timezone);
   const placeholder = EXAMPLES[new Date().getMinutes() % EXAMPLES.length];
 
-  const [viaVoice, setViaVoice] = useState(false);
-  const speech = useSpeech((t) => {
-    setText(t);
-    setViaVoice(true);
-  });
+  const [viaVoice, setViaVoice] = useKeptState(`log-voice:${uid}`, false);
+  const [polishing, setPolishing] = useState(false);
+  const speech = useSpeech(
+    (t) => {
+      setText(t);
+      setViaVoice(true);
+    },
+    async (audio) => {
+      // Swap the browser's quick transcript for the AI's; keep the quick one on any failure.
+      setPolishing(true);
+      try {
+        const { text: better } = await api.transcribe({
+          audioBase64: await blobToBase64(audio),
+          mimeType: audio.type || 'audio/webm',
+        });
+        if (better) {
+          setText(better);
+          setViaVoice(true);
+        }
+      } catch {
+        /* keep the browser transcript */
+      } finally {
+        setPolishing(false);
+      }
+    },
+  );
   const suggestions = quickAdds(memory.list, templates, hourNow(profile.timezone));
   const photoMode = params.get('mode') === 'photo';
 
@@ -59,7 +82,6 @@ export function LogScreen() {
     try {
       const photo = await preparePhoto(file);
       await flow.analyze({ photo, text: text.trim() || undefined, inputType: 'photo' });
-      setText('');
     } catch {
       toast({
         message: 'Couldn’t read that photo. Try another, or describe the meal.',
@@ -76,15 +98,14 @@ export function LogScreen() {
     const t = text.trim();
     if (!t) return;
     speech.stop();
+    // The text stays until the meal is saved, so closing the sheet or leaving loses nothing.
     await flow.analyze({ text: t, inputType: viaVoice ? 'voice' : 'text' });
-    setText('');
-    setViaVoice(false);
   }
 
   return (
-    <div className="pb-6">
-      <h1 className="pt-2 text-[28px] font-black tracking-tight">What did you eat?</h1>
-      <p className="mb-4 text-[15px] font-semibold text-muted">
+    <div className="max-w-[860px] pb-6">
+      <h1 className="pt-2 text-[28px] font-bold tracking-[-0.02em]">What did you eat?</h1>
+      <p className="mb-4 text-[15px] font-normal text-muted">
         Snap it, say it or type it — I’ll do the counting.
       </p>
 
@@ -106,9 +127,14 @@ export function LogScreen() {
           rows={3}
           maxLength={1000}
           placeholder={`e.g. ${placeholder}`}
-          className="w-full resize-none bg-transparent text-[18px] font-bold leading-snug outline-none placeholder:text-muted"
+          className="w-full resize-none bg-transparent text-[18px] font-medium leading-snug outline-none placeholder:text-muted"
         />
-        {speech.error && <p className="mb-2 text-[13px] font-bold text-danger">{speech.error}</p>}
+        {speech.error && <p className="mb-2 text-[13px] font-medium text-danger">{speech.error}</p>}
+        {polishing && (
+          <p className="mb-2 text-[13px] font-medium text-muted" role="status">
+            Sharpening what you said…
+          </p>
+        )}
         <div className="flex items-center gap-2">
           <input
             ref={fileRef}
@@ -144,7 +170,7 @@ export function LogScreen() {
           <Button
             className="ml-auto"
             icon={<Sparkles className="size-5" />}
-            disabled={!text.trim() || flow.sheet.status === 'analyzing'}
+            disabled={!text.trim() || polishing || flow.sheet.status === 'analyzing'}
             onClick={() => void onAnalyze()}
           >
             Analyze
@@ -161,16 +187,16 @@ export function LogScreen() {
                 key={`${s.kind}:${s.id}`}
                 type="button"
                 onClick={() => void flow.quickAdd(s.kind, s.id)}
-                className="flex shrink-0 items-center gap-2 rounded-2xl bg-surface px-3 py-2 text-left shadow-card transition active:scale-[0.97]"
+                className="flex shrink-0 items-center gap-2 rounded-control bg-surface px-3 py-2 text-left transition active:scale-[0.97]"
               >
                 <span className="text-2xl" aria-hidden>
                   {s.emoji}
                 </span>
                 <span>
-                  <span className="block max-w-40 truncate text-[14px] font-extrabold">
+                  <span className="block max-w-40 truncate text-[14px] font-semibold">
                     {s.label}
                   </span>
-                  <span className="block text-[12px] font-semibold text-muted">{s.subtitle}</span>
+                  <span className="block text-[12px] font-normal text-muted">{s.subtitle}</span>
                 </span>
               </button>
             ))}
@@ -182,7 +208,7 @@ export function LogScreen() {
         action={
           !searching && (
             <button
-              className="text-[13px] font-extrabold text-primary-ink"
+              className="text-[13px] font-semibold text-primary-ink"
               onClick={() => setSearching(true)}
             >
               <Search className="mr-1 inline size-4" aria-hidden />
@@ -203,7 +229,7 @@ export function LogScreen() {
           }}
         />
       ) : (
-        <p className="px-1 text-[14px] font-semibold text-muted">
+        <p className="px-1 text-[14px] font-normal text-muted">
           Prefer to pick exactly? Search Crumb’s food list — it works offline too.
         </p>
       )}
@@ -223,7 +249,11 @@ export function LogScreen() {
       <ConfirmSheet
         state={flow.sheet}
         diet={profile.diet}
-        onConfirm={flow.confirm}
+        onConfirm={(drafts) => {
+          flow.confirm(drafts);
+          setText('');
+          setViaVoice(false);
+        }}
         onClose={flow.close}
         onDescribeInstead={() => {
           flow.close();

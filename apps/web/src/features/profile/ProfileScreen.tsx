@@ -15,6 +15,7 @@ import { api, ApiError } from '../../lib/api';
 import { deviceTimeZone, todayKey } from '../../lib/time';
 import { ProfileForm } from '../onboarding/ProfileForm';
 import { RemindersCard } from './Reminders';
+import { HealthConnectCard } from './HealthConnect';
 
 const GOAL_LABEL = {
   lose_fat: 'Lose fat',
@@ -34,14 +35,14 @@ function HowWeEstimate() {
         aria-expanded={open}
         className="flex w-full items-center justify-between text-left"
       >
-        <span className="text-[17px] font-extrabold">How Crumb estimates</span>
+        <span className="text-[17px] font-semibold">How Crumb estimates</span>
         <ChevronDown
           className={`size-5 text-muted transition ${open ? 'rotate-180' : ''}`}
           aria-hidden
         />
       </button>
       {open && (
-        <div className="mt-3 space-y-3 text-[14px] font-semibold text-muted">
+        <div className="mt-3 space-y-3 text-[14px] font-normal text-muted">
           <p>
             <b className="text-ink">Targets.</b> Resting energy uses the Mifflin–St Jeor equation,
             multiplied by your activity level. Fat loss subtracts up to 20% (never below safe
@@ -139,7 +140,7 @@ function GoogleHealth({ uid, timezone }: { uid: string; timezone: string }) {
         action={connected ? <Pill tone="teal">Connected</Pill> : undefined}
       />
       {unavailable ? (
-        <p className="text-[14px] font-semibold text-muted">
+        <p className="text-[14px] font-normal text-muted">
           Not set up on this server yet. You can always add steps and workouts by hand.
         </p>
       ) : connected ? (
@@ -166,7 +167,7 @@ function GoogleHealth({ uid, timezone }: { uid: string; timezone: string }) {
             Disconnect
           </Button>
           {integration.data?.lastSyncAt && (
-            <span className="text-[12px] font-bold text-muted">
+            <span className="text-[12px] font-medium text-muted">
               Last sync{' '}
               {new Date(integration.data.lastSyncAt).toLocaleString('en-IN', {
                 dateStyle: 'medium',
@@ -185,7 +186,7 @@ function GoogleHealth({ uid, timezone }: { uid: string; timezone: string }) {
           >
             Connect
           </Button>
-          <p className="mt-2 text-[12px] font-semibold text-muted">
+          <p className="mt-2 text-[12px] font-normal text-muted">
             Read-only access to activity data. No wearable? Add steps from your phone’s health app
             on the Home screen.
           </p>
@@ -233,20 +234,22 @@ export default function ProfileScreen() {
   const guest = user?.isAnonymous;
 
   return (
-    <div className="space-y-3 pb-6">
+    <div className="max-w-[760px] space-y-4 pb-6">
       <header className="pt-2">
-        <h1 className="text-[28px] font-black tracking-tight">
+        <h1 className="text-[28px] font-bold tracking-[-0.02em]">
           {profile.name ? `${profile.name}’s profile` : 'Profile'}
         </h1>
-        <p className="text-[14px] font-bold text-muted">{guest ? 'Guest account' : user?.email}</p>
+        <p className="text-[14px] font-medium text-muted">
+          {guest ? 'Guest account' : user?.email}
+        </p>
       </header>
 
       {guest && (
         <Card tone="primary">
-          <p className="text-[15px] font-extrabold text-primary-ink">
+          <p className="text-[15px] font-semibold text-primary-ink">
             You’re using Crumb as a guest
           </p>
-          <p className="mt-0.5 text-[14px] font-semibold text-primary-ink">
+          <p className="mt-0.5 text-[14px] font-normal text-primary-ink">
             Sign in with Google to keep your journal safe and use it on other devices. Nothing gets
             lost.
           </p>
@@ -277,21 +280,29 @@ export default function ProfileScreen() {
             </Button>
           }
         />
-        <div className="grid grid-cols-4 gap-2 text-center">
+        <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
           {[
-            ['Calories', `~${targets.kcal.toLocaleString('en-IN')}`],
-            ['Protein', `~${targets.proteinG} g`],
-            ['Carbs', `~${targets.carbsG} g`],
-            ['Fat', `~${targets.fatG} g`],
-          ].map(([label, value]) => (
-            <div key={label} className="rounded-2xl bg-surface-2 px-1 py-2">
-              <p className="text-[15px] font-black tabular">{value}</p>
-              <p className="text-[11px] font-extrabold text-muted">{label}</p>
+            [
+              'Calories',
+              `~${targets.kcal.toLocaleString('en-IN')}`,
+              'kcal',
+              'bg-kcal-soft text-kcal',
+            ],
+            ['Protein', `~${targets.proteinG}`, 'g', 'bg-protein-soft text-protein'],
+            ['Carbs', `~${targets.carbsG}`, 'g', 'bg-carbs-soft text-carbs'],
+            ['Fat', `~${targets.fatG}`, 'g', 'bg-fat-soft text-fat'],
+          ].map(([label, value, unit, tint]) => (
+            <div key={label} className={`rounded-control px-3 py-2.5 ${tint}`}>
+              <p className="text-[13px] font-medium">{label}</p>
+              <p className="mt-0.5 text-[20px] font-semibold text-ink tabular">
+                {value}
+                <span className="text-[13px] font-medium text-muted"> {unit}</span>
+              </p>
             </div>
           ))}
         </div>
         {targets.notes.map((n) => (
-          <p key={n} className="mt-2 text-[12px] font-semibold text-muted">
+          <p key={n} className="mt-2 text-[12px] font-normal text-muted">
             {n}
           </p>
         ))}
@@ -303,17 +314,18 @@ export default function ProfileScreen() {
       <RemindersCard />
 
       <SectionTitle>Connections</SectionTitle>
+      <HealthConnectCard uid={uid} profile={profile} />
       <GoogleHealth uid={uid} timezone={profile.timezone} />
 
       <SectionTitle>Your data</SectionTitle>
       <Card>
-        <p className="flex items-start gap-2 text-[14px] font-semibold text-muted">
+        <p className="flex items-start gap-2 text-[14px] font-normal text-muted">
           <Shield className="mt-0.5 size-4 shrink-0 text-teal" aria-hidden />
           Your journal is private to your account. Photos are analysed and discarded (only a tiny
           thumbnail is kept), and your location is used only while planning a walk.
         </p>
         {sampleData && (
-          <p className="mt-2 rounded-2xl bg-surface-2 p-3 text-[13px] font-bold text-muted">
+          <p className="mt-2 rounded-control bg-surface-2 p-3 text-[13px] font-medium text-muted">
             This journal includes generated sample history for demos. It is not real health data;
             “Delete everything” removes it.
           </p>
@@ -356,7 +368,7 @@ export default function ProfileScreen() {
       >
         Sign out
       </Button>
-      <p className="px-2 text-center text-[11px] font-semibold text-muted">{DISCLAIMER}</p>
+      <p className="px-2 text-center text-[11px] font-normal text-muted">{DISCLAIMER}</p>
 
       <Sheet open={editing} onOpenChange={setEditing} title="Edit goals & body">
         <ProfileForm
@@ -436,12 +448,12 @@ export default function ProfileScreen() {
           </Button>
         }
       >
-        <label className="block text-[14px] font-bold text-muted">
+        <label className="block text-[14px] font-medium text-muted">
           Type <b className="text-ink">delete</b> to confirm
           <input
             value={confirmText}
             onChange={(e) => setConfirmText(e.target.value)}
-            className="mt-2 h-12 w-full rounded-2xl border border-line bg-surface px-3 text-[16px] font-bold outline-none focus:border-danger"
+            className="mt-2 h-12 w-full rounded-control border border-line bg-surface px-3 text-[16px] font-medium outline-none focus:border-danger"
           />
         </label>
       </Sheet>

@@ -133,7 +133,7 @@ export function WorkoutSheet({
       {parsed ? (
         <div className="space-y-2">
           {parsed.length === 0 && (
-            <p className="font-bold text-muted">
+            <p className="font-medium text-muted">
               Couldn’t find an activity with a duration in that.
             </p>
           )}
@@ -142,16 +142,16 @@ export function WorkoutSheet({
             return (
               <div
                 key={i}
-                className="flex items-center justify-between rounded-2xl bg-surface p-3 shadow-card"
+                className="flex items-center justify-between rounded-control bg-surface p-3"
               >
                 <div>
-                  <p className="font-extrabold">{a.label}</p>
-                  <p className="text-[13px] font-bold text-muted">
+                  <p className="font-semibold">{a.label}</p>
+                  <p className="text-[13px] font-medium text-muted">
                     {e.durationMin} min · {a.intensity}
                     {e.distanceKm ? ` · ${e.distanceKm} km` : ''}
                   </p>
                 </div>
-                <p className="font-black tabular">
+                <p className="font-bold tabular">
                   ~{formatRange(e.range.low, e.range.high)}{' '}
                   <span className="text-[12px] text-muted">kcal</span>
                 </p>
@@ -172,7 +172,7 @@ export function WorkoutSheet({
             ))}
           </div>
           <div className="flex items-center justify-between">
-            <span className="text-[15px] font-extrabold">Duration</span>
+            <span className="text-[15px] font-semibold">Duration</span>
             <Stepper
               label="minutes"
               value={minutes}
@@ -193,8 +193,8 @@ export function WorkoutSheet({
               { value: 'vigorous', label: 'Hard' },
             ]}
           />
-          <div className="rounded-2xl bg-surface-2 p-3">
-            <p className="mb-2 text-[13px] font-extrabold text-muted">Or describe it</p>
+          <div className="rounded-control bg-surface-2 p-3">
+            <p className="mb-2 text-[13px] font-semibold text-muted">Or describe it</p>
             <div className="flex gap-2">
               <input
                 value={text}
@@ -202,7 +202,7 @@ export function WorkoutSheet({
                 onKeyDown={(e) => e.key === 'Enter' && interpret()}
                 placeholder="30-minute upper-body workout"
                 aria-label="Describe your activity"
-                className="h-11 flex-1 rounded-xl border border-line bg-surface px-3 text-[15px] font-bold outline-none focus:border-primary"
+                className="h-11 flex-1 rounded-xl border border-line bg-surface px-3 text-[15px] font-medium outline-none focus:border-primary"
               />
               <Button variant="soft" loading={busy} onClick={interpret} disabled={!text.trim()}>
                 Read
@@ -276,7 +276,7 @@ export function StepsSheet({
           ))}
         </div>
         {steps > 0 && (
-          <p className="text-[14px] font-bold text-muted">
+          <p className="text-[14px] font-medium text-muted">
             {approxKcal(kcal)} extra kcal beyond an average sedentary day (above ~3,000 steps).
           </p>
         )}

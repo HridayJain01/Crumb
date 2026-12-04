@@ -22,7 +22,7 @@ export function ConfidenceBadge({ level, compact }: { level: Confidence; compact
   const c = CONFIDENCE[level];
   return (
     <span
-      className={`inline-flex items-center gap-1 rounded-chip ${c.bg} px-2 py-0.5 text-[12px] font-extrabold ${c.text}`}
+      className={`inline-flex items-center gap-1 rounded-chip ${c.bg} px-2 py-0.5 text-[12px] font-semibold ${c.text}`}
       title={`${c.label} — this is an estimate`}
     >
       <span className={`size-1.5 rounded-full ${c.dot}`} aria-hidden />
@@ -53,7 +53,7 @@ export function Pill({
   return (
     <span
       title={title}
-      className={`inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-chip px-2.5 py-1 text-[12px] font-extrabold ${tones[tone]} ${className}`}
+      className={`inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-chip px-2.5 py-1 text-[12px] font-semibold ${tones[tone]} ${className}`}
     >
       {children}
     </span>

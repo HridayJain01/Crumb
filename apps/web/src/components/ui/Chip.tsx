@@ -11,10 +11,10 @@ export function Chip({
     <button
       type="button"
       aria-pressed={selected}
-      className={`inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-chip border px-3.5 text-sm font-bold transition active:scale-[0.97] ${
+      className={`inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-chip border px-3.5 text-sm font-medium transition duration-200 ease-[var(--ease-spring)] active:scale-[0.97] ${
         selected
-          ? 'border-primary bg-primary text-white'
-          : 'border-line bg-surface text-ink hover:border-primary/40'
+          ? 'border-transparent bg-ink-gradient text-white shadow-float scale-[1.02]'
+          : 'border-line glass text-ink hover:border-[#c9cdd2] hover:-translate-y-px'
       } ${className}`}
       {...rest}
     >

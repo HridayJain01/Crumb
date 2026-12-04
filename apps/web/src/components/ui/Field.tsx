@@ -16,25 +16,25 @@ export function Field({
   const id = useId();
   return (
     <div className={className}>
-      <label htmlFor={id} className="mb-1 block text-[13px] font-extrabold text-muted">
+      <label htmlFor={id} className="mb-1 block text-[13px] font-semibold text-muted">
         {label}
       </label>
       <div
-        className={`flex h-12 items-center rounded-2xl border bg-surface px-3 transition focus-within:border-primary ${error ? 'border-danger' : 'border-line'}`}
+        className={`flex h-12 items-center rounded-control border bg-surface px-3 transition focus-within:border-primary ${error ? 'border-danger' : 'border-line'}`}
       >
         <input
           id={id}
-          className="h-full w-full bg-transparent text-[16px] font-bold outline-none placeholder:text-muted"
+          className="h-full w-full bg-transparent text-[16px] font-medium outline-none placeholder:text-muted"
           aria-invalid={Boolean(error) || undefined}
           aria-describedby={hint || error ? `${id}-hint` : undefined}
           {...rest}
         />
-        {suffix && <span className="ml-2 shrink-0 text-sm font-bold text-muted">{suffix}</span>}
+        {suffix && <span className="ml-2 shrink-0 text-sm font-medium text-muted">{suffix}</span>}
       </div>
       {(hint || error) && (
         <p
           id={`${id}-hint`}
-          className={`mt-1 text-[12px] font-semibold ${error ? 'text-danger' : 'text-muted'}`}
+          className={`mt-1 text-[12px] font-normal ${error ? 'text-danger' : 'text-muted'}`}
         >
           {error ?? hint}
         </p>
@@ -63,8 +63,8 @@ export function Segmented<T extends string>({
           role="radio"
           aria-checked={value === o.value}
           onClick={() => onChange(o.value)}
-          className={`h-9 flex-1 rounded-chip px-3 text-sm font-extrabold transition ${
-            value === o.value ? 'bg-surface text-ink shadow-card' : 'text-muted'
+          className={`h-9 flex-1 rounded-chip px-3 text-sm font-semibold transition ${
+            value === o.value ? 'bg-surface text-ink' : 'text-muted'
           }`}
         >
           {o.label}

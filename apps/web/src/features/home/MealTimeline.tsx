@@ -30,7 +30,7 @@ function MealCard({ uid, entry, diet }: { uid: string; entry: FoodEntryWithId; d
   );
 
   return (
-    <li className="rounded-card bg-surface shadow-card animate-fade-up">
+    <li className="rounded-card bg-surface">
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
@@ -38,27 +38,27 @@ function MealCard({ uid, entry, diet }: { uid: string; entry: FoodEntryWithId; d
         className="flex w-full items-center gap-3 p-3 text-left"
       >
         {entry.thumb ? (
-          <img src={entry.thumb} alt="" className="size-14 shrink-0 rounded-2xl object-cover" />
+          <img src={entry.thumb} alt="" className="size-14 shrink-0 rounded-control object-cover" />
         ) : (
           <span
-            className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-surface-2 text-[28px]"
+            className="flex size-14 shrink-0 items-center justify-center rounded-control bg-surface-2 text-[28px]"
             aria-hidden
           >
             {entry.items[0]?.emoji ?? MEAL_EMOJI[entry.mealType]}
           </span>
         )}
         <span className="min-w-0 flex-1">
-          <span className="flex items-center gap-2 text-[12px] font-extrabold text-muted">
+          <span className="flex items-center gap-2 text-[12px] font-semibold text-muted">
             <span>{timeLabel(entry.loggedAt)}</span>
             <span aria-hidden>·</span>
             <span>
               {MEAL_EMOJI[entry.mealType]} {MEAL_LABEL[entry.mealType]}
             </span>
           </span>
-          <span className="block truncate text-[16px] font-extrabold">
+          <span className="block truncate text-[16px] font-semibold">
             {entry.items.map((i) => i.name).join(' + ')}
           </span>
-          <span className="block text-[13px] font-bold text-muted tabular">
+          <span className="block text-[13px] font-medium text-muted tabular">
             ~{formatRange(t.kcal.low, t.kcal.high)} kcal · {Math.round(t.nutrition.proteinG)} g
             protein
           </span>
@@ -73,14 +73,14 @@ function MealCard({ uid, entry, diet }: { uid: string; entry: FoodEntryWithId; d
           <ul className="space-y-2">
             {entry.items.map((i) => (
               <li key={i.id} className="flex items-start justify-between gap-2">
-                <span className="text-[14px] font-bold">
+                <span className="text-[14px] font-medium">
                   <span aria-hidden>{i.emoji}</span> {i.name}
-                  <span className="block text-[12px] font-semibold text-muted">
+                  <span className="block text-[12px] font-normal text-muted">
                     {formatQuantity(i.quantity, i.unit)} · ~{Math.round(i.grams)} g ·{' '}
                     {i.assumptions[1] ?? i.assumptions[0]}
                   </span>
                 </span>
-                <span className="shrink-0 text-right text-[13px] font-extrabold tabular">
+                <span className="shrink-0 text-right text-[13px] font-semibold tabular">
                   ~{formatRange(i.range.kcal.low, i.range.kcal.high)}
                   <span className="block">
                     <ConfidenceBadge level={i.confidence} compact />
@@ -102,7 +102,7 @@ function MealCard({ uid, entry, diet }: { uid: string; entry: FoodEntryWithId; d
                   basicMode: false,
                 })
               }
-              className="ml-auto inline-flex h-9 items-center gap-1 rounded-chip px-3 text-[13px] font-extrabold text-primary-ink hover:bg-primary-soft"
+              className="ml-auto inline-flex h-9 items-center gap-1 rounded-chip px-3 text-[13px] font-semibold text-primary-ink hover:bg-primary-soft"
             >
               <Pencil className="size-4" aria-hidden /> Edit
             </button>
@@ -115,7 +115,7 @@ function MealCard({ uid, entry, diet }: { uid: string; entry: FoodEntryWithId; d
                   action: { label: 'Undo', onClick: () => restoreEntry(uid, id, data) },
                 });
               }}
-              className="inline-flex h-9 items-center gap-1 rounded-chip px-3 text-[13px] font-extrabold text-danger hover:bg-danger-soft"
+              className="inline-flex h-9 items-center gap-1 rounded-chip px-3 text-[13px] font-semibold text-danger hover:bg-danger-soft"
             >
               <Trash2 className="size-4" aria-hidden /> Delete
             </button>

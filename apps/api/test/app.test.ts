@@ -11,6 +11,7 @@ function aiReturning(value: unknown): AiClient {
     ...base,
     interpretMeal: async () => ({ value, model: 'fake', latencyMs: 1 }),
     wordInsight: async () => ({ value, model: 'fake', latencyMs: 1 }),
+    transcribe: async () => ({ value, model: 'fake', latencyMs: 1 }),
   };
 }
 
@@ -18,7 +19,13 @@ function aiFailing(quota: boolean): AiClient {
   const fail = async () => {
     throw new AiUnavailableError(quota, ['m: x']);
   };
-  return { provider: 'mock', interpretMeal: fail, interpretActivity: fail, wordInsight: fail };
+  return {
+    provider: 'mock',
+    interpretMeal: fail,
+    interpretActivity: fail,
+    wordInsight: fail,
+    transcribe: fail,
+  };
 }
 
 describe('auth and basics', () => {
@@ -137,6 +144,25 @@ describe('POST /api/activity/interpret', () => {
       type: 'strength',
       durationMin: 30,
     });
+  });
+});
+
+describe('POST /api/voice/transcribe', () => {
+  const audio = { audioBase64: 'AAAA', mimeType: 'audio/webm;codecs=opus' };
+
+  it('returns the model transcript, trimmed', async () => {
+    const { call } = makeTestApp({ ai: aiReturning({ text: '  2 rotis and dal  ' }) });
+    const res = await call('POST', '/api/voice/transcribe', audio);
+    expect(res.status).toBe(200);
+    expect(await json(res)).toEqual({ text: '2 rotis and dal', model: 'fake' });
+  });
+
+  it('rejects non-audio and maps outages to 503 so the browser transcript is kept', async () => {
+    const { call } = makeTestApp({ ai: aiFailing(false) });
+    expect(
+      (await call('POST', '/api/voice/transcribe', { ...audio, mimeType: 'text/html' })).status,
+    ).toBe(400);
+    expect((await call('POST', '/api/voice/transcribe', audio)).status).toBe(503);
   });
 });
 
@@ -270,6 +296,47 @@ describe('Google Health integration', () => {
 
     expect((await call('DELETE', '/api/integrations/google-health')).status).toBe(204);
     expect((store.dump().tokens as Record<string, string>)['alice/google_health']).toBeUndefined();
+  });
+
+  it('imports Health Connect days and workouts as device activities', async () => {
+    const { call, store } = makeTestApp();
+    const res = await call('POST', '/api/integrations/health-connect/import', {
+      days: [
+        { date: '2026-12-03', steps: 9120, activeKcal: 410, distanceKm: 6.84 },
+        { date: '2026-12-02', steps: 0 },
+      ],
+      workouts: [
+        {
+          id: 'abc:1',
+          date: '2026-12-03',
+          startedAt: '2026-12-03T07:00:00.000Z',
+          type: 'run',
+          label: 'Running',
+          durationMin: 31.4,
+          distanceKm: 5.12,
+          kcal: 288.6,
+          measured: true,
+        },
+      ],
+    });
+    expect(res.status).toBe(200);
+    expect(await json(res)).toEqual({ changedDates: ['2026-12-03'], imported: 2 });
+    const activities = store.dump().activities as Record<string, Record<string, unknown>>;
+    expect(activities['alice/hc-steps-2026-12-03']).toMatchObject({
+      source: 'health_connect',
+      steps: 9120,
+      kcal: 410,
+    });
+    expect(activities['alice/hc-w-abc1']).toMatchObject({
+      type: 'run',
+      kcal: 289,
+      durationMin: 31,
+    });
+    const bad = await call('POST', '/api/integrations/health-connect/import', {
+      days: [{ date: 'today', steps: -1 }],
+      workouts: [],
+    });
+    expect(bad.status).toBe(400);
   });
 
   it('rejects a forged or expired state', async () => {

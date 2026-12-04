@@ -1,4 +1,4 @@
-import { setDoc } from 'firebase/firestore';
+import { getDocs, setDoc } from 'firebase/firestore';
 import { useEffect, useMemo } from 'react';
 import {
   summarizeDay,
@@ -69,5 +69,24 @@ export function useDays(uid: string, from: string, to: string) {
   return useLiveQuery<DailySummary>(
     queries.daysBetween(uid, from, to),
     `days:${uid}:${from}:${to}`,
+  );
+}
+
+/** Rewrites stored summaries for days changed elsewhere (e.g. a health sync), so Insights see them. */
+export async function refreshDays(uid: string, dates: string[], profile: Profile): Promise<void> {
+  await Promise.all(
+    [...new Set(dates)].map(async (date) => {
+      const [entries, activities] = await Promise.all([
+        getDocs(queries.entriesOn(uid, date)),
+        getDocs(queries.activitiesOn(uid, date)),
+      ]);
+      const summary = summarizeDay({
+        date,
+        entries: entries.docs.map((d) => ({ id: d.id, ...d.data() }) as FoodEntryWithId),
+        activities: activities.docs.map((d) => ({ id: d.id, ...d.data() }) as ActivityWithId),
+        profile,
+      });
+      await setDoc(refs.day(uid, date), summary);
+    }),
   );
 }
