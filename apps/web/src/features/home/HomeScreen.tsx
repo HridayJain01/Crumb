@@ -195,7 +195,7 @@ export function HomeScreen() {
         )}
       </header>
 
-      <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start lg:gap-6">
+      <div className="xl:grid xl:grid-cols-[minmax(0,1fr)_360px] xl:items-start xl:gap-6">
         <div className="space-y-4">
           <NutritionCard summary={day.summary} targets={targets} isToday={isToday} />
           {isToday && (
@@ -211,7 +211,7 @@ export function HomeScreen() {
           )}
           {meals}
         </div>
-        <div className="mt-4 space-y-4 lg:mt-0">
+        <div className="mt-4 space-y-4 xl:mt-0">
           <ActivityCard
             uid={uid}
             date={date}
