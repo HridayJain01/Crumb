@@ -15,6 +15,11 @@ const env = import.meta.env;
 export const usingEmulators = env.VITE_USE_EMULATORS === 'true';
 /** Emulators are reached on whichever host serves the app (localhost or 127.0.0.1). */
 export const emulatorHost = window.location.hostname || '127.0.0.1';
+/** Override to run two checkouts side by side (e.g. VITE_FIRESTORE_EMULATOR_PORT=8098). */
+export const emulatorPorts = {
+  auth: Number(env.VITE_AUTH_EMULATOR_PORT || 9099),
+  firestore: Number(env.VITE_FIRESTORE_EMULATOR_PORT || 8080),
+};
 
 export const firebaseApp = initializeApp({
   apiKey: env.VITE_FIREBASE_API_KEY,
@@ -30,5 +35,7 @@ export const auth = initializeAuth(firebaseApp, {
 });
 
 if (usingEmulators) {
-  connectAuthEmulator(auth, `http://${emulatorHost}:9099`, { disableWarnings: true });
+  connectAuthEmulator(auth, `http://${emulatorHost}:${emulatorPorts.auth}`, {
+    disableWarnings: true,
+  });
 }
