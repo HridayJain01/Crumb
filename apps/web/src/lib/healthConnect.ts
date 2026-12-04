@@ -25,6 +25,9 @@ async function plugin() {
   const { Health } = await import('@capgo/capacitor-health');
   return new Proxy(Health, {
     get(target, name) {
+      // Capacitor plugins answer every property, `then` included, so returning one from an async
+      // function makes `await` call native "then" and hang. Hide it so the plugin isn't a thenable.
+      if (name === 'then') return undefined;
       const fn = (target as unknown as Record<string, unknown>)[name as string];
       if (typeof fn !== 'function') return fn;
       // The permission sheet waits on the user; everything else should answer in seconds.
