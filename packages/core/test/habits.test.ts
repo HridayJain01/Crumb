@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { getFoodDb } from '../src/nutrition/foods';
 import { buildItemFromAi, buildItemFromMemory } from '../src/nutrition/estimate';
-import { buildMealDrafts } from '../src/nutrition/meal';
+import { buildMealDrafts, recipeIngredients } from '../src/nutrition/meal';
 import { parseMealText } from '../src/parse/meal-text';
 import { recipeMemory, updateFoodMemory } from '../src/memory/memory';
 import { weightTrend } from '../src/insights/weekly';
@@ -49,7 +49,16 @@ describe('recipeMemory', () => {
     );
     expect(typed.grams).toBeCloseTo(recipe.gramsPerUnit.serving!, 0);
     expect(typed.basis.per100g.kcal).toBe(recipe.per100g.kcal);
+    expect(typed.emoji).toBe('🍲');
     expect(updateFoodMemory(recipe, typed, 'lunch', at, false).recipe?.servings).toBe(4);
+  });
+
+  it('reads recipe ingredients as raw when the table has a raw entry', () => {
+    const [dal] = recipeIngredients('200 g toor dal', db);
+    expect(dal!.foodId).toBe('toor_dal_raw');
+    expect(dal!.nutrition.kcal).toBeGreaterThan(600);
+    // No raw entry: the normal match stands.
+    expect(recipeIngredients('2 tbsp ghee', db)[0]!.foodId).toBe('ghee');
   });
 
   it('rejects an empty recipe', () => {

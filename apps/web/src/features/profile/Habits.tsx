@@ -1,12 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { ChefHat } from 'lucide-react';
-import {
-  buildItemFromMemory,
-  buildMealDrafts,
-  parseMealText,
-  recipeMemory,
-  type FoodDb,
-} from '@crumb/core';
+import { buildItemFromMemory, recipeIngredients, recipeMemory, type FoodDb } from '@crumb/core';
 import { useMemory } from '../../data/memory';
 import { deleteRecipe, saveRecipe } from '../../data/mutations';
 import { Card, CardHeader } from '../../components/ui/Card';
@@ -83,16 +77,8 @@ function RecipeSheet({
     if (open) void loadFoodDb().then(setDb);
   }, [open]);
 
-  // Same offline parser as basic mode: deterministic and free.
-  const items = useMemo(
-    () =>
-      db && text.trim()
-        ? buildMealDrafts(parseMealText(text, db), { db, inputType: 'manual', hour: 12 }).flatMap(
-            (d) => d.items,
-          )
-        : [],
-    [db, text],
-  );
+  // Same offline parser as basic mode (deterministic and free), preferring raw ingredients.
+  const items = useMemo(() => (db && text.trim() ? recipeIngredients(text, db) : []), [db, text]);
   const unknown = items.filter((i) => i.needsInput).map((i) => i.name);
   const recipe = recipeMemory(name, items, servings, new Date(), text);
   const serving = recipe ? buildItemFromMemory(recipe) : null;
