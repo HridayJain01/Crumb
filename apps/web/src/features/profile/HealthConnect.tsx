@@ -41,22 +41,28 @@ export function HealthConnectCard({ uid, profile }: { uid: string; profile: Prof
   const toast = useToast();
   const integration = useLiveDoc<Integration>(refs.integration(uid, 'health_connect'), null);
   const [busy, setBusy] = useState(false);
+  const [summary, setSummary] = useState<string | null>(null);
   const connected = Boolean(integration.data?.connected);
 
-  async function run(first: boolean) {
+  async function run() {
     setBusy(true);
+    setSummary(null);
     try {
-      if (first && !(await connectHealthConnect())) {
+      // Ask again whenever access is missing (first time, or revoked in Health Connect).
+      if (!(await healthConnectAuthorized()) && !(await connectHealthConnect())) {
+        setSummary('Steps access was not granted in Health Connect.');
         toast({ message: 'Allow Steps in Health Connect to sync your activity.', tone: 'warning' });
         return;
       }
       const res = await syncAndRefresh(uid, profile);
+      setSummary(res.summary);
       toast({
         message: res.imported
           ? `Synced ${res.changedDates.length} day${res.changedDates.length === 1 ? '' : 's'} from Health Connect`
-          : 'Connected. No activity in Health Connect for the last 2 weeks yet.',
+          : 'Connected, but Health Connect has no activity for the last 2 weeks.',
       });
     } catch (err) {
+      setSummary(err instanceof Error ? err.message : String(err));
       toast({
         message: err instanceof Error ? err.message : 'Health Connect sync failed',
         tone: 'warning',
@@ -76,7 +82,7 @@ export function HealthConnectCard({ uid, profile }: { uid: string; profile: Prof
       />
       {isAndroidApp ? (
         <div className="flex flex-wrap items-center gap-2">
-          <Button size="sm" variant="secondary" loading={busy} onClick={() => void run(!connected)}>
+          <Button size="sm" variant="secondary" loading={busy} onClick={() => void run()}>
             {connected ? 'Sync now' : 'Connect Health Connect'}
           </Button>
           {integration.data?.lastSyncAt && (
@@ -88,9 +94,15 @@ export function HealthConnectCard({ uid, profile }: { uid: string; profile: Prof
               })}
             </span>
           )}
+          {summary && (
+            <p className="w-full rounded-control bg-surface-2 p-2.5 text-[12px] font-medium text-muted">
+              {summary}
+            </p>
+          )}
           <p className="w-full text-[12px] font-normal text-muted">
-            Read-only. Syncs the last 14 days each time you open Crumb. Health Connect merges your
-            phone and watch so nothing is counted twice.
+            No steps showing? In Google Fit, Samsung Health or your watch app, turn on sharing with
+            Health Connect. Read-only. Syncs the last 14 days each time you open Crumb. Health
+            Connect merges your phone and watch so nothing is counted twice.
           </p>
         </div>
       ) : (

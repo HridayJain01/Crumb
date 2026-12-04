@@ -15,6 +15,7 @@ import { hourNow, todayKey } from '../../lib/time';
 import { ConfirmSheet } from './ConfirmSheet';
 import { FoodSearch } from './FoodSearch';
 import { useLogFlow } from './useLogFlow';
+import { useKeptState } from '../../lib/keptState';
 import { StepsSheet, WorkoutSheet, WORKOUT_CHOICES } from '../activity/ActivitySheets';
 
 const EXAMPLES = [
@@ -32,7 +33,7 @@ export function LogScreen() {
   const flow = useLogFlow({ uid, profile, memory: memory.map, memoryList: memory.list, templates });
   const toast = useToast();
   const [params, setParams] = useSearchParams();
-  const [text, setText] = useState('');
+  const [text, setText] = useKeptState(`log-text:${uid}`, '');
   const [photoBusy, setPhotoBusy] = useState(false);
   const [searching, setSearching] = useState(false);
   const [workout, setWorkout] = useState<WorkoutType | null>(null);
@@ -42,7 +43,7 @@ export function LogScreen() {
   const today = todayKey(profile.timezone);
   const placeholder = EXAMPLES[new Date().getMinutes() % EXAMPLES.length];
 
-  const [viaVoice, setViaVoice] = useState(false);
+  const [viaVoice, setViaVoice] = useKeptState(`log-voice:${uid}`, false);
   const [polishing, setPolishing] = useState(false);
   const speech = useSpeech(
     (t) => {
@@ -81,7 +82,6 @@ export function LogScreen() {
     try {
       const photo = await preparePhoto(file);
       await flow.analyze({ photo, text: text.trim() || undefined, inputType: 'photo' });
-      setText('');
     } catch {
       toast({
         message: 'Couldn’t read that photo. Try another, or describe the meal.',
@@ -98,9 +98,8 @@ export function LogScreen() {
     const t = text.trim();
     if (!t) return;
     speech.stop();
+    // The text stays until the meal is saved, so closing the sheet or leaving loses nothing.
     await flow.analyze({ text: t, inputType: viaVoice ? 'voice' : 'text' });
-    setText('');
-    setViaVoice(false);
   }
 
   return (
@@ -250,7 +249,11 @@ export function LogScreen() {
       <ConfirmSheet
         state={flow.sheet}
         diet={profile.diet}
-        onConfirm={flow.confirm}
+        onConfirm={(drafts) => {
+          flow.confirm(drafts);
+          setText('');
+          setViaVoice(false);
+        }}
         onClose={flow.close}
         onDescribeInstead={() => {
           flow.close();

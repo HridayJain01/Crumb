@@ -73,13 +73,30 @@ const LABEL: Record<WorkoutType, string> = {
   other: 'Workout',
 };
 
+const errText = (e: unknown) => (e instanceof Error ? e.message : String(e)).slice(0, 160);
+
+/** Sends what the phone saw to the server log (no health values), to debug syncs remotely. */
+function report(detail: string) {
+  void api
+    .clientLog({ scope: 'health_connect', detail: detail.slice(0, 900) })
+    .catch(() => undefined);
+}
+
 /** Asks for read access; true when steps can be read. Throws if Health Connect is missing. */
 export async function connectHealthConnect(): Promise<boolean> {
-  const Health = await plugin();
-  const { available, reason } = await Health.isAvailable();
-  if (!available) throw new Error(reason ?? 'Health Connect is not available on this phone.');
-  const status = await Health.requestAuthorization({ read: [...READ] });
-  return status.readAuthorized.includes('steps');
+  try {
+    const Health = await plugin();
+    const { available, reason } = await Health.isAvailable();
+    if (!available) throw new Error(reason ?? 'Health Connect is not available on this phone.');
+    const status = await Health.requestAuthorization({ read: [...READ] });
+    report(
+      `authorize: granted=[${status.readAuthorized.join(',')}] denied=[${status.readDenied.join(',')}]`,
+    );
+    return status.readAuthorized.includes('steps');
+  } catch (e) {
+    report(`authorize failed: ${errText(e)}`);
+    throw e;
+  }
 }
 
 export async function healthConnectAuthorized(): Promise<boolean> {
@@ -93,7 +110,11 @@ export async function healthConnectAuthorized(): Promise<boolean> {
 }
 
 /** Reads the last `days` days (including today) and imports them into the journal. */
-export async function syncHealthConnect(profile: Profile, days = 14): Promise<HealthSyncResponse> {
+export async function syncHealthConnect(
+  profile: Profile,
+  days = 14,
+): Promise<HealthSyncResponse & { summary: string }> {
+  const notes: string[] = [];
   const Health = await plugin();
   const end = new Date();
   const start = new Date(end);
@@ -113,8 +134,10 @@ export async function syncHealthConnect(profile: Profile, days = 14): Promise<He
       const { samples } = await Health.queryAggregated({ ...range, dataType, aggregation: 'sum' });
       for (const s of samples)
         out.set(key(s.startDate), (out.get(key(s.startDate)) ?? 0) + s.value);
-    } catch {
-      // A type the user didn't grant simply contributes nothing.
+      notes.push(`${dataType}: ${[...out.values()].filter((v) => v > 0).length} days`);
+    } catch (e) {
+      // A type the user didn't grant contributes nothing; the others still import.
+      notes.push(`${dataType}: failed (${errText(e)})`);
     }
     return out;
   };
@@ -141,6 +164,7 @@ export async function syncHealthConnect(profile: Profile, days = 14): Promise<He
       endDate: range.endDate,
       limit: 100,
     });
+    notes.push(`workouts: ${workouts.length}`);
     for (const w of workouts) {
       const type = TYPE[w.workoutType] ?? 'other';
       const durationMin = Math.min(1440, w.duration / 60);
@@ -163,9 +187,12 @@ export async function syncHealthConnect(profile: Profile, days = 14): Promise<He
         measured,
       });
     }
-  } catch {
+  } catch (e) {
     // Workouts are optional; daily totals still import.
+    notes.push(`workouts: failed (${errText(e)})`);
   }
 
-  return api.healthConnectImport(body);
+  const summary = notes.join(' · ');
+  report(`sync: ${summary}`);
+  return { ...(await api.healthConnectImport(body)), summary };
 }

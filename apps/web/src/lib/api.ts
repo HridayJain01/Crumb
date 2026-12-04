@@ -94,6 +94,8 @@ export const api = {
   googleHealthSync: (body: HealthSyncRequest) =>
     request('POST', '/integrations/google-health/sync', HealthSyncResponseSchema, body, 45_000),
   googleHealthDisconnect: () => request<void>('DELETE', '/integrations/google-health', null),
+  clientLog: (body: { scope: string; detail: string }) =>
+    request<void>('POST', '/client-log', null, body),
   healthConnectImport: (body: HealthConnectImport) =>
     request('POST', '/integrations/health-connect/import', HealthSyncResponseSchema, body, 30_000),
   deleteAccount: () => request<void>('DELETE', '/account', null),

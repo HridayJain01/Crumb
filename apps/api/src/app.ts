@@ -2,7 +2,7 @@ import { Hono, type Context } from 'hono';
 import { bodyLimit } from 'hono/body-limit';
 import { secureHeaders } from 'hono/secure-headers';
 import { zValidator } from '@hono/zod-validator';
-import type { ZodType } from 'zod';
+import { z, type ZodType } from 'zod';
 import {
   HealthConnectImportSchema,
   type HealthSyncResponse,
@@ -218,6 +218,22 @@ export function createApp(deps: Deps) {
   });
 
   authed.route('/integrations', integrationRoutes(deps, HealthSyncRequestSchema));
+  // Device diagnostics (what a native sync saw; never health values) for remote debugging.
+  authed.post(
+    '/client-log',
+    zValidator(
+      'json',
+      z.object({ scope: z.enum(['health_connect']), detail: z.string().max(1000) }),
+      (r) => {
+        if (!r.success) throw Errors.badRequest('Invalid log');
+      },
+    ),
+    (c) => {
+      const { scope, detail } = c.req.valid('json');
+      deps.log.log('WARNING', 'client.diag', { user: uidRef(c.get('uid')), scope, detail });
+      return c.body(null, 204);
+    },
+  );
   authed.post(
     '/integrations/health-connect/import',
     zValidator('json', HealthConnectImportSchema, (r) => {
