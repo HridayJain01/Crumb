@@ -1,5 +1,6 @@
 import {
   HealthSyncResponseSchema,
+  type HealthConnectImport,
   InsightResponseSchema,
   InterpretActivityResponseSchema,
   InterpretMealResponseSchema,
@@ -93,5 +94,7 @@ export const api = {
   googleHealthSync: (body: HealthSyncRequest) =>
     request('POST', '/integrations/google-health/sync', HealthSyncResponseSchema, body, 45_000),
   googleHealthDisconnect: () => request<void>('DELETE', '/integrations/google-health', null),
+  healthConnectImport: (body: HealthConnectImport) =>
+    request('POST', '/integrations/health-connect/import', HealthSyncResponseSchema, body, 30_000),
   deleteAccount: () => request<void>('DELETE', '/account', null),
 };

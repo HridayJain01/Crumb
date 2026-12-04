@@ -14,6 +14,7 @@ import { Sheet } from '../../components/ui/Sheet';
 import { api, ApiError } from '../../lib/api';
 import { deviceTimeZone, todayKey } from '../../lib/time';
 import { ProfileForm } from '../onboarding/ProfileForm';
+import { HealthConnectCard } from './HealthConnect';
 
 const GOAL_LABEL = {
   lose_fat: 'Lose fat',
@@ -309,6 +310,7 @@ export default function ProfileScreen() {
       <HowWeEstimate />
 
       <SectionTitle>Connections</SectionTitle>
+      <HealthConnectCard uid={uid} profile={profile} />
       <GoogleHealth uid={uid} timezone={profile.timezone} />
 
       <SectionTitle>Your data</SectionTitle>

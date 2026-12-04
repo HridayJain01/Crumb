@@ -1,15 +1,30 @@
 import {
   browserPopupRedirectResolver,
   GoogleAuthProvider,
+  linkWithCredential,
   linkWithPopup,
   onAuthStateChanged,
   signInAnonymously,
+  signInWithCredential,
   signInWithPopup,
   signOut as fbSignOut,
   type User,
 } from 'firebase/auth';
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { auth } from '../lib/firebase';
+import { isAndroidApp } from '../lib/healthConnect';
+
+/** Inside the Android app, Google blocks web popups; use the native account picker instead. */
+async function nativeGoogleCredential() {
+  const { SocialLogin } = await import('@capgo/capacitor-social-login');
+  await SocialLogin.initialize({
+    google: { webClientId: import.meta.env.VITE_GOOGLE_WEB_CLIENT_ID as string },
+  });
+  const { result } = await SocialLogin.login({ provider: 'google', options: {} });
+  const idToken = 'idToken' in result ? result.idToken : null;
+  if (!idToken) throw new Error('Google sign-in returned no ID token');
+  return GoogleAuthProvider.credential(idToken);
+}
 
 interface AuthState {
   user: User | null;
@@ -43,14 +58,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       user,
       loading,
       async signInWithGoogle() {
-        await signInWithPopup(auth, google, browserPopupRedirectResolver);
+        if (isAndroidApp) await signInWithCredential(auth, await nativeGoogleCredential());
+        else await signInWithPopup(auth, google, browserPopupRedirectResolver);
       },
       async continueAsGuest() {
         await signInAnonymously(auth);
       },
       async linkGoogle() {
         if (!auth.currentUser) return;
-        const cred = await linkWithPopup(auth.currentUser, google, browserPopupRedirectResolver);
+        const cred = isAndroidApp
+          ? await linkWithCredential(auth.currentUser, await nativeGoogleCredential())
+          : await linkWithPopup(auth.currentUser, google, browserPopupRedirectResolver);
         setUser(cred.user);
       },
       async signOut() {

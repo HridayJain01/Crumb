@@ -1,0 +1,171 @@
+import { Capacitor } from '@capacitor/core';
+import {
+  bmrMifflin,
+  estimateActivity,
+  toDateKey,
+  type HealthConnectImport,
+  type HealthSyncResponse,
+  type Profile,
+  type WorkoutType,
+} from '@crumb/core';
+import { api } from './api';
+
+/*
+ * Android Health Connect, read inside the Crumb Android app (Capacitor). Daily totals come from
+ * Health Connect's own aggregation, which de-duplicates overlapping sources (phone + watch).
+ * Web and iPhone users never load the plugin.
+ */
+
+export const isAndroidApp = Capacitor.getPlatform() === 'android';
+
+const READ = ['steps', 'distance', 'calories', 'workouts'] as const;
+
+async function plugin() {
+  return (await import('@capgo/capacitor-health')).Health;
+}
+
+const TYPE: Partial<Record<string, WorkoutType>> = {
+  walking: 'walk',
+  hiking: 'walk',
+  running: 'run',
+  runningTreadmill: 'run',
+  cycling: 'cycling',
+  bikingStationary: 'cycling',
+  handCycling: 'cycling',
+  strengthTraining: 'strength',
+  traditionalStrengthTraining: 'strength',
+  functionalStrengthTraining: 'strength',
+  weightlifting: 'strength',
+  calisthenics: 'strength',
+  yoga: 'yoga',
+  pilates: 'yoga',
+  stretching: 'yoga',
+  highIntensityIntervalTraining: 'hiit',
+  bootCamp: 'hiit',
+  swimming: 'swimming',
+  swimmingPool: 'swimming',
+  swimmingOpenWater: 'swimming',
+  dance: 'dance',
+  dancing: 'dance',
+  cardioDance: 'dance',
+  socialDance: 'dance',
+  badminton: 'sports',
+  basketball: 'sports',
+  cricket: 'sports',
+  soccer: 'sports',
+  tennis: 'sports',
+  tableTennis: 'sports',
+  squash: 'sports',
+  volleyball: 'sports',
+  pickleball: 'sports',
+};
+
+const LABEL: Record<WorkoutType, string> = {
+  walk: 'Walk',
+  run: 'Run',
+  cycling: 'Cycling',
+  strength: 'Strength training',
+  yoga: 'Yoga',
+  hiit: 'HIIT',
+  swimming: 'Swim',
+  dance: 'Dance',
+  sports: 'Sports',
+  other: 'Workout',
+};
+
+/** Asks for read access; true when steps can be read. Throws if Health Connect is missing. */
+export async function connectHealthConnect(): Promise<boolean> {
+  const Health = await plugin();
+  const { available, reason } = await Health.isAvailable();
+  if (!available) throw new Error(reason ?? 'Health Connect is not available on this phone.');
+  const status = await Health.requestAuthorization({ read: [...READ] });
+  return status.readAuthorized.includes('steps');
+}
+
+export async function healthConnectAuthorized(): Promise<boolean> {
+  try {
+    const Health = await plugin();
+    const status = await Health.checkAuthorization({ read: [...READ] });
+    return status.readAuthorized.includes('steps');
+  } catch {
+    return false;
+  }
+}
+
+/** Reads the last `days` days (including today) and imports them into the journal. */
+export async function syncHealthConnect(profile: Profile, days = 14): Promise<HealthSyncResponse> {
+  const Health = await plugin();
+  const end = new Date();
+  const start = new Date(end);
+  start.setHours(0, 0, 0, 0);
+  start.setDate(start.getDate() - (days - 1));
+  const range = {
+    startDate: start.toISOString(),
+    endDate: end.toISOString(),
+    bucket: 'day' as const,
+  };
+  const zone = profile.timezone;
+  const key = (iso: string) => toDateKey(new Date(iso), zone);
+
+  const sum = async (dataType: 'steps' | 'distance' | 'calories') => {
+    const out = new Map<string, number>();
+    try {
+      const { samples } = await Health.queryAggregated({ ...range, dataType, aggregation: 'sum' });
+      for (const s of samples)
+        out.set(key(s.startDate), (out.get(key(s.startDate)) ?? 0) + s.value);
+    } catch {
+      // A type the user didn't grant simply contributes nothing.
+    }
+    return out;
+  };
+  const [steps, meters, active] = await Promise.all([
+    sum('steps'),
+    sum('distance'),
+    sum('calories'),
+  ]);
+
+  const body: HealthConnectImport = {
+    days: [...new Set([...steps.keys(), ...meters.keys(), ...active.keys()])].map((date) => ({
+      date,
+      steps: Math.min(150000, Math.round(steps.get(date) ?? 0)),
+      activeKcal: active.has(date) ? Math.min(5000, Math.round(active.get(date)!)) : undefined,
+      distanceKm: meters.has(date) ? Math.min(300, meters.get(date)! / 1000) : undefined,
+    })),
+    workouts: [],
+  };
+
+  try {
+    const restingPerMin = bmrMifflin(profile) / 1440;
+    const { workouts } = await Health.queryWorkouts({
+      startDate: range.startDate,
+      endDate: range.endDate,
+      limit: 100,
+    });
+    for (const w of workouts) {
+      const type = TYPE[w.workoutType] ?? 'other';
+      const durationMin = Math.min(1440, w.duration / 60);
+      if (durationMin < 1) continue;
+      const distanceKm = w.totalDistance ? Math.min(300, w.totalDistance / 1000) : undefined;
+      // Devices report gross energy; the journal stores net kcal above resting.
+      const measured = Boolean(w.totalEnergyBurned);
+      const kcal = measured
+        ? Math.max(0, w.totalEnergyBurned! - restingPerMin * durationMin)
+        : estimateActivity({ type, intensity: 'moderate', durationMin, distanceKm }, profile).kcal;
+      body.workouts.push({
+        id: w.platformId ?? `${w.startDate}-${w.workoutType}`,
+        date: key(w.startDate),
+        startedAt: new Date(w.startDate).toISOString(),
+        type,
+        label: `${LABEL[type]}${w.sourceName ? ` · ${w.sourceName}`.slice(0, 40) : ''}`,
+        durationMin,
+        distanceKm,
+        kcal: Math.min(5000, kcal),
+        measured,
+      });
+    }
+  } catch {
+    // Workouts are optional; daily totals still import.
+  }
+
+  return api.healthConnectImport(body);
+}

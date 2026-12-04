@@ -4,6 +4,8 @@ import { secureHeaders } from 'hono/secure-headers';
 import { zValidator } from '@hono/zod-validator';
 import type { ZodType } from 'zod';
 import {
+  HealthConnectImportSchema,
+  type HealthSyncResponse,
   HealthSyncRequestSchema,
   InsightRequestSchema,
   InterpretActivityRequestSchema,
@@ -23,7 +25,12 @@ import { AppError, Errors } from './errors';
 import { uidRef } from './log';
 import { fallbackInsight } from './insight-fallback';
 import { planWalkRoutes } from './walk';
-import { integrationRoutes, oauthCallbackRoute, revokeQuietly } from './integrations';
+import {
+  healthConnectActivities,
+  integrationRoutes,
+  oauthCallbackRoute,
+  revokeQuietly,
+} from './integrations';
 
 function validate<T extends ZodType>(schema: T) {
   return zValidator('json', schema, (result) => {
@@ -211,6 +218,27 @@ export function createApp(deps: Deps) {
   });
 
   authed.route('/integrations', integrationRoutes(deps, HealthSyncRequestSchema));
+  authed.post(
+    '/integrations/health-connect/import',
+    zValidator('json', HealthConnectImportSchema, (r) => {
+      if (!r.success) throw Errors.badRequest('Invalid Health Connect data');
+    }),
+    async (c) => {
+      const uid = c.get('uid');
+      const nowIso = deps.now().toISOString();
+      const activities = healthConnectActivities(c.req.valid('json'), nowIso);
+      if (activities.length) await deps.store.upsertActivities(uid, activities);
+      await deps.store.setIntegration(uid, 'health_connect', {
+        connected: true,
+        lastSyncAt: nowIso,
+      });
+      const response: HealthSyncResponse = {
+        changedDates: [...new Set(activities.map((a) => a.date))],
+        imported: activities.length,
+      };
+      return c.json(response);
+    },
+  );
 
   authed.delete('/account', async (c) => {
     const uid = c.get('uid');

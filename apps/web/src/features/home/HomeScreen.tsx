@@ -23,11 +23,13 @@ import { ActivityCard } from './ActivityCard';
 import { EnergyCard } from './EnergyCard';
 import { NextStepCard } from './NextStepCard';
 import { MealTimeline } from './MealTimeline';
+import { useHealthConnectAutoSync } from '../profile/HealthConnect';
 import { useInsight } from './useInsight';
 
 export function HomeScreen() {
   const { uid, profile, targets } = useProfile();
   const { sampleData } = useUser();
+  useHealthConnectAutoSync(uid, profile);
   const navigate = useNavigate();
   const today = todayKey(profile.timezone);
   const [date, setDate] = useState(today);

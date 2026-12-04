@@ -298,6 +298,47 @@ describe('Google Health integration', () => {
     expect((store.dump().tokens as Record<string, string>)['alice/google_health']).toBeUndefined();
   });
 
+  it('imports Health Connect days and workouts as device activities', async () => {
+    const { call, store } = makeTestApp();
+    const res = await call('POST', '/api/integrations/health-connect/import', {
+      days: [
+        { date: '2026-12-03', steps: 9120, activeKcal: 410, distanceKm: 6.84 },
+        { date: '2026-12-02', steps: 0 },
+      ],
+      workouts: [
+        {
+          id: 'abc:1',
+          date: '2026-12-03',
+          startedAt: '2026-12-03T07:00:00.000Z',
+          type: 'run',
+          label: 'Running',
+          durationMin: 31.4,
+          distanceKm: 5.12,
+          kcal: 288.6,
+          measured: true,
+        },
+      ],
+    });
+    expect(res.status).toBe(200);
+    expect(await json(res)).toEqual({ changedDates: ['2026-12-03'], imported: 2 });
+    const activities = store.dump().activities as Record<string, Record<string, unknown>>;
+    expect(activities['alice/hc-steps-2026-12-03']).toMatchObject({
+      source: 'health_connect',
+      steps: 9120,
+      kcal: 410,
+    });
+    expect(activities['alice/hc-w-abc1']).toMatchObject({
+      type: 'run',
+      kcal: 289,
+      durationMin: 31,
+    });
+    const bad = await call('POST', '/api/integrations/health-connect/import', {
+      days: [{ date: 'today', steps: -1 }],
+      workouts: [],
+    });
+    expect(bad.status).toBe(400);
+  });
+
   it('rejects a forged or expired state', async () => {
     const { app } = makeTestApp({ env: TEST_KEYS });
     const res = await app.request(
