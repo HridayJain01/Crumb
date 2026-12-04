@@ -52,7 +52,7 @@ function RouteCard({ route }: { route: RouteOption }) {
         href={route.mapsUrl}
         target="_blank"
         rel="noreferrer"
-        className="mt-3 inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-teal font-medium text-white transition active:scale-[0.98]"
+        className="mt-3 inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-teal font-medium text-on-ink transition active:scale-[0.98]"
       >
         <Navigation className="size-5" aria-hidden /> Open in Google Maps
         <ExternalLink className="size-4 opacity-80" aria-hidden />

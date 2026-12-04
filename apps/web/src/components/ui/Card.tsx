@@ -7,10 +7,10 @@ export function Card({
   ...rest
 }: HTMLAttributes<HTMLDivElement> & { tone?: 'default' | 'warm' | 'teal' | 'primary' }) {
   const tones = {
-    default: 'glass border border-white/70',
-    warm: 'bg-gradient-to-br from-surface-2 to-white/70 border border-white/60',
-    teal: 'bg-gradient-to-br from-protein-soft to-white/70 border border-white/60',
-    primary: 'bg-gradient-to-br from-primary-soft to-white/70 border border-white/60',
+    default: 'glass border border-edge/70',
+    warm: 'bg-gradient-to-br from-surface-2 to-surface/70 border border-edge/60',
+    teal: 'bg-gradient-to-br from-protein-soft to-surface/70 border border-edge/60',
+    primary: 'bg-gradient-to-br from-primary-soft to-surface/70 border border-edge/60',
   } as const;
   return (
     <div

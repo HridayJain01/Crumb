@@ -77,7 +77,7 @@ export function WelcomeScreen() {
         <ul className="mt-7 space-y-3 text-[16px]">
           {POINTS.map((p) => (
             <li key={p.title} className="flex items-start gap-3">
-              <span className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-ink-gradient text-white shadow-float">
+              <span className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-ink-gradient text-on-ink shadow-float">
                 <p.icon className="size-4" aria-hidden />
               </span>
               <span>
@@ -146,7 +146,7 @@ function DayPreview() {
   return (
     <figure
       data-ui
-      className="glass rounded-[28px] border border-white/70 p-6 shadow-lift animate-pop [animation-delay:250ms] lg:p-7"
+      className="glass rounded-[28px] border border-edge/70 p-6 shadow-lift animate-pop [animation-delay:250ms] lg:p-7"
     >
       <figcaption className="flex items-baseline justify-between">
         <span className="text-[20px] font-semibold tracking-[-0.01em]">Today</span>
@@ -179,7 +179,7 @@ function DayPreview() {
               {m.g}
               <span className="text-[13px] font-medium text-muted"> g</span>
             </p>
-            <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-white/80">
+            <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-surface/80">
               <div
                 className={`h-full origin-left rounded-full ${m.bar}`}
                 style={{

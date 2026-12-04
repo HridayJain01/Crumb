@@ -27,7 +27,7 @@ export function Sheet({
       repositionInputs={false}
     >
       <Drawer.Portal>
-        <Drawer.Overlay className="fixed inset-0 z-40 bg-ink/35 backdrop-blur-md" />
+        <Drawer.Overlay className="fixed inset-0 z-40 bg-black/40 backdrop-blur-md" />
         <Drawer.Content
           className="fixed inset-x-0 bottom-0 z-50 mx-auto flex max-h-[92dvh] max-w-lg flex-col rounded-t-sheet bg-bg/95 shadow-[0_-20px_60px_-20px_rgb(27_29_31/0.35)] backdrop-blur-xl outline-none"
           aria-describedby={description ? undefined : undefined}

@@ -105,7 +105,7 @@ export function WorkoutList({
               key={w.id}
               type="button"
               onClick={() => setActive(w)}
-              className="rounded-card bg-surface p-4 text-left transition hover:bg-[#fafbfc] active:scale-[0.98]"
+              className="rounded-card bg-surface p-4 text-left transition hover:bg-surface-2 active:scale-[0.98]"
             >
               <span className="block text-[16px] font-semibold leading-tight">{w.title}</span>
               <span className="mt-1 block text-[13px] text-muted">

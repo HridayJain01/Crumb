@@ -75,7 +75,7 @@ export function NutritionCard({
                 </p>
                 <p className="text-[12px] text-muted tabular">of ~{Math.round(m.target)} g</p>
                 <div
-                  className="mt-2.5 h-1.5 overflow-hidden rounded-full bg-white/80"
+                  className="mt-2.5 h-1.5 overflow-hidden rounded-full bg-surface/80"
                   role="progressbar"
                   aria-label={m.label}
                   aria-valuenow={Math.round(m.value)}

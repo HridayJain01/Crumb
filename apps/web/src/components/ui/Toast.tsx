@@ -40,7 +40,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
         {toasts.map((t) => (
           <div
             key={t.id}
-            className="pointer-events-auto flex w-full items-center gap-3 rounded-control bg-ink px-4 py-3 text-[15px] font-normal text-white shadow-lg animate-pop"
+            className="pointer-events-auto flex w-full items-center gap-3 rounded-control bg-toast px-4 py-3 text-[15px] font-normal text-white shadow-lg animate-pop"
           >
             {t.tone === 'warning' ? (
               <TriangleAlert className="size-5 shrink-0 text-[#FFD27A]" aria-hidden />

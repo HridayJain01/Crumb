@@ -44,6 +44,11 @@
   --color-kcal: #b45309;
   --color-kcal-soft: #fdf0dc;
 
+  /* Theme plumbing: text on ink actions, toast/offline bar, and the light edge on glass. */
+  --color-on-ink: #ffffff;
+  --color-toast: #1b1d1f;
+  --color-edge: #ffffff;
+
   --radius-chip: 999px;
   --radius-card: 20px;
   --radius-sheet: 28px;
@@ -100,6 +105,63 @@
 }
 
 @layer base {
+  :root {
+    color-scheme: light;
+    --glass-bg: rgb(255 255 255 / 0.72);
+    --ink-gradient: linear-gradient(135deg, #3a3f46 0%, #1b1d1f 55%, #0d1a33 100%);
+    --aurora-1: #cfe3ff;
+    --aurora-2a: #fde4ef;
+    --aurora-2b: #d6f3e3;
+  }
+  /* Dark: same calm system, inverted — near-black ground, raised graphite cards, light
+     actions, and each hue lifted so it stays ≥3:1 (graphics) / AA (text) on the surfaces. */
+  :root[data-theme='dark'] {
+    color-scheme: dark;
+    --color-bg: #0d0f12;
+    --color-surface: #16191d;
+    --color-surface-2: #1f2328;
+    --color-line: #2c3137;
+    --color-ink: #eef1f4;
+    --color-muted: #9ba2aa;
+
+    --color-primary: #5b9bff;
+    --color-primary-strong: #7cb0ff;
+    --color-primary-ink: #a9c9ff;
+    --color-primary-soft: #11264a;
+    --color-primary-bright: #5b9bff;
+
+    --color-teal: #5fd39a;
+    --color-teal-soft: #0f2a1d;
+    --color-success: #5fd39a;
+    --color-success-soft: #0f2a1d;
+    --color-warning: #fbbf24;
+    --color-warning-soft: #2b210c;
+    --color-danger: #ff7b7b;
+    --color-danger-soft: #3a1416;
+
+    --color-protein: #5fd39a;
+    --color-protein-soft: #0f2a1d;
+    --color-carbs: #5b9bff;
+    --color-carbs-soft: #11264a;
+    --color-fat: #f47ab6;
+    --color-fat-soft: #3a1328;
+    --color-kcal: #f5a524;
+    --color-kcal-soft: #33240c;
+
+    --color-on-ink: #0d0f12;
+    --color-toast: #2a2f35;
+    --color-edge: rgb(255 255 255 / 0.12);
+
+    --shadow-card: 0 0 0 1px rgb(255 255 255 / 0.05), 0 18px 36px -18px rgb(0 0 0 / 0.7);
+    --shadow-float: 0 10px 28px -6px rgb(0 0 0 / 0.6);
+    --shadow-lift: 0 0 0 1px rgb(255 255 255 / 0.06), 0 24px 48px -16px rgb(0 0 0 / 0.8);
+
+    --glass-bg: rgb(22 25 29 / 0.72);
+    --ink-gradient: linear-gradient(135deg, #ffffff 0%, #e8ecf1 55%, #cddcf6 100%);
+    --aurora-1: #12305f;
+    --aurora-2a: #3a1530;
+    --aurora-2b: #0f3324;
+  }
   html {
     -webkit-tap-highlight-color: transparent;
     text-size-adjust: 100%;
@@ -127,14 +189,14 @@
     left: -20vw;
     width: 75vw;
     height: 55vh;
-    background: radial-gradient(circle, #cfe3ff 0%, transparent 70%);
+    background: radial-gradient(circle, var(--aurora-1) 0%, transparent 70%);
   }
   body::after {
     bottom: -10vh;
     right: -25vw;
     width: 80vw;
     height: 60vh;
-    background: radial-gradient(circle, #fde4ef 0%, #d6f3e3 45%, transparent 72%);
+    background: radial-gradient(circle, var(--aurora-2a) 0%, var(--aurora-2b) 45%, transparent 72%);
     animation-delay: -11s;
   }
   ::selection {
@@ -183,13 +245,19 @@
 
 /* Frosted glass surface. */
 @utility glass {
-  background: rgb(255 255 255 / 0.72);
+  background: var(--glass-bg);
   backdrop-filter: blur(18px) saturate(1.6);
   -webkit-backdrop-filter: blur(18px) saturate(1.6);
 }
 
 @utility text-gradient {
-  background: linear-gradient(110deg, #1b1d1f 10%, #1d5fd6 50%, #b0306a 72%, #1b1d1f 95%);
+  background: linear-gradient(
+    110deg,
+    var(--color-ink) 10%,
+    var(--color-primary) 50%,
+    var(--color-fat) 72%,
+    var(--color-ink) 95%
+  );
   background-size: 220% 100%;
   -webkit-background-clip: text;
   background-clip: text;
@@ -199,7 +267,7 @@
 
 /* Actions are ink: a deep ink gradient with a hint of cobalt. */
 @utility bg-ink-gradient {
-  background: linear-gradient(135deg, #3a3f46 0%, #1b1d1f 55%, #0d1a33 100%);
+  background: var(--ink-gradient);
 }
 
 /* A light sweep across the element every few seconds. */
@@ -315,4 +383,7 @@
 /* Calm, desaturated basemap so the route line carries the colour. */
 .crumb-map .leaflet-tile-pane {
   filter: grayscale(1) contrast(0.85) brightness(1.08);
+}
+[data-theme='dark'] .crumb-map .leaflet-tile-pane {
+  filter: grayscale(1) invert(1) contrast(0.85) brightness(0.9);
 }

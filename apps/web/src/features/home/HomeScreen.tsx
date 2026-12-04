@@ -125,7 +125,7 @@ export function HomeScreen() {
         Meals
       </SectionTitle>
       {empty ? (
-        <div className="glass rounded-card border border-white/70 shadow-card">
+        <div className="glass rounded-card border border-edge/70 shadow-card">
           <EmptyState
             title={isToday ? 'Nothing logged yet' : 'Nothing logged this day'}
             body={isToday ? 'Snap a photo or type one sentence — it takes seconds.' : undefined}

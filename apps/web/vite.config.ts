@@ -19,8 +19,8 @@ export default defineConfig({
         short_name: 'Crumb',
         description:
           'Log meals by photo, voice or text. See calories, protein and activity at a glance.',
-        theme_color: '#FFF8F1',
-        background_color: '#FFF8F1',
+        theme_color: '#f3f5f7',
+        background_color: '#f3f5f7',
         display: 'standalone',
         orientation: 'portrait',
         start_url: '/',

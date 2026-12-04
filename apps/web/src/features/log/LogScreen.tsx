@@ -160,7 +160,7 @@ export function LogScreen() {
               onClick={speech.listening ? speech.stop : speech.start}
               className={
                 speech.listening
-                  ? 'bg-primary text-white animate-pulse hover:bg-primary'
+                  ? 'bg-primary text-on-ink animate-pulse hover:bg-primary'
                   : 'bg-surface-2'
               }
             >

@@ -6,12 +6,12 @@ type Size = 'sm' | 'md' | 'lg';
 
 const VARIANTS: Record<Variant, string> = {
   primary:
-    'bg-ink-gradient sheen text-white shadow-float hover:brightness-125 hover:-translate-y-px active:scale-[0.97]',
+    'bg-ink-gradient sheen text-on-ink shadow-float hover:brightness-125 hover:-translate-y-px active:scale-[0.97]',
   secondary:
-    'glass text-ink ring-1 ring-inset ring-line shadow-card hover:ring-[#c9cdd2] hover:-translate-y-px active:scale-[0.97]',
-  soft: 'bg-surface-2 text-ink hover:bg-[#e4e8ec] active:scale-[0.98]',
+    'glass text-ink ring-1 ring-inset ring-line shadow-card hover:ring-muted/40 hover:-translate-y-px active:scale-[0.97]',
+  soft: 'bg-surface-2 text-ink hover:bg-line active:scale-[0.98]',
   ghost: 'bg-transparent text-ink hover:bg-surface-2',
-  danger: 'bg-danger text-white hover:brightness-95 active:scale-[0.98]',
+  danger: 'bg-danger text-on-ink hover:brightness-95 active:scale-[0.98]',
 };
 
 const SIZES: Record<Size, string> = {

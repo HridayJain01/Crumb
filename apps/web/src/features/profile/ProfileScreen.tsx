@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
 import { collection, getDoc, getDocs } from 'firebase/firestore';
-import { ChevronDown, Download, LogOut, Shield, Trash2, Watch } from 'lucide-react';
+import { ChevronDown, Download, LogOut, Palette, Shield, Trash2, Watch } from 'lucide-react';
 import { addDays, DISCLAIMER } from '@crumb/core';
 import { useAuth } from '../../auth/AuthProvider';
 import { saveProfile, useProfile, useUser } from '../../data/user';
@@ -11,6 +11,8 @@ import { Button } from '../../components/ui/Button';
 import { Pill } from '../../components/ui/Badge';
 import { useToast } from '../../components/ui/Toast';
 import { Sheet } from '../../components/ui/Sheet';
+import { Segmented } from '../../components/ui/Field';
+import { useTheme, type ThemePref } from '../../lib/theme';
 import { api, ApiError } from '../../lib/api';
 import { deviceTimeZone, todayKey } from '../../lib/time';
 import { ProfileForm } from '../onboarding/ProfileForm';
@@ -24,6 +26,25 @@ const GOAL_LABEL = {
   improve_fitness: 'Get fitter',
   general_health: 'Feel healthier',
 } as const;
+
+function Appearance() {
+  const [theme, setTheme] = useTheme();
+  return (
+    <Card>
+      <CardHeader title="Appearance" icon={<Palette className="size-5" />} />
+      <Segmented<ThemePref>
+        label="Theme"
+        value={theme}
+        onChange={setTheme}
+        options={[
+          { value: 'system', label: 'Auto' },
+          { value: 'light', label: 'Light' },
+          { value: 'dark', label: 'Dark' },
+        ]}
+      />
+    </Card>
+  );
+}
 
 function HowWeEstimate() {
   const [open, setOpen] = useState(false);
@@ -308,6 +329,7 @@ export default function ProfileScreen() {
         ))}
       </Card>
 
+      <Appearance />
       <HowWeEstimate />
 
       <SectionTitle>Reminders</SectionTitle>
