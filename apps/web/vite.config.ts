@@ -57,6 +57,8 @@ export default defineConfig({
         // Never serve the app shell for API calls or Firebase's auth helper pages.
         navigateFallbackDenylist: [/^\/api\//, /^\/__\//],
         cleanupOutdatedCaches: true,
+        // Reminder taps open the app (notificationclick handler).
+        importScripts: ['/notify-sw.js'],
       },
     }),
   ],

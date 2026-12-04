@@ -14,6 +14,7 @@ import { Sheet } from '../../components/ui/Sheet';
 import { api, ApiError } from '../../lib/api';
 import { deviceTimeZone, todayKey } from '../../lib/time';
 import { ProfileForm } from '../onboarding/ProfileForm';
+import { RemindersCard } from './Reminders';
 
 const GOAL_LABEL = {
   lose_fat: 'Lose fat',
@@ -297,6 +298,9 @@ export default function ProfileScreen() {
       </Card>
 
       <HowWeEstimate />
+
+      <SectionTitle>Reminders</SectionTitle>
+      <RemindersCard />
 
       <SectionTitle>Connections</SectionTitle>
       <GoogleHealth uid={uid} timezone={profile.timezone} />
