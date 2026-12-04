@@ -67,6 +67,11 @@ export function BarChart({
                     rx={3}
                     fill={color}
                     opacity={d.highlight ? 1 : 0.4}
+                    style={{
+                      transformBox: 'fill-box',
+                      transformOrigin: 'bottom',
+                      animation: `bar-rise 900ms var(--ease-out-expo) ${i * 60}ms both`,
+                    }}
                   />
                   <text
                     x={x + barW / 2}

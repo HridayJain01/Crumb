@@ -7,13 +7,16 @@ export function Card({
   ...rest
 }: HTMLAttributes<HTMLDivElement> & { tone?: 'default' | 'warm' | 'teal' | 'primary' }) {
   const tones = {
-    default: 'bg-surface',
-    warm: 'bg-surface-2',
-    teal: 'bg-protein-soft',
-    primary: 'bg-primary-soft',
+    default: 'glass border border-white/70',
+    warm: 'bg-gradient-to-br from-surface-2 to-white/70 border border-white/60',
+    teal: 'bg-gradient-to-br from-protein-soft to-white/70 border border-white/60',
+    primary: 'bg-gradient-to-br from-primary-soft to-white/70 border border-white/60',
   } as const;
   return (
-    <div className={`rounded-card ${tones[tone]} p-5 ${className}`} {...rest}>
+    <div
+      className={`rounded-card ${tones[tone]} p-5 shadow-card transition-[box-shadow,transform] duration-300 hover:-translate-y-0.5 hover:shadow-lift ${className}`}
+      {...rest}
+    >
       {children}
     </div>
   );

@@ -49,16 +49,28 @@
   --radius-sheet: 28px;
   --radius-control: 10px;
 
-  --shadow-card: none;
-  --shadow-float: 0 8px 24px rgb(27 29 31 / 0.14);
+  --shadow-card:
+    0 1px 1px rgb(27 29 31 / 0.03), 0 4px 10px -2px rgb(27 29 31 / 0.05),
+    0 18px 36px -18px rgb(29 60 120 / 0.16), inset 0 1px 0 rgb(255 255 255 / 0.9);
+  --shadow-float: 0 10px 28px -6px rgb(27 29 31 / 0.4), inset 0 1px 0 rgb(255 255 255 / 0.18);
+  --shadow-lift:
+    0 2px 4px rgb(27 29 31 / 0.04), 0 24px 48px -16px rgb(29 60 120 / 0.24),
+    inset 0 1px 0 rgb(255 255 255 / 0.9);
 
-  --animate-pop: pop 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
-  --animate-fade-up: fade-up 260ms ease-out;
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+
+  --animate-pop: pop 520ms var(--ease-spring) both;
+  --animate-fade-up: fade-up 600ms var(--ease-out-expo) both;
   --animate-shimmer: shimmer 1.4s linear infinite;
+  --animate-float: float 5s ease-in-out infinite;
+  --animate-drift: drift 22s ease-in-out infinite alternate;
+  --animate-sheen: sheen 3.6s ease-in-out infinite;
+  --animate-gradient: gradient-pan 8s ease infinite;
 
   @keyframes pop {
     0% {
-      transform: scale(0.96);
+      transform: scale(0.85);
       opacity: 0;
     }
     100% {
@@ -68,8 +80,9 @@
   }
   @keyframes fade-up {
     0% {
-      transform: translateY(6px);
+      transform: translateY(16px) scale(0.98);
       opacity: 0;
+      filter: blur(4px);
     }
     100% {
       transform: translateY(0);
@@ -97,6 +110,36 @@
     font-size: 16px;
     overscroll-behavior-y: none;
   }
+  /* Ambient aurora behind everything: two slow-drifting soft blobs. */
+  body::before,
+  body::after {
+    content: '';
+    position: fixed;
+    z-index: -1;
+    pointer-events: none;
+    border-radius: 50%;
+    filter: blur(70px);
+    opacity: 0.6;
+    animation: var(--animate-drift);
+  }
+  body::before {
+    top: -18vh;
+    left: -20vw;
+    width: 75vw;
+    height: 55vh;
+    background: radial-gradient(circle, #cfe3ff 0%, transparent 70%);
+  }
+  body::after {
+    bottom: -10vh;
+    right: -25vw;
+    width: 80vw;
+    height: 60vh;
+    background: radial-gradient(circle, #fde4ef 0%, #d6f3e3 45%, transparent 72%);
+    animation-delay: -11s;
+  }
+  ::selection {
+    background: var(--color-primary-soft);
+  }
   :focus-visible {
     outline: 2px solid var(--color-primary);
     outline-offset: 2px;
@@ -116,9 +159,148 @@
   padding-bottom: max(env(safe-area-inset-bottom), 0.75rem);
 }
 
+/* Children fade up one after another. */
+@utility stagger {
+  & > * {
+    animation: var(--animate-fade-up);
+  }
+  & > *:nth-child(2) {
+    animation-delay: 70ms;
+  }
+  & > *:nth-child(3) {
+    animation-delay: 140ms;
+  }
+  & > *:nth-child(4) {
+    animation-delay: 210ms;
+  }
+  & > *:nth-child(5) {
+    animation-delay: 280ms;
+  }
+  & > *:nth-child(n + 6) {
+    animation-delay: 350ms;
+  }
+}
+
+/* Frosted glass surface. */
+@utility glass {
+  background: rgb(255 255 255 / 0.72);
+  backdrop-filter: blur(18px) saturate(1.6);
+  -webkit-backdrop-filter: blur(18px) saturate(1.6);
+}
+
+@utility text-gradient {
+  background: linear-gradient(110deg, #1b1d1f 10%, #1d5fd6 50%, #b0306a 72%, #1b1d1f 95%);
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: var(--animate-gradient);
+}
+
+/* Actions are ink: a deep ink gradient with a hint of cobalt. */
+@utility bg-ink-gradient {
+  background: linear-gradient(135deg, #3a3f46 0%, #1b1d1f 55%, #0d1a33 100%);
+}
+
+/* A light sweep across the element every few seconds. */
+@utility sheen {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    width: 40%;
+    background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.28), transparent);
+    animation: var(--animate-sheen);
+    pointer-events: none;
+  }
+}
+
 /* Loading: a flat bar at the value's real size (no shimmer gradient). */
 @utility skeleton {
   background: var(--color-surface-2);
+}
+
+/* Keyframes used from utilities and inline styles live outside @theme. */
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-2deg);
+  }
+  50% {
+    transform: translateY(-10px) rotate(3deg);
+  }
+}
+@keyframes drift {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(6%, 4%, 0) scale(1.12);
+  }
+  100% {
+    transform: translate3d(-5%, 8%, 0) scale(0.95);
+  }
+}
+@keyframes sheen {
+  0%,
+  60% {
+    transform: translateX(-120%) skewX(-20deg);
+  }
+  100% {
+    transform: translateX(220%) skewX(-20deg);
+  }
+}
+@keyframes gradient-pan {
+  0%,
+  100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+}
+@keyframes ring-draw {
+  from {
+    stroke-dasharray: 0 9999;
+  }
+}
+@keyframes bar-rise {
+  from {
+    transform: scaleY(0);
+  }
+}
+@keyframes bar-grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+/* Route transitions (NavLink viewTransition); the tab bar stays put. */
+::view-transition-old(root) {
+  animation: 180ms ease-in both vt-out;
+}
+::view-transition-new(root) {
+  animation: 420ms var(--ease-out-expo) both vt-in;
+}
+::view-transition-old(tabbar),
+::view-transition-new(tabbar) {
+  animation: none;
+}
+@keyframes vt-out {
+  to {
+    opacity: 0;
+    transform: scale(0.985);
+    filter: blur(3px);
+  }
+}
+@keyframes vt-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

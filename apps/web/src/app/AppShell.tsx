@@ -41,14 +41,17 @@ export function AppShell() {
 
   return (
     <div className="min-h-dvh lg:grid lg:grid-cols-[240px_minmax(0,1fr)]">
-      <aside className="sticky top-0 hidden h-dvh flex-col px-4 py-7 lg:flex">
+      <aside className="sticky top-0 hidden h-dvh flex-col px-4 py-7 [view-transition-name:sidebar] lg:flex">
         <Link to="/" className="flex items-center gap-2.5 px-2">
-          <Mascot size={30} />
-          <span className="text-[20px] font-bold tracking-[-0.02em]">Crumb</span>
+          <Mascot
+            size={30}
+            className="transition duration-300 ease-[var(--ease-spring)] hover:rotate-12 hover:scale-110"
+          />
+          <span className="text-gradient text-[20px] font-bold tracking-[-0.02em]">Crumb</span>
         </Link>
         <Link
           to="/log"
-          className="mt-8 flex h-11 items-center justify-center gap-2 rounded-full bg-ink text-[15px] font-semibold text-white transition hover:bg-black active:scale-[0.98]"
+          className="mt-8 flex h-11 items-center justify-center gap-2 rounded-full bg-ink-gradient sheen text-[15px] font-semibold text-white shadow-float transition duration-200 ease-[var(--ease-spring)] hover:-translate-y-px hover:brightness-125 active:scale-[0.97]"
         >
           <Plus className="size-5" aria-hidden /> Log a meal
         </Link>
@@ -59,10 +62,11 @@ export function AppShell() {
                 <NavLink
                   to={tab.to}
                   end={'end' in tab ? tab.end : false}
+                  viewTransition
                   className={({ isActive }) =>
-                    `flex h-10 items-center gap-3 rounded-control px-3 text-[15px] transition ${
+                    `flex h-10 items-center gap-3 rounded-control px-3 text-[15px] transition duration-200 ${
                       isActive
-                        ? 'bg-[#e6e9ed] font-semibold text-ink'
+                        ? 'glass font-semibold text-ink shadow-card'
                         : 'text-muted hover:bg-surface-2 hover:text-ink'
                     }`
                   }
@@ -89,24 +93,25 @@ export function AppShell() {
             You’re offline — logging still works and syncs later.
           </div>
         )}
-        <main className="px-4 pt-[max(env(safe-area-inset-top),1rem)] lg:px-0 lg:pt-9">
+        <main className="stagger px-4 pt-[max(env(safe-area-inset-top),1rem)] lg:px-0 lg:pt-9">
           <Outlet />
         </main>
       </div>
 
       <nav
         aria-label="Main"
-        className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface safe-bottom lg:hidden"
+        className="fixed inset-x-3 bottom-[max(env(safe-area-inset-bottom),0.75rem)] z-30 mx-auto max-w-[30rem] rounded-[1.75rem] border border-white/70 glass shadow-lift [view-transition-name:tabbar] lg:hidden"
       >
-        <ul className="mx-auto grid max-w-lg grid-cols-4 px-2 pt-2">
+        <ul className="mx-auto grid max-w-lg grid-cols-4 px-2 py-2">
           {TABS.map((tab) => (
             <li key={tab.to} className="flex justify-center">
               <NavLink
                 to={tab.to}
                 end={'end' in tab ? tab.end : false}
+                viewTransition
                 className={({ isActive }) =>
-                  `flex min-w-16 flex-col items-center gap-1 rounded-control px-2 py-1 text-[12px] transition ${
-                    isActive ? 'font-semibold text-ink' : 'font-medium text-muted'
+                  `flex min-w-16 flex-col items-center gap-1 rounded-control px-2 py-1 text-[12px] transition duration-300 ${
+                    isActive ? 'font-semibold text-ink' : 'font-medium text-muted hover:text-ink'
                   }`
                 }
               >
@@ -114,18 +119,24 @@ export function AppShell() {
                   <>
                     {'primary' in tab ? (
                       <span
-                        className={`-mt-5 flex size-13 items-center justify-center rounded-full bg-ink text-white transition active:scale-95 ${
-                          isActive ? 'ring-4 ring-surface-2' : ''
+                        className={`sheen -mt-8 flex size-14 items-center justify-center rounded-full bg-ink-gradient text-white shadow-float ring-4 ring-white/80 transition duration-300 ease-[var(--ease-spring)] hover:scale-105 active:scale-90 ${
+                          isActive ? 'rotate-90' : ''
                         }`}
                       >
                         <tab.icon className="size-6" strokeWidth={2.2} aria-hidden />
                       </span>
                     ) : (
-                      <tab.icon
-                        className="size-6"
-                        strokeWidth={isActive ? 2.2 : 1.75}
-                        aria-hidden
-                      />
+                      <span
+                        className={`flex h-8 w-12 items-center justify-center rounded-full transition-all duration-300 ease-[var(--ease-spring)] ${
+                          isActive ? 'scale-100 bg-primary-soft text-primary-ink' : 'scale-90'
+                        }`}
+                      >
+                        <tab.icon
+                          className="size-6"
+                          strokeWidth={isActive ? 2.2 : 1.75}
+                          aria-hidden
+                        />
+                      </span>
                     )}
                     <span>{tab.label}</span>
                   </>

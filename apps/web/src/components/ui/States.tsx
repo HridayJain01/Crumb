@@ -13,8 +13,12 @@ export function EmptyState({
   mood?: 'happy' | 'thinking' | 'oops' | 'sleepy';
 }) {
   return (
-    <div className="flex flex-col items-center px-6 py-8 text-center">
-      <Mascot mood={mood} size={88} />
+    <div className="flex flex-col items-center px-6 py-8 text-center animate-fade-up">
+      <Mascot
+        mood={mood}
+        size={88}
+        className="animate-float drop-shadow-[0_12px_14px_rgb(27_29_31/0.15)]"
+      />
       <h3 className="mt-3 text-lg font-semibold">{title}</h3>
       {body && <p className="mt-1 max-w-xs text-[15px] font-normal text-muted">{body}</p>}
       {action && <div className="mt-4">{action}</div>}
@@ -45,7 +49,7 @@ export function LoadingScreen({ label = 'Loading…' }: { label?: string }) {
       role="status"
       aria-live="polite"
     >
-      <Mascot mood="thinking" size={84} className="animate-pulse" />
+      <Mascot mood="thinking" size={84} className="animate-float" />
       <p className="text-sm font-medium text-muted">{label}</p>
     </div>
   );

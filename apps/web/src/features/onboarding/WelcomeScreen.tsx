@@ -62,13 +62,13 @@ export function WelcomeScreen() {
 
   return (
     <div className="mx-auto grid min-h-dvh max-w-[1180px] items-center gap-10 px-6 pt-[max(env(safe-area-inset-top),1.5rem)] pb-8 lg:grid-cols-[minmax(0,1fr)_480px] lg:gap-16 lg:px-10">
-      <div className="flex flex-col">
+      <div className="stagger flex flex-col">
         <div className="flex items-center gap-2.5">
-          <Mascot size={36} />
-          <span className="text-[20px] font-bold tracking-[-0.02em]">Crumb</span>
+          <Mascot size={36} className="animate-float" />
+          <span className="text-gradient text-[20px] font-bold tracking-[-0.02em]">Crumb</span>
         </div>
         <h1 className="mt-10 max-w-[13ch] text-[38px] font-bold leading-[1.05] tracking-[-0.03em] lg:mt-16 lg:text-[56px]">
-          Snap your plate. Know your day.
+          Snap your plate. <span className="text-gradient">Know your day.</span>
         </h1>
         <p className="mt-5 max-w-[34rem] text-[18px] leading-relaxed text-muted">
           Show us what you eat with a photo, your voice or one sentence. Crumb turns it into
@@ -77,7 +77,9 @@ export function WelcomeScreen() {
         <ul className="mt-7 space-y-3 text-[16px]">
           {POINTS.map((p) => (
             <li key={p.title} className="flex items-start gap-3">
-              <p.icon className="mt-0.5 size-5 shrink-0 text-muted" aria-hidden />
+              <span className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-ink-gradient text-white shadow-float">
+                <p.icon className="size-4" aria-hidden />
+              </span>
               <span>
                 <span className="font-semibold">{p.title}.</span>{' '}
                 <span className="text-muted">{p.body}</span>
@@ -142,7 +144,10 @@ function DayPreview() {
     { label: 'Fat', g: 41, of: 65, tile: 'bg-fat-soft', ink: 'text-fat', bar: 'bg-fat' },
   ];
   return (
-    <figure data-ui className="rounded-[28px] bg-surface p-6 lg:p-7">
+    <figure
+      data-ui
+      className="glass rounded-[28px] border border-white/70 p-6 shadow-lift animate-pop [animation-delay:250ms] lg:p-7"
+    >
       <figcaption className="flex items-baseline justify-between">
         <span className="text-[20px] font-semibold tracking-[-0.01em]">Today</span>
         <span className="text-[13px] text-muted">Sample day</span>
@@ -166,7 +171,7 @@ function DayPreview() {
           is <span className="font-semibold text-ink">~52 g</span> short.
         </p>
       </div>
-      <ul className="mt-5 grid grid-cols-3 gap-2.5">
+      <ul className="stagger mt-5 grid grid-cols-3 gap-2.5">
         {macros.map((m) => (
           <li key={m.label} className={`rounded-control px-3 pb-3 pt-2.5 ${m.tile}`}>
             <p className={`text-[13px] font-medium ${m.ink}`}>{m.label}</p>
@@ -176,14 +181,17 @@ function DayPreview() {
             </p>
             <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-white/80">
               <div
-                className={`h-full rounded-full ${m.bar}`}
-                style={{ width: `${(m.g / m.of) * 100}%` }}
+                className={`h-full origin-left rounded-full ${m.bar}`}
+                style={{
+                  width: `${(m.g / m.of) * 100}%`,
+                  animation: 'bar-grow 1.2s var(--ease-out-expo) 500ms both',
+                }}
               />
             </div>
           </li>
         ))}
       </ul>
-      <ul className="mt-5 divide-y divide-line">
+      <ul className="stagger mt-5 divide-y divide-line">
         {[
           ['8:40 am', 'Breakfast', 'Poha + Chai', '~380 kcal'],
           ['1:15 pm', 'Lunch', 'Rotis + Dal + Paneer sabzi', '~690 kcal'],

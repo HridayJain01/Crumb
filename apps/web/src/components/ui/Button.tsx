@@ -5,9 +5,10 @@ type Variant = 'primary' | 'secondary' | 'soft' | 'ghost' | 'danger';
 type Size = 'sm' | 'md' | 'lg';
 
 const VARIANTS: Record<Variant, string> = {
-  primary: 'bg-ink text-white hover:bg-black active:scale-[0.98]',
+  primary:
+    'bg-ink-gradient sheen text-white shadow-float hover:brightness-125 hover:-translate-y-px active:scale-[0.97]',
   secondary:
-    'bg-surface text-ink ring-1 ring-inset ring-line hover:ring-[#c9cdd2] active:scale-[0.98]',
+    'glass text-ink ring-1 ring-inset ring-line shadow-card hover:ring-[#c9cdd2] hover:-translate-y-px active:scale-[0.97]',
   soft: 'bg-surface-2 text-ink hover:bg-[#e4e8ec] active:scale-[0.98]',
   ghost: 'bg-transparent text-ink hover:bg-surface-2',
   danger: 'bg-danger text-white hover:brightness-95 active:scale-[0.98]',
@@ -44,7 +45,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
   return (
     <button
       ref={ref}
-      className={`inline-flex items-center justify-center rounded-full font-semibold transition duration-150 disabled:opacity-50 disabled:pointer-events-none ${VARIANTS[variant]} ${SIZES[size]} ${block ? 'w-full' : ''} ${className}`}
+      className={`inline-flex items-center justify-center rounded-full font-semibold transition duration-200 ease-[var(--ease-spring)] disabled:opacity-50 disabled:pointer-events-none ${VARIANTS[variant]} ${SIZES[size]} ${block ? 'w-full' : ''} ${className}`}
       disabled={disabled || loading}
       aria-busy={loading || undefined}
       {...rest}

@@ -125,7 +125,7 @@ export function HomeScreen() {
         Meals
       </SectionTitle>
       {empty ? (
-        <div className="rounded-card bg-surface">
+        <div className="glass rounded-card border border-white/70 shadow-card">
           <EmptyState
             title={isToday ? 'Nothing logged yet' : 'Nothing logged this day'}
             body={isToday ? 'Snap a photo or type one sentence — it takes seconds.' : undefined}
@@ -172,7 +172,9 @@ export function HomeScreen() {
             >
               <ChevronLeft className="size-5" />
             </button>
-            <h1 className="text-[28px] font-bold tracking-[-0.02em]">{dayTitle(date, today)}</h1>
+            <h1 className="text-gradient text-[28px] font-bold tracking-[-0.02em]">
+              {dayTitle(date, today)}
+            </h1>
             {!isToday && (
               <button
                 type="button"
@@ -198,7 +200,7 @@ export function HomeScreen() {
       </header>
 
       <div className="xl:grid xl:grid-cols-[minmax(0,1fr)_360px] xl:items-start xl:gap-6">
-        <div className="space-y-4">
+        <div className="stagger space-y-4">
           <NutritionCard summary={day.summary} targets={targets} isToday={isToday} />
           {isToday && (
             <NextStepCard
@@ -213,7 +215,7 @@ export function HomeScreen() {
           )}
           {meals}
         </div>
-        <div className="mt-4 space-y-4 xl:mt-0">
+        <div className="stagger mt-4 space-y-4 xl:mt-0">
           <ActivityCard
             uid={uid}
             date={date}
