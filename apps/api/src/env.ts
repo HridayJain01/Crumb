@@ -14,6 +14,8 @@ const EnvSchema = z.object({
   FIREBASE_PROJECT_ID: z.string().min(1).default('demo-crumb'),
   /** Service-account JSON (Firebase console → Service accounts). Needed off Google Cloud, e.g. Vercel. */
   FIREBASE_SERVICE_ACCOUNT: z.string().optional(),
+  /** Alias of FIREBASE_SERVICE_ACCOUNT (either name works). */
+  FIREBASE_SERVICE_ACCOUNT_JSON: z.string().optional(),
   PUBLIC_APP_URL: z.string().url().default('http://localhost:5173'),
 
   /** `vertex` in production (service-account auth, no key); `gemini-api` = AI Studio key for dev. */
@@ -35,7 +37,7 @@ const EnvSchema = z.object({
   AI_GLOBAL_DAILY_LIMIT: z.coerce.number().int().min(1).default(3000),
   ROUTES_USER_DAILY_LIMIT: z.coerce.number().int().min(1).default(20),
 
-  /** Server key restricted to the Routes API. Optional: without it, loops are estimated. */
+  /** Server key restricted to the Routes API. Optional: without it, loops are routed on OpenStreetMap. */
   MAPS_SERVER_KEY: z.string().optional(),
 
   GOOGLE_HEALTH_CLIENT_ID: z.string().optional(),

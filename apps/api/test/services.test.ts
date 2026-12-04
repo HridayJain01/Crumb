@@ -6,7 +6,7 @@ import { decryptSecret, encryptSecret, signState, verifyState } from '../src/cry
 import { loadEnv } from '../src/env';
 import { silentLogger } from '../src/log';
 import { createGoogleHealthProvider, pointDate, pointValue } from '../src/providers/health';
-import { createGoogleRoutesClient } from '../src/providers/routes';
+import { createGoogleRoutesClient, createOsmRoutesClient } from '../src/providers/routes';
 import { TEST_KEYS } from './helpers';
 
 describe('crypto', () => {
@@ -201,5 +201,24 @@ describe('Routes API client', () => {
       polyline: 'abc',
       warnings: ['Walking directions are in beta.'],
     });
+  });
+});
+
+describe('OpenStreetMap routes client', () => {
+  it('routes origin → waypoints → origin on foot and parses metres/seconds', async () => {
+    let url = '';
+    const fakeFetch = (async (u: string) => {
+      url = u;
+      return new Response(
+        JSON.stringify({
+          code: 'Ok',
+          routes: [{ distance: 3300, duration: 2640, geometry: 'abc' }],
+        }),
+      );
+    }) as unknown as typeof fetch;
+    const client = createOsmRoutesClient(fakeFetch);
+    const r = await client.walkingLoop({ lat: 12.97, lng: 77.59 }, [{ lat: 12.98, lng: 77.6 }]);
+    expect(url).toContain('/foot/77.59,12.97;77.6,12.98;77.59,12.97?');
+    expect(r).toEqual({ distanceKm: 3.3, durationMin: 44, polyline: 'abc', warnings: [] });
   });
 });

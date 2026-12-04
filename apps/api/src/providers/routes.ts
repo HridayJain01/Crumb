@@ -70,6 +70,39 @@ export function createGoogleRoutesClient(
   };
 }
 
+const OSM_URL = 'https://routing.openstreetmap.de/routed-foot/route/v1/foot';
+
+/*
+ * Free, keyless walking routes on OpenStreetMap streets and footpaths (FOSSGIS OSRM server).
+ * ponytail: shared public server with a fair-use policy; self-host OSRM if traffic grows.
+ */
+export function createOsmRoutesClient(fetchImpl: typeof fetch = fetch): RoutesClient {
+  return {
+    measured: true,
+    async walkingLoop(origin, waypoints) {
+      const coords = [origin, ...waypoints, origin].map((p) => `${p.lng},${p.lat}`).join(';');
+      const res = await fetchImpl(`${OSM_URL}/${coords}?overview=full&geometries=polyline`, {
+        headers: { 'User-Agent': 'Crumb/1.0 (walk planner)' },
+        signal: AbortSignal.timeout(8000),
+      });
+      if (!res.ok) throw new Error(`OSM routing ${res.status}`);
+      const body = (await res.json()) as {
+        code?: string;
+        routes?: { distance?: number; duration?: number; geometry?: string }[];
+      };
+      const route = body.routes?.[0];
+      if (body.code !== 'Ok' || !route?.distance || !route.duration)
+        throw new Error('OSM routing returned no route');
+      return {
+        distanceKm: route.distance / 1000,
+        durationMin: route.duration / 60,
+        polyline: route.geometry,
+        warnings: [],
+      };
+    },
+  };
+}
+
 /** No-network estimate: straight-line loop × typical street detour, at 5 km/h. */
 export function createEstimatedRoutesClient(): RoutesClient {
   return {

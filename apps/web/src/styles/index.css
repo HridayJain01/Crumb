@@ -129,3 +129,8 @@
     transition-duration: 1ms !important;
   }
 }
+
+/* Calm, desaturated basemap so the route line carries the colour. */
+.crumb-map .leaflet-tile-pane {
+  filter: grayscale(1) contrast(0.85) brightness(1.08);
+}

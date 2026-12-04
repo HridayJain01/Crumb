@@ -10,21 +10,26 @@ import type { Env } from './env';
 import { consoleLogger } from './log';
 import { createGoogleHealthProvider, createMockHealthProvider } from './providers/health';
 import {
-  createEstimatedRoutesClient,
   createGoogleRoutesClient,
   createMockRoutesClient,
+  createOsmRoutesClient,
 } from './providers/routes';
 import { createFirestoreStore } from './store';
 
 /** Wires real services from the environment. On Cloud Run, Firebase Admin and Vertex AI use ADC;
  * elsewhere (Vercel) Firebase Admin uses FIREBASE_SERVICE_ACCOUNT. */
+/** Service account JSON, pasted raw or base64-encoded. */
+export function parseServiceAccount(text: string): object {
+  const t = text.trim();
+  return JSON.parse(t.startsWith('{') ? t : Buffer.from(t, 'base64').toString('utf8'));
+}
+
 export function createDeps(env: Env): Deps {
+  const serviceAccount = env.FIREBASE_SERVICE_ACCOUNT ?? env.FIREBASE_SERVICE_ACCOUNT_JSON;
   if (!getApps().length) {
     initializeApp({
       projectId: env.FIREBASE_PROJECT_ID,
-      ...(env.FIREBASE_SERVICE_ACCOUNT && {
-        credential: cert(JSON.parse(env.FIREBASE_SERVICE_ACCOUNT)),
-      }),
+      ...(serviceAccount && { credential: cert(parseServiceAccount(serviceAccount)) }),
     });
   }
   const firestore = getFirestore();
@@ -57,7 +62,7 @@ export function createDeps(env: Env): Deps {
     ? createMockRoutesClient()
     : env.MAPS_SERVER_KEY
       ? createGoogleRoutesClient(env.MAPS_SERVER_KEY)
-      : createEstimatedRoutesClient();
+      : createOsmRoutesClient();
 
   const health = env.MOCK_EXTERNALS
     ? createMockHealthProvider()
