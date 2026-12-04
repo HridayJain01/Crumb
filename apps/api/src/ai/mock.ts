@@ -1,6 +1,6 @@
 import { parseActivityText, parseMealText } from '@crumb/core';
 import { getFoodDb } from '@crumb/core/foods';
-import type { AiClient } from './types';
+import { AiUnavailableError, type AiClient } from './types';
 
 /*
  * Deterministic stand-in for Gemini (MOCK_EXTERNALS=1, tests, demos without credits).
@@ -107,6 +107,10 @@ export function createMockAiClient(opts: { delayMs?: number } = {}): AiClient {
     async interpretActivity(text) {
       await wait();
       return { value: parseActivityText(text), model: 'mock-text', latencyMs: 0 };
+    },
+    async transcribe() {
+      // No speech model offline: the client keeps the browser's own transcript.
+      throw new AiUnavailableError(false, ['mock: no transcription']);
     },
     async wordInsight(_kind, context) {
       await wait();

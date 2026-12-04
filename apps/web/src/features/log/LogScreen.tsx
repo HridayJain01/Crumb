@@ -8,7 +8,8 @@ import { Button, IconButton } from '../../components/ui/Button';
 import { Card, SectionTitle } from '../../components/ui/Card';
 import { Chip, ChipRow } from '../../components/ui/Chip';
 import { useToast } from '../../components/ui/Toast';
-import { preparePhoto } from '../../lib/image';
+import { api } from '../../lib/api';
+import { blobToBase64, preparePhoto } from '../../lib/image';
 import { useSpeech } from '../../lib/speech';
 import { hourNow, todayKey } from '../../lib/time';
 import { ConfirmSheet } from './ConfirmSheet';
@@ -42,10 +43,31 @@ export function LogScreen() {
   const placeholder = EXAMPLES[new Date().getMinutes() % EXAMPLES.length];
 
   const [viaVoice, setViaVoice] = useState(false);
-  const speech = useSpeech((t) => {
-    setText(t);
-    setViaVoice(true);
-  });
+  const [polishing, setPolishing] = useState(false);
+  const speech = useSpeech(
+    (t) => {
+      setText(t);
+      setViaVoice(true);
+    },
+    async (audio) => {
+      // Swap the browser's quick transcript for the AI's; keep the quick one on any failure.
+      setPolishing(true);
+      try {
+        const { text: better } = await api.transcribe({
+          audioBase64: await blobToBase64(audio),
+          mimeType: audio.type || 'audio/webm',
+        });
+        if (better) {
+          setText(better);
+          setViaVoice(true);
+        }
+      } catch {
+        /* keep the browser transcript */
+      } finally {
+        setPolishing(false);
+      }
+    },
+  );
   const suggestions = quickAdds(memory.list, templates, hourNow(profile.timezone));
   const photoMode = params.get('mode') === 'photo';
 
@@ -109,6 +131,11 @@ export function LogScreen() {
           className="w-full resize-none bg-transparent text-[18px] font-bold leading-snug outline-none placeholder:text-muted"
         />
         {speech.error && <p className="mb-2 text-[13px] font-bold text-danger">{speech.error}</p>}
+        {polishing && (
+          <p className="mb-2 text-[13px] font-bold text-muted" role="status">
+            Sharpening what you said…
+          </p>
+        )}
         <div className="flex items-center gap-2">
           <input
             ref={fileRef}
@@ -144,7 +171,7 @@ export function LogScreen() {
           <Button
             className="ml-auto"
             icon={<Sparkles className="size-5" />}
-            disabled={!text.trim() || flow.sheet.status === 'analyzing'}
+            disabled={!text.trim() || polishing || flow.sheet.status === 'analyzing'}
             onClick={() => void onAnalyze()}
           >
             Analyze

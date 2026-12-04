@@ -11,6 +11,7 @@ function aiReturning(value: unknown): AiClient {
     ...base,
     interpretMeal: async () => ({ value, model: 'fake', latencyMs: 1 }),
     wordInsight: async () => ({ value, model: 'fake', latencyMs: 1 }),
+    transcribe: async () => ({ value, model: 'fake', latencyMs: 1 }),
   };
 }
 
@@ -18,7 +19,13 @@ function aiFailing(quota: boolean): AiClient {
   const fail = async () => {
     throw new AiUnavailableError(quota, ['m: x']);
   };
-  return { provider: 'mock', interpretMeal: fail, interpretActivity: fail, wordInsight: fail };
+  return {
+    provider: 'mock',
+    interpretMeal: fail,
+    interpretActivity: fail,
+    wordInsight: fail,
+    transcribe: fail,
+  };
 }
 
 describe('auth and basics', () => {
@@ -137,6 +144,25 @@ describe('POST /api/activity/interpret', () => {
       type: 'strength',
       durationMin: 30,
     });
+  });
+});
+
+describe('POST /api/voice/transcribe', () => {
+  const audio = { audioBase64: 'AAAA', mimeType: 'audio/webm;codecs=opus' };
+
+  it('returns the model transcript, trimmed', async () => {
+    const { call } = makeTestApp({ ai: aiReturning({ text: '  2 rotis and dal  ' }) });
+    const res = await call('POST', '/api/voice/transcribe', audio);
+    expect(res.status).toBe(200);
+    expect(await json(res)).toEqual({ text: '2 rotis and dal', model: 'fake' });
+  });
+
+  it('rejects non-audio and maps outages to 503 so the browser transcript is kept', async () => {
+    const { call } = makeTestApp({ ai: aiFailing(false) });
+    expect(
+      (await call('POST', '/api/voice/transcribe', { ...audio, mimeType: 'text/html' })).status,
+    ).toBe(400);
+    expect((await call('POST', '/api/voice/transcribe', audio)).status).toBe(503);
   });
 });
 

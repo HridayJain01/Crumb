@@ -41,6 +41,16 @@ export const InterpretActivityRequestSchema = z.object({
 });
 export type InterpretActivityRequest = z.infer<typeof InterpretActivityRequestSchema>;
 
+/** A short voice note (≤ ~30 s) for AI transcription; the browser's own transcript is the fallback. */
+export const TranscribeRequestSchema = z.object({
+  audioBase64: z.string().min(1).max(4_000_000),
+  mimeType: z.string().regex(/^audio\/[\w.+-]+(;.*)?$/),
+});
+export type TranscribeRequest = z.infer<typeof TranscribeRequestSchema>;
+
+export const TranscribeResponseSchema = z.object({ text: z.string(), model: z.string() });
+export type TranscribeResponse = z.infer<typeof TranscribeResponseSchema>;
+
 export const InterpretActivityResponseSchema = z.object({
   interpretation: AiActivityInterpretationSchema,
   model: z.string(),

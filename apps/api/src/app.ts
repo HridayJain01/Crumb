@@ -8,6 +8,7 @@ import {
   InsightRequestSchema,
   InterpretActivityRequestSchema,
   InterpretMealRequestSchema,
+  TranscribeRequestSchema,
   WalkRoutesRequestSchema,
   sanitizeActivityInterpretation,
   sanitizeInsight,
@@ -160,6 +161,26 @@ export function createApp(deps: Deps) {
         model: result.model,
       };
       return c.json(response);
+    } catch (err) {
+      if (err instanceof AiUnavailableError)
+        throw err.quota ? Errors.aiQuota() : Errors.aiUnavailable();
+      throw err;
+    }
+  });
+
+  authed.post('/voice/transcribe', validate(TranscribeRequestSchema), async (c) => {
+    const body = c.req.valid('json');
+    if (!(await consume(c, 'ai'))) throw Errors.rateLimited();
+    try {
+      const result = await deps.ai.transcribe({
+        base64: body.audioBase64,
+        mimeType: body.mimeType,
+      });
+      const text = (result.value as { text?: unknown } | null)?.text;
+      return c.json({
+        text: typeof text === 'string' ? text.trim().slice(0, 500) : '',
+        model: result.model,
+      });
     } catch (err) {
       if (err instanceof AiUnavailableError)
         throw err.quota ? Errors.aiQuota() : Errors.aiUnavailable();

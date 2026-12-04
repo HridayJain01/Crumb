@@ -3,11 +3,13 @@ import {
   InsightResponseSchema,
   InterpretActivityResponseSchema,
   InterpretMealResponseSchema,
+  TranscribeResponseSchema,
   WalkRoutesResponseSchema,
   type HealthSyncRequest,
   type InsightRequest,
   type InterpretActivityRequest,
   type InterpretMealRequest,
+  type TranscribeRequest,
   type WalkRoutesRequest,
 } from '@crumb/core';
 import type { ZodType } from 'zod';
@@ -81,6 +83,8 @@ export const api = {
     request('POST', '/meals/interpret', InterpretMealResponseSchema, body, 45_000),
   interpretActivity: (body: InterpretActivityRequest) =>
     request('POST', '/activity/interpret', InterpretActivityResponseSchema, body),
+  transcribe: (body: TranscribeRequest) =>
+    request('POST', '/voice/transcribe', TranscribeResponseSchema, body, 20_000),
   insight: (body: InsightRequest) => request('POST', '/insights', InsightResponseSchema, body),
   walkRoutes: (body: WalkRoutesRequest) =>
     request('POST', '/walk/routes', WalkRoutesResponseSchema, body),

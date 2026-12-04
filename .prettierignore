@@ -3,3 +3,4 @@ dist
 .deploy
 coverage
 docs/PLAN.md
+.vercel

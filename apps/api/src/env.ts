@@ -12,11 +12,17 @@ const EnvSchema = z.object({
   MOCK_EXTERNALS: bool,
   /** Firebase / GCP project that owns Auth and Firestore. */
   FIREBASE_PROJECT_ID: z.string().min(1).default('demo-crumb'),
+  /** Service-account JSON (Firebase console → Service accounts). Needed off Google Cloud, e.g. Vercel. */
+  FIREBASE_SERVICE_ACCOUNT: z.string().optional(),
   PUBLIC_APP_URL: z.string().url().default('http://localhost:5173'),
 
   /** `vertex` in production (service-account auth, no key); `gemini-api` = AI Studio key for dev. */
-  AI_PROVIDER: z.enum(['vertex', 'gemini-api', 'mock']).default('mock'),
+  AI_PROVIDER: z.enum(['vertex', 'gemini-api', 'openrouter', 'mock']).default('mock'),
   GEMINI_API_KEY: z.string().optional(),
+  /** OpenRouter key: used alone (AI_PROVIDER=openrouter) or as the backup when Gemini fails. */
+  OPENROUTER_API_KEY: z.string().optional(),
+  /** Comma-separated OpenRouter models, tried in order. `openrouter/free` picks a free one. */
+  OPENROUTER_MODELS: z.string().default('openrouter/free'),
   VERTEX_PROJECT: z.string().optional(),
   VERTEX_LOCATION: z.string().default('global'),
   AI_MODEL_TEXT: z.string().default('gemini-3.5-flash-lite'),
@@ -52,6 +58,9 @@ export function loadEnv(source: Record<string, string | undefined> = process.env
   if (env.MOCK_EXTERNALS) env.AI_PROVIDER = 'mock';
   if (env.AI_PROVIDER === 'gemini-api' && !env.GEMINI_API_KEY) {
     throw new Error('AI_PROVIDER=gemini-api requires GEMINI_API_KEY');
+  }
+  if (env.AI_PROVIDER === 'openrouter' && !env.OPENROUTER_API_KEY) {
+    throw new Error('AI_PROVIDER=openrouter requires OPENROUTER_API_KEY');
   }
   if (env.NODE_ENV === 'production' && env.AI_PROVIDER === 'gemini-api') {
     // Free-tier prompts may be used by Google to improve products — not for real users' data.
