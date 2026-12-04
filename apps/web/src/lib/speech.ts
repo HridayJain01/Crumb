@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 /*
- * Voice input via the free Web Speech API (Chrome, Edge, Safari). Progressive enhancement:
- * the mic button is hidden where unsupported. Indian English helps with "roti", "dal" etc.
+ * Voice input. The free Web Speech API (Chrome, Edge, Safari; Indian English) shows words
+ * live; the same speech is recorded and, when it ends, sent to the AI for a more accurate
+ * transcript (Hinglish food names). Either one alone is enough; the mic hides without both.
  */
 
 interface RecognitionResult {
@@ -33,20 +34,59 @@ function getCtor(): RecognitionCtor | null {
   return w.SpeechRecognition ?? w.webkitSpeechRecognition ?? null;
 }
 
-export function useSpeech(onText: (text: string, final: boolean) => void) {
+const MAX_MS = 30_000;
+
+export function useSpeech(
+  onText: (text: string, final: boolean) => void,
+  /** The recorded voice note, for a more accurate AI transcript. */
+  onAudio?: (audio: Blob) => void,
+) {
   const [listening, setListening] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const rec = useRef<Recognition | null>(null);
-  const supported = typeof window !== 'undefined' && getCtor() !== null;
+  const recorder = useRef<MediaRecorder | null>(null);
+  const timer = useRef<number | undefined>(undefined);
+  const supported =
+    typeof window !== 'undefined' &&
+    (getCtor() !== null || (Boolean(onAudio) && typeof MediaRecorder !== 'undefined'));
   const cb = useRef(onText);
   cb.current = onText;
+  const audioCb = useRef(onAudio);
+  audioCb.current = onAudio;
 
-  const stop = useCallback(() => rec.current?.stop(), []);
+  const stop = useCallback(() => {
+    window.clearTimeout(timer.current);
+    rec.current?.stop();
+    if (recorder.current?.state === 'recording') recorder.current.stop();
+  }, []);
+
+  const record = useCallback(async () => {
+    if (!audioCb.current || typeof MediaRecorder === 'undefined') return;
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const r = new MediaRecorder(stream);
+      const chunks: Blob[] = [];
+      r.ondataavailable = (e) => chunks.push(e.data);
+      r.onstop = () => {
+        stream.getTracks().forEach((t) => t.stop());
+        setListening(false);
+        const blob = new Blob(chunks, { type: r.mimeType || 'audio/webm' });
+        if (blob.size > 0) audioCb.current?.(blob);
+      };
+      recorder.current = r;
+      r.start();
+    } catch {
+      /* no recording: the browser transcript alone is used */
+    }
+  }, []);
 
   const start = useCallback(() => {
+    setError(null);
+    setListening(true);
+    timer.current = window.setTimeout(stop, MAX_MS);
+    void record();
     const Ctor = getCtor();
     if (!Ctor) return;
-    setError(null);
     const r = new Ctor();
     r.lang = 'en-IN';
     r.interimResults = true;
@@ -67,12 +107,15 @@ export function useSpeech(onText: (text: string, final: boolean) => void) {
           ? 'Microphone permission was denied.'
           : 'Didn’t catch that — try again?',
       );
-    r.onend = () => setListening(false);
+    // The browser stops after a pause; stop the recording with it.
+    r.onend = () => {
+      if (recorder.current?.state === 'recording') recorder.current.stop();
+      else setListening(false);
+    };
     rec.current = r;
-    setListening(true);
     r.start();
-  }, []);
+  }, [record, stop]);
 
-  useEffect(() => () => rec.current?.stop(), []);
+  useEffect(() => stop, [stop]);
   return { supported, listening, error, start, stop };
 }

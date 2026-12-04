@@ -1,13 +1,16 @@
 import {
   HealthSyncResponseSchema,
+  type HealthConnectImport,
   InsightResponseSchema,
   InterpretActivityResponseSchema,
   InterpretMealResponseSchema,
+  TranscribeResponseSchema,
   WalkRoutesResponseSchema,
   type HealthSyncRequest,
   type InsightRequest,
   type InterpretActivityRequest,
   type InterpretMealRequest,
+  type TranscribeRequest,
   type WalkRoutesRequest,
 } from '@crumb/core';
 import type { ZodType } from 'zod';
@@ -81,6 +84,8 @@ export const api = {
     request('POST', '/meals/interpret', InterpretMealResponseSchema, body, 45_000),
   interpretActivity: (body: InterpretActivityRequest) =>
     request('POST', '/activity/interpret', InterpretActivityResponseSchema, body),
+  transcribe: (body: TranscribeRequest) =>
+    request('POST', '/voice/transcribe', TranscribeResponseSchema, body, 20_000),
   insight: (body: InsightRequest) => request('POST', '/insights', InsightResponseSchema, body),
   walkRoutes: (body: WalkRoutesRequest) =>
     request('POST', '/walk/routes', WalkRoutesResponseSchema, body),
@@ -89,5 +94,9 @@ export const api = {
   googleHealthSync: (body: HealthSyncRequest) =>
     request('POST', '/integrations/google-health/sync', HealthSyncResponseSchema, body, 45_000),
   googleHealthDisconnect: () => request<void>('DELETE', '/integrations/google-health', null),
+  clientLog: (body: { scope: string; detail: string }) =>
+    request<void>('POST', '/client-log', null, body),
+  healthConnectImport: (body: HealthConnectImport) =>
+    request('POST', '/integrations/health-connect/import', HealthSyncResponseSchema, body, 30_000),
   deleteAccount: () => request<void>('DELETE', '/account', null),
 };

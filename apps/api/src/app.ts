@@ -2,12 +2,15 @@ import { Hono, type Context } from 'hono';
 import { bodyLimit } from 'hono/body-limit';
 import { secureHeaders } from 'hono/secure-headers';
 import { zValidator } from '@hono/zod-validator';
-import type { ZodType } from 'zod';
+import { z, type ZodType } from 'zod';
 import {
+  HealthConnectImportSchema,
+  type HealthSyncResponse,
   HealthSyncRequestSchema,
   InsightRequestSchema,
   InterpretActivityRequestSchema,
   InterpretMealRequestSchema,
+  TranscribeRequestSchema,
   WalkRoutesRequestSchema,
   sanitizeActivityInterpretation,
   sanitizeInsight,
@@ -22,7 +25,12 @@ import { AppError, Errors } from './errors';
 import { uidRef } from './log';
 import { fallbackInsight } from './insight-fallback';
 import { planWalkRoutes } from './walk';
-import { integrationRoutes, oauthCallbackRoute, revokeQuietly } from './integrations';
+import {
+  healthConnectActivities,
+  integrationRoutes,
+  oauthCallbackRoute,
+  revokeQuietly,
+} from './integrations';
 
 function validate<T extends ZodType>(schema: T) {
   return zValidator('json', schema, (result) => {
@@ -167,6 +175,26 @@ export function createApp(deps: Deps) {
     }
   });
 
+  authed.post('/voice/transcribe', validate(TranscribeRequestSchema), async (c) => {
+    const body = c.req.valid('json');
+    if (!(await consume(c, 'ai'))) throw Errors.rateLimited();
+    try {
+      const result = await deps.ai.transcribe({
+        base64: body.audioBase64,
+        mimeType: body.mimeType,
+      });
+      const text = (result.value as { text?: unknown } | null)?.text;
+      return c.json({
+        text: typeof text === 'string' ? text.trim().slice(0, 500) : '',
+        model: result.model,
+      });
+    } catch (err) {
+      if (err instanceof AiUnavailableError)
+        throw err.quota ? Errors.aiQuota() : Errors.aiUnavailable();
+      throw err;
+    }
+  });
+
   // Insights never fail: when AI is unavailable or capped, a deterministic template is returned.
   authed.post('/insights', validate(InsightRequestSchema), async (c) => {
     const body = c.req.valid('json');
@@ -190,6 +218,43 @@ export function createApp(deps: Deps) {
   });
 
   authed.route('/integrations', integrationRoutes(deps, HealthSyncRequestSchema));
+  // Device diagnostics (what a native sync saw; never health values) for remote debugging.
+  authed.post(
+    '/client-log',
+    zValidator(
+      'json',
+      z.object({ scope: z.enum(['health_connect']), detail: z.string().max(1000) }),
+      (r) => {
+        if (!r.success) throw Errors.badRequest('Invalid log');
+      },
+    ),
+    (c) => {
+      const { scope, detail } = c.req.valid('json');
+      deps.log.log('WARNING', 'client.diag', { user: uidRef(c.get('uid')), scope, detail });
+      return c.body(null, 204);
+    },
+  );
+  authed.post(
+    '/integrations/health-connect/import',
+    zValidator('json', HealthConnectImportSchema, (r) => {
+      if (!r.success) throw Errors.badRequest('Invalid Health Connect data');
+    }),
+    async (c) => {
+      const uid = c.get('uid');
+      const nowIso = deps.now().toISOString();
+      const activities = healthConnectActivities(c.req.valid('json'), nowIso);
+      if (activities.length) await deps.store.upsertActivities(uid, activities);
+      await deps.store.setIntegration(uid, 'health_connect', {
+        connected: true,
+        lastSyncAt: nowIso,
+      });
+      const response: HealthSyncResponse = {
+        changedDates: [...new Set(activities.map((a) => a.date))],
+        imported: activities.length,
+      };
+      return c.json(response);
+    },
+  );
 
   authed.delete('/account', async (c) => {
     const uid = c.get('uid');

@@ -41,6 +41,16 @@ export const InterpretActivityRequestSchema = z.object({
 });
 export type InterpretActivityRequest = z.infer<typeof InterpretActivityRequestSchema>;
 
+/** A short voice note (≤ ~30 s) for AI transcription; the browser's own transcript is the fallback. */
+export const TranscribeRequestSchema = z.object({
+  audioBase64: z.string().min(1).max(4_000_000),
+  mimeType: z.string().regex(/^audio\/[\w.+-]+(;.*)?$/),
+});
+export type TranscribeRequest = z.infer<typeof TranscribeRequestSchema>;
+
+export const TranscribeResponseSchema = z.object({ text: z.string(), model: z.string() });
+export type TranscribeResponse = z.infer<typeof TranscribeResponseSchema>;
+
 export const InterpretActivityResponseSchema = z.object({
   interpretation: AiActivityInterpretationSchema,
   model: z.string(),
@@ -156,3 +166,47 @@ export const HealthSyncResponseSchema = z.object({
   imported: z.number(),
 });
 export type HealthSyncResponse = z.infer<typeof HealthSyncResponseSchema>;
+
+/** Daily totals and workouts read on the phone from Android Health Connect. */
+const DateKey = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
+export const HealthConnectImportSchema = z.object({
+  days: z
+    .array(
+      z.object({
+        date: DateKey,
+        steps: z.number().int().min(0).max(150000),
+        /** Device-measured active kcal, when the phone/watch records it. */
+        activeKcal: z.number().min(0).max(5000).optional(),
+        distanceKm: z.number().min(0).max(300).optional(),
+      }),
+    )
+    .max(31),
+  workouts: z
+    .array(
+      z.object({
+        id: z.string().min(1).max(100),
+        date: DateKey,
+        startedAt: z.string().max(40),
+        type: z.enum([
+          'walk',
+          'run',
+          'cycling',
+          'strength',
+          'yoga',
+          'hiit',
+          'swimming',
+          'dance',
+          'sports',
+          'other',
+        ]),
+        label: z.string().min(1).max(60),
+        durationMin: z.number().min(0).max(1440),
+        distanceKm: z.number().min(0).max(300).optional(),
+        /** Net kcal above resting (the phone subtracts resting burn from the device total). */
+        kcal: z.number().min(0).max(5000),
+        measured: z.boolean(),
+      }),
+    )
+    .max(100),
+});
+export type HealthConnectImport = z.infer<typeof HealthConnectImportSchema>;

@@ -5,7 +5,6 @@ import { buildMealDrafts } from '../src/nutrition/meal';
 import { parseMealText } from '../src/parse/meal-text';
 import { recipeMemory, updateFoodMemory } from '../src/memory/memory';
 import { weightTrend } from '../src/insights/weekly';
-import { mealRemindersIcs } from '../src/reminders';
 
 const db = getFoodDb();
 const at = new Date('2026-12-04T10:00:00Z');
@@ -74,16 +73,5 @@ describe('weightTrend', () => {
   it('has no change with a single check-in', () => {
     expect(weightTrend([{ date: '2026-12-01', kg: 70 }])?.changeKg).toBeNull();
     expect(weightTrend([])).toBeNull();
-  });
-});
-
-describe('mealRemindersIcs', () => {
-  it('makes one daily event per meal at the given hour', () => {
-    const ics = mealRemindersIcs({ breakfast: 8, dinner: 20.4 }, '2026-12-05', 'https://x.app/log');
-    expect(ics.match(/BEGIN:VEVENT/g)).toHaveLength(2);
-    expect(ics).toContain('DTSTART:20261205T080000');
-    expect(ics).toContain('DTSTART:20261205T200000');
-    expect(ics).toContain('RRULE:FREQ=DAILY');
-    expect(ics.split('\r\n')[0]).toBe('BEGIN:VCALENDAR');
   });
 });

@@ -42,6 +42,9 @@
   "pnpm": {
     "onlyBuiltDependencies": [
       "esbuild"
-    ]
+    ],
+    "overrides": {
+      "jwks-rsa>jose": "^5.10.0"
+    }
   }
 }

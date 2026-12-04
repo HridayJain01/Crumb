@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useId, type ReactNode } from 'react';
 
 /** Calorie ring. Overshoot wraps in a darker tone instead of turning red (no guilt UX). */
 export function ProgressRing({
@@ -9,7 +9,9 @@ export function ProgressRing({
   color = 'var(--color-kcal)',
   children,
   label,
+  className = '',
 }: {
+  className?: string;
   value: number;
   target: number;
   size?: number;
@@ -23,14 +25,26 @@ export function ProgressRing({
   const ratio = target > 0 ? value / target : 0;
   const main = Math.min(ratio, 1);
   const over = Math.min(Math.max(ratio - 1, 0), 1);
+  const gid = `ring${useId().replace(/[^\w-]/g, '')}`;
   return (
     <div
-      className="relative shrink-0"
+      className={`relative shrink-0 ${className}`}
       style={{ width: size, height: size }}
       role="img"
       aria-label={label}
     >
-      <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} className="-rotate-90">
+      <svg
+        width={size}
+        height={size}
+        viewBox={`0 0 ${size} ${size}`}
+        className="-rotate-90 overflow-visible"
+      >
+        <defs>
+          <linearGradient id={gid} x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stopColor={`color-mix(in oklab, ${color} 45%, white)`} />
+            <stop offset="100%" stopColor={color} />
+          </linearGradient>
+        </defs>
         <circle
           cx={size / 2}
           cy={size / 2}
@@ -44,11 +58,15 @@ export function ProgressRing({
           cy={size / 2}
           r={r}
           fill="none"
-          stroke={color}
+          stroke={`url(#${gid})`}
           strokeWidth={stroke}
           strokeLinecap="round"
           strokeDasharray={`${c * main} ${c}`}
-          style={{ transition: 'stroke-dasharray 600ms cubic-bezier(0.2,0.8,0.2,1)' }}
+          style={{
+            transition: 'stroke-dasharray 900ms var(--ease-out-expo)',
+            animation: 'ring-draw 1.4s var(--ease-out-expo) both',
+            filter: main > 0 ? `drop-shadow(0 0 6px ${color})` : undefined,
+          }}
         />
         {over > 0 && (
           <circle
@@ -56,7 +74,7 @@ export function ProgressRing({
             cy={size / 2}
             r={r}
             fill="none"
-            stroke="var(--color-primary-strong)"
+            stroke="var(--color-primary-ink)"
             strokeWidth={stroke}
             strokeLinecap="round"
             strokeDasharray={`${c * over} ${c}`}
@@ -70,52 +88,93 @@ export function ProgressRing({
   );
 }
 
-export function MacroBar({
+/**
+ * Concentric rings, outermost first — one per metric, like an activity-rings view. The track
+ * is a faint tint of the ring's own hue; past 100% a darker second lap wraps (never red).
+ */
+export function RingStack({
+  rings,
+  size = 176,
+  stroke = 11,
+  gap = 3,
   label,
-  value,
-  target,
-  unit = 'g',
-  color,
-  emphasis,
+  className = '',
+  children,
 }: {
+  rings: { value: number; target: number; color: string }[];
+  size?: number;
+  stroke?: number;
+  gap?: number;
   label: string;
-  value: number;
-  target: number;
-  unit?: string;
-  color: string;
-  emphasis?: boolean;
+  className?: string;
+  children?: ReactNode;
 }) {
-  const pctValue = target > 0 ? Math.min(100, (value / target) * 100) : 0;
+  const mid = size / 2;
+  const gid = `rings${useId().replace(/[^\w-]/g, '')}`;
   return (
-    <div>
-      <div className="mb-1 flex items-baseline justify-between gap-2">
-        <span className={`text-[13px] font-bold ${emphasis ? 'text-ink' : 'text-muted'}`}>
-          {label}
-        </span>
-        <span className="text-[13px] font-bold tabular text-ink">
-          {Math.round(value)}
-          <span className="text-muted">
-            {' '}
-            / ~{Math.round(target)} {unit}
-          </span>
-        </span>
-      </div>
-      <div
-        className={`${emphasis ? 'h-3' : 'h-2'} overflow-hidden rounded-full bg-surface-2`}
-        role="progressbar"
-        aria-label={label}
-        aria-valuenow={Math.round(value)}
-        aria-valuemin={0}
-        aria-valuemax={Math.round(target)}
+    <div
+      className={`relative shrink-0 ${className}`}
+      style={{ width: size, height: size }}
+      role="img"
+      aria-label={label}
+    >
+      <svg
+        width={size}
+        height={size}
+        viewBox={`0 0 ${size} ${size}`}
+        className="-rotate-90 overflow-visible"
       >
-        <div
-          className="h-full rounded-full"
-          style={{
-            width: `${pctValue}%`,
-            background: color,
-            transition: 'width 600ms cubic-bezier(0.2,0.8,0.2,1)',
-          }}
-        />
+        <defs>
+          {rings.map((ring, i) => (
+            <linearGradient key={i} id={`${gid}-${i}`} x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stopColor={`color-mix(in oklab, ${ring.color} 55%, white)`} />
+              <stop offset="100%" stopColor={ring.color} />
+            </linearGradient>
+          ))}
+        </defs>
+        {rings.map((ring, i) => {
+          const r = mid - stroke / 2 - i * (stroke + gap);
+          const c = 2 * Math.PI * r;
+          const ratio = ring.target > 0 ? ring.value / ring.target : 0;
+          const lap1 = Math.min(ratio, 1);
+          const lap2 = Math.min(Math.max(ratio - 1, 0), 1);
+          return (
+            <g key={i} fill="none" strokeWidth={stroke} strokeLinecap="round">
+              <circle
+                cx={mid}
+                cy={mid}
+                r={r}
+                stroke={`color-mix(in oklab, ${ring.color} 16%, transparent)`}
+              />
+              {lap1 > 0 && (
+                <circle
+                  cx={mid}
+                  cy={mid}
+                  r={r}
+                  stroke={`url(#${gid}-${i})`}
+                  strokeDasharray={`${c * lap1} ${c}`}
+                  style={{
+                    transition: 'stroke-dasharray 900ms var(--ease-out-expo)',
+                    animation: `ring-draw 1.4s var(--ease-out-expo) ${i * 120}ms both`,
+                    filter: `drop-shadow(0 0 4px color-mix(in oklab, ${ring.color} 60%, transparent))`,
+                  }}
+                />
+              )}
+              {lap2 > 0 && (
+                <circle
+                  cx={mid}
+                  cy={mid}
+                  r={r}
+                  stroke={`color-mix(in oklab, ${ring.color} 70%, black)`}
+                  strokeDasharray={`${c * lap2} ${c}`}
+                />
+              )}
+            </g>
+          );
+        })}
+      </svg>
+      <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
+        {children}
       </div>
     </div>
   );

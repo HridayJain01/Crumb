@@ -1,16 +1,13 @@
 import { useEffect, useMemo, useState } from 'react';
-import { BellRing, ChefHat } from 'lucide-react';
+import { ChefHat } from 'lucide-react';
 import {
   buildItemFromMemory,
   buildMealDrafts,
-  DEFAULT_MEAL_HOURS,
-  mealRemindersIcs,
   parseMealText,
   recipeMemory,
   type FoodDb,
-  type MealType,
 } from '@crumb/core';
-import { useMemory, useTemplates } from '../../data/memory';
+import { useMemory } from '../../data/memory';
 import { deleteRecipe, saveRecipe } from '../../data/mutations';
 import { Card, CardHeader } from '../../components/ui/Card';
 import { Button } from '../../components/ui/Button';
@@ -19,48 +16,6 @@ import { Sheet } from '../../components/ui/Sheet';
 import { Stepper } from '../../components/ui/Stepper';
 import { useToast } from '../../components/ui/Toast';
 import { loadFoodDb } from '../../lib/foods';
-import { todayKey } from '../../lib/time';
-
-/**
- * Meal reminders as a calendar file: the phone's calendar alerts reliably every day, with
- * no push server. Times follow the user's usual meals when Crumb has learned them.
- */
-export function MealReminders({ uid, timezone }: { uid: string; timezone: string }) {
-  const { templates } = useTemplates(uid);
-  const hours = { ...DEFAULT_MEAL_HOURS };
-  for (const t of templates) {
-    if (t.mealType in hours) hours[t.mealType as MealType] = t.typicalHour;
-  }
-  const times = Object.entries(hours)
-    .map(([meal, h]) => `${meal} ${h}:00`)
-    .join(', ');
-
-  function download() {
-    const ics = mealRemindersIcs(hours, todayKey(timezone), `${location.origin}/log`);
-    const url = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' }));
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'crumb-meal-reminders.ics';
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(url), 10_000);
-  }
-
-  return (
-    <Card>
-      <CardHeader
-        title="Meal reminders"
-        icon={<BellRing className="size-5" />}
-        subtitle={`A gentle daily nudge from your calendar: ${times}`}
-      />
-      <Button size="sm" variant="soft" onClick={download}>
-        Add to my calendar
-      </Button>
-      <p className="mt-2 text-[12px] font-semibold text-muted">
-        Opens in your calendar app. Delete the events there to stop them.
-      </p>
-    </Card>
-  );
-}
 
 /** "Mom's dal": the whole pot's ingredients, split into servings, then logged by name. */
 export function Recipes({ uid }: { uid: string }) {
