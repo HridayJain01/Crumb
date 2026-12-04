@@ -8,8 +8,14 @@ const config: CapacitorConfig = {
   appId: 'app.crumb.journal',
   appName: 'Crumb',
   webDir: 'dist',
-  server: { url: 'https://crumb-iota.vercel.app', androidScheme: 'https' },
+  // CAP_SERVER_URL points a test build at a local dev server (e.g. http://localhost:5174 with
+  // `adb reverse`); release builds leave it unset.
+  server: process.env.CAP_SERVER_URL
+    ? { url: process.env.CAP_SERVER_URL, cleartext: true, androidScheme: 'https' }
+    : { url: 'https://crumb-iota.vercel.app', androidScheme: 'https' },
   android: { backgroundColor: '#f3f5f7' },
+  // Meal reminders: Crumb's cookie (res/drawable/ic_stat_crumb.xml), tinted warm orange.
+  plugins: { LocalNotifications: { smallIcon: 'ic_stat_crumb', iconColor: '#E8A04A' } },
 };
 
 export default config;
