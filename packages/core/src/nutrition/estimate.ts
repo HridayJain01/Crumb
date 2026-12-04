@@ -432,7 +432,7 @@ export function buildItemFromAi(ai: AiFoodItem, ctx: ItemContext): FoodItem {
       id: makeId('i'),
       name,
       foodId: food?.id ?? null,
-      emoji: food?.emoji ?? '🍽️',
+      emoji: food?.emoji ?? memory?.emoji ?? '🍽️',
       quantity: round1(quantity * 100) / 100,
       unit: ai.unit,
       grams: round1(resolved.grams),

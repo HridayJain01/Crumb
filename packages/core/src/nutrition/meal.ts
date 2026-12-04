@@ -5,6 +5,8 @@ import type { MealTemplateWithId } from '../schemas/memory';
 import { MEAL_ORDER, mealTypeForHour } from '../dates';
 import { buildItemFromAi, buildItemFromMemory, type ItemContext } from './estimate';
 import { cloneTemplateItems } from '../memory/memory';
+import { parseMealText } from '../parse/meal-text';
+import type { FoodDb } from './types';
 
 export interface DraftContext extends ItemContext {
   /** Local hour, used when the text gives no meal cue. */
@@ -45,4 +47,25 @@ export function buildMealDrafts(interp: AiMealInterpretation, ctx: DraftContext)
   return [...grouped.entries()]
     .sort(([a], [b]) => MEAL_ORDER[a] - MEAL_ORDER[b])
     .map(([mealType, items]) => ({ mealType, items: items.slice(0, 30) }));
+}
+
+/**
+ * Ingredients for a home recipe ("200 g toor dal, 2 tbsp ghee"). Recipes list what goes
+ * into the pot, so a raw entry wins when the table has one: "toor dal" is raw lentils
+ * here (343 kcal/100 g), not the cooked dal dish (110 kcal/100 g).
+ */
+export function recipeIngredients(text: string, db: FoodDb): FoodItem[] {
+  const interp = parseMealText(text, db);
+  const meals = interp.meals.map((meal) => ({
+    ...meal,
+    items: meal.items.map((item) => {
+      const raw = db.match(`${item.name} raw`);
+      return raw?.method === 'exact' && raw.food.id.endsWith('_raw')
+        ? { ...item, name: raw.food.name, canonicalName: raw.food.name }
+        : item;
+    }),
+  }));
+  return buildMealDrafts({ ...interp, meals }, { db, inputType: 'manual', hour: 12 }).flatMap(
+    (d) => d.items,
+  );
 }
