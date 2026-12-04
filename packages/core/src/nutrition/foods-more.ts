@@ -373,7 +373,7 @@ const BRANDS: FoodDef[] = [
   r('eclairs', 'Toffee (Eclairs)', '🍬', 'sweet', 'veg', [440, 2.5, 72, 15.5], 'piece:4.5', 'piece', 'eclairs|choclairs|chocolate eclairs|toffee|toffees|alpenliebe|kopiko', 'D'),
 
   // ── Packaged drinks ───────────────────────────────────────────────────────
-  r('coca_cola', 'Coca-Cola', '🥤', 'beverage', 'vegan', [44, 0, 11, 0], 'piece:300,glass:250', 'piece', 'coca cola|cocacola|coca-cola|coke can', 'l'),
+  r('coca_cola', 'Coca-Cola', '🥤', 'beverage', 'vegan', [44, 0, 11, 0], 'piece:300,glass:250', 'piece', 'coca cola|cocacola|coca-cola|coke can|campa cola|campa|bovonto', 'l'),
   r('thums_up', 'Thums Up', '🥤', 'beverage', 'vegan', [42, 0, 10.4, 0], 'piece:300,glass:250', 'piece', 'thums up|thumsup|thumbs up', 'l'),
   r('pepsi', 'Pepsi', '🥤', 'beverage', 'vegan', [43, 0, 10.8, 0], 'piece:300,glass:250', 'piece', 'pepsi|pepsi can', 'l'),
   r('sprite', 'Sprite / 7UP', '🥤', 'beverage', 'vegan', [41, 0, 10.2, 0], 'piece:300,glass:250', 'piece', 'sprite|7up|7 up|seven up|limca|mountain dew', 'l'),
@@ -397,6 +397,200 @@ const BRANDS: FoodDef[] = [
   r('frozen_paratha', 'Frozen paratha', '🫓', 'bread', 'veg', [320, 6.5, 42, 14], 'piece:80', 'piece', 'frozen paratha|haldiram paratha|kawan paratha|ready paratha', 'GD'),
 ];
 
+// prettier-ignore
+const REGIONAL: FoodDef[] = [
+  // ── Breads, dosas, breakfasts ─────────────────────────────────────────────
+  r('bhakri', 'Bhakri', '🫓', 'bread', 'vegan', [330, 9, 62, 5], 'piece:60', 'piece', 'bhakri|bhakhri|wheat bhakri|rice bhakri'),
+  r('akki_roti', 'Akki roti', '🫓', 'bread', 'vegan', [250, 4.5, 42, 7], 'piece:70', 'piece', 'akki roti|rice roti|rice rotti|ukkarisheng'),
+  r('ragi_mudde', 'Ragi mudde', '🟤', 'rice', 'vegan', [110, 2.5, 24, 0.5], 'piece:150', 'piece', 'ragi mudde|ragi ball|ragi sangati|ragi kali'),
+  r('sheermal', 'Sheermal', '🫓', 'bread', 'veg', [360, 8.5, 52, 13], 'piece:80', 'piece', 'sheermal|bakarkhani|taftan', 'GDE'),
+  r('pyaaz_paratha', 'Pyaaz paratha', '🫓', 'bread', 'vegan', [250, 5.5, 34, 10], 'piece:110', 'piece', 'pyaaz paratha|onion paratha|pyaz paratha', 'Goj'),
+  r('paneer_paratha_cheese', 'Cheese paratha', '🫓', 'bread', 'veg', [300, 11, 32, 14], 'piece:120', 'piece', 'cheese paratha|cheese chilli paratha', 'GDo'),
+  r('palak_paratha', 'Palak paratha', '🫓', 'bread', 'vegan', [250, 6.5, 36, 9], 'piece:80', 'piece', 'palak paratha|spinach paratha', 'Go'),
+  r('keema_paratha', 'Keema paratha', '🫓', 'bread', 'nonveg', [270, 12, 28, 12], 'piece:140', 'piece', 'keema paratha|qeema paratha', 'Go'),
+  r('besan_chilla', 'Besan chilla', '🥞', 'breakfast', 'vegan', [200, 9, 22, 8.5], 'piece:70', 'piece', 'besan chilla|chilla|cheela|besan cheela|pudla|tomato omelette', 'o'),
+  r('moong_chilla', 'Moong dal chilla', '🥞', 'breakfast', 'vegan', [170, 10, 22, 4.5], 'piece:80', 'piece', 'moong chilla|moong dal chilla|moong cheela|moong dal cheela'),
+  r('paneer_chilla', 'Paneer chilla', '🥞', 'breakfast', 'veg', [220, 12, 18, 11], 'piece:100', 'piece', 'paneer chilla|paneer cheela|stuffed chilla', 'D'),
+  r('ghee_roast_dosa', 'Ghee roast dosa', '🥞', 'breakfast', 'veg', [260, 4.5, 36, 11], 'piece:100', 'piece', 'ghee roast|ghee roast dosa|paper dosa|ghee dosa|paper roast', 'D'),
+  r('paneer_dosa', 'Paneer / cheese dosa', '🥞', 'breakfast', 'veg', [230, 8, 28, 10], 'piece:150', 'piece', 'paneer dosa|cheese dosa|cheese masala dosa|schezwan dosa', 'Do'),
+  r('ragi_dosa', 'Ragi dosa', '🥞', 'breakfast', 'vegan', [180, 4, 30, 5], 'piece:80', 'piece', 'ragi dosa|nachni dosa|millet dosa|oats dosa'),
+  r('egg_dosa', 'Egg dosa', '🥞', 'breakfast', 'egg', [200, 7.5, 24, 8.5], 'piece:120', 'piece', 'egg dosa|mutta dosa|anda dosa', 'E'),
+  r('paniyaram', 'Kuzhi paniyaram', '🟡', 'breakfast', 'vegan', [210, 4.5, 30, 8], 'piece:20', 'piece', 'paniyaram|kuzhi paniyaram|paddu|appe|guliyappa', 'o'),
+  r('bonda', 'Bonda', '🟡', 'snack', 'vegan', [260, 4, 30, 14], 'piece:50', 'piece', 'bonda|aloo bonda|batata vada|mysore bonda|goli baje', 'Goj'),
+  r('masala_vada', 'Masala vada', '🧆', 'snack', 'vegan', [300, 12, 30, 15], 'piece:35', 'piece', 'masala vada|dal vada|parippu vada|chana dal vada|ambode', 'o'),
+  r('veg_cutlet', 'Veg cutlet', '🥔', 'snack', 'vegan', [220, 4, 28, 10.5], 'piece:60', 'piece', 'cutlet|veg cutlet|vegetable cutlet|poha cutlet', 'Goj'),
+  r('hara_bhara_kebab', 'Hara bhara kebab', '🟢', 'snack', 'vegan', [200, 5, 24, 9.5], 'piece:40', 'piece', 'hara bhara kebab|hara bhara kabab|veg kebab', 'oj'),
+  r('dahi_kebab', 'Dahi ke kebab', '🟡', 'snack', 'veg', [260, 7, 20, 17], 'piece:40', 'piece', 'dahi ke kebab|dahi kebab|dahi kabab', 'Do'),
+  r('bread_upma', 'Bread upma', '🍞', 'breakfast', 'vegan', [200, 5.5, 30, 6.5], 'bowl:150,plate:150', 'bowl', 'bread upma|bread poha|bread masala', 'Goj'),
+  r('kothu_parotta', 'Kothu parotta', '🍛', 'fast_food', 'egg', [230, 8, 26, 10.5], 'plate:300', 'plate', 'kothu parotta|kothu|chilli parotta|egg kothu parotta', 'GEo'),
+  r('ghee_rice', 'Ghee rice', '🍚', 'rice', 'veg', [190, 3, 30, 6.5], 'plate:250,bowl:200', 'plate', 'ghee rice|neichoru|nei choru', 'D'),
+
+  // ── Rice & pulao ──────────────────────────────────────────────────────────
+  r('kashmiri_pulao', 'Kashmiri pulao', '🍚', 'rice', 'veg', [180, 3.5, 30, 5.5], 'plate:250,bowl:200', 'plate', 'kashmiri pulao|kashmiri pulav|fruit pulao', 'DN'),
+  r('chicken_pulao', 'Chicken pulao', '🍗', 'rice', 'nonveg', [170, 8.5, 22, 5.5], 'plate:350', 'plate', 'chicken pulao|chicken pulav|yakhni pulao|chicken yakhni pulao', 'o'),
+  r('mutton_pulao', 'Mutton pulao', '🍖', 'rice', 'nonveg', [185, 8.5, 22, 7], 'plate:350', 'plate', 'mutton pulao|mutton pulav|mutton yakhni pulao', 'o'),
+  r('masala_khichdi', 'Masala khichdi', '🍲', 'rice', 'vegan', [130, 4.5, 20, 3.5], 'bowl:250,plate:300', 'bowl', 'masala khichdi|vegetable khichdi|veg khichdi|bajra khichdi', 'o'),
+  r('veg_fried_rice_schezwan', 'Veg fried rice (restaurant)', '🍛', 'rice', 'vegan', [175, 3.5, 28, 5.5], 'plate:300', 'plate', 'restaurant fried rice|veg hakka rice|burnt garlic rice', 'So'),
+
+  // ── Dals & South Indian curries ───────────────────────────────────────────
+  r('panchmel_dal', 'Panchmel dal', '🥣', 'dal', 'veg', [120, 6.5, 15, 4], 'katori:150,bowl:250', 'katori', 'panchmel dal|panchratna dal|mixed dal', 'D'),
+  r('dal_palak', 'Dal palak', '🥣', 'dal', 'vegan', [100, 5.5, 12, 3.5], 'katori:150,bowl:250', 'katori', 'dal palak|palak dal|spinach dal|keerai kootu|methi dal'),
+  r('amti', 'Amti', '🥣', 'dal', 'vegan', [100, 5, 14, 2.8], 'katori:150,bowl:250', 'katori', 'amti|katachi amti|maharashtrian dal|gujarati dal|khatti meethi dal'),
+  r('cholar_dal', 'Cholar dal', '🥣', 'dal', 'veg', [150, 7, 18, 5.5], 'katori:150', 'katori', 'cholar dal|bengali chana dal', 'D'),
+  r('kootu', 'Kootu', '🥣', 'dal', 'vegan', [90, 4, 10, 3.8], 'katori:150', 'katori', 'kootu|kootu curry|poricha kootu'),
+  r('mor_kuzhambu', 'Mor kuzhambu', '🥣', 'curry', 'veg', [70, 2.5, 5, 4.5], 'katori:150', 'katori', 'mor kuzhambu|majjige huli|moru curry|pulissery', 'D'),
+  r('vatha_kuzhambu', 'Vatha kuzhambu', '🥣', 'curry', 'vegan', [110, 2, 10, 7], 'katori:100', 'katori', 'vatha kuzhambu|kara kuzhambu|puli kuzhambu|kuzhambu', 'o'),
+  r('olan', 'Olan', '🥥', 'veg', 'vegan', [80, 2, 6, 5.5], 'katori:150', 'katori', 'olan|erissery|kalan'),
+  r('raw_banana_fry', 'Raw banana fry', '🍌', 'veg', 'vegan', [160, 1.5, 22, 7.5], 'katori:100', 'katori', 'raw banana fry|vazhakkai fry|kela sabzi|plantain fry|raw banana sabzi', 'o'),
+  r('drumstick_curry', 'Drumstick curry', '🥘', 'veg', 'vegan', [90, 2.5, 8, 5.5], 'katori:150', 'katori', 'drumstick|drumstick curry|drumstick sambar|shevga|murungakkai', 'o'),
+  r('kathal_sabzi', 'Kathal sabzi', '🥘', 'veg', 'vegan', [150, 2.5, 18, 7.5], 'katori:150', 'katori', 'kathal sabzi|kathal|jackfruit curry|raw jackfruit sabzi', 'o'),
+
+  // ── More vegetarian mains ─────────────────────────────────────────────────
+  r('paneer_tikka_masala', 'Paneer tikka masala', '🧀', 'curry', 'veg', [230, 10, 9, 17.5], 'katori:150', 'katori', 'paneer tikka masala|paneer lababdar|paneer pasanda|paneer handi', 'Do'),
+  r('lauki_kofta', 'Lauki kofta', '🥘', 'curry', 'vegan', [150, 4, 12, 9.5], 'katori:150', 'katori', 'lauki kofta|kofta curry|veg kofta|dudhi kofta', 'o'),
+  r('gobi_matar', 'Gobi matar', '🥦', 'veg', 'vegan', [100, 3.5, 10, 5], 'katori:150', 'katori', 'gobi matar|matar gobi|aloo gobi matar', 'o'),
+  r('aloo_baingan', 'Aloo baingan', '🍆', 'veg', 'vegan', [110, 2, 12, 6], 'katori:150', 'katori', 'aloo baingan|baingan aloo|bagara baingan|baingan masala|bharli vangi', 'oj'),
+  r('corn_palak', 'Palak corn', '🌽', 'curry', 'veg', [130, 4, 12, 7.5], 'katori:150', 'katori', 'palak corn|corn palak|corn methi malai', 'Do'),
+  r('soya_chaap', 'Soya chaap', '🍢', 'curry', 'vegan', [200, 15, 14, 9.5], 'piece:40,plate:200', 'piece', 'soya chaap|soy chaap|chaap|tandoori chaap|chaap masala', 'GSo'),
+  r('malai_chaap', 'Malai chaap', '🍢', 'curry', 'veg', [250, 13, 13, 16], 'piece:40,plate:200', 'piece', 'malai chaap|afghani chaap|cream chaap', 'GDSo'),
+  r('mushroom_tikka', 'Mushroom tikka', '🍄', 'veg', 'veg', [110, 4, 6, 8], 'piece:20,plate:200', 'plate', 'mushroom tikka|tandoori mushroom', 'Dj'),
+  r('tandoori_aloo', 'Tandoori aloo', '🥔', 'veg', 'veg', [140, 2.5, 18, 6.5], 'piece:40,plate:200', 'plate', 'tandoori aloo|bharwan aloo|stuffed potato', 'Dj'),
+  r('chana_chaat', 'Chana chaat', '🥗', 'snack', 'vegan', [140, 7, 20, 3.5], 'bowl:150', 'bowl', 'chana chaat|chickpea chaat|chana salad|chole chaat', 'j'),
+  r('sprouts_chaat', 'Sprouts chaat', '🥗', 'snack', 'vegan', [100, 6.5, 15, 1.5], 'bowl:150', 'bowl', 'sprouts chaat|moong chaat|sprouts salad|sprout salad', 'j'),
+  r('fruit_chaat', 'Fruit chaat', '🍉', 'fruit', 'vegan', [65, 0.8, 16, 0.3], 'bowl:200', 'bowl', 'fruit chaat|fruit salad with chaat masala'),
+  r('corn_chaat', 'Masala corn', '🌽', 'snack', 'veg', [130, 3.5, 20, 4.5], 'cup:150', 'cup', 'masala corn|corn chaat|butter corn|american corn cup', 'D'),
+
+  // ── More non-veg ──────────────────────────────────────────────────────────
+  r('chicken_handi', 'Chicken handi', '🍗', 'nonveg', 'nonveg', [190, 14, 5, 12.5], 'katori:150', 'katori', 'chicken handi|chicken do pyaza|chicken lababdar|chicken kolhapuri', 'Do'),
+  r('saag_chicken', 'Saag chicken', '🍗', 'nonveg', 'nonveg', [150, 14, 4, 8.5], 'katori:150', 'katori', 'saag chicken|palak chicken|chicken saagwala|methi chicken', 'o'),
+  r('chicken_stew', 'Kerala chicken stew', '🍲', 'nonveg', 'nonveg', [130, 10, 5, 8], 'bowl:250', 'bowl', 'chicken stew|kerala stew|ishtu|mutton stew'),
+  r('chicken_xacuti', 'Chicken xacuti', '🍗', 'nonveg', 'nonveg', [200, 14, 6, 13.5], 'katori:150', 'katori', 'xacuti|chicken xacuti|cafreal|chicken cafreal', 'o'),
+  r('mutton_korma', 'Mutton korma', '🍖', 'nonveg', 'nonveg', [220, 14, 5, 16], 'katori:150', 'katori', 'mutton korma|mutton masala|bhuna gosht|mutton bhuna', 'DNo'),
+  r('kosha_mangsho', 'Kosha mangsho', '🍖', 'nonveg', 'nonveg', [230, 15, 5, 17], 'katori:150', 'katori', 'kosha mangsho|laal maas|mutton sukka|mutton fry', 'o'),
+  r('goan_fish_curry', 'Goan fish curry', '🐟', 'nonveg', 'nonveg', [130, 11, 4, 8], 'katori:150', 'katori', 'goan fish curry|fish moilee|kerala fish curry|meen moilee|fish molee', 'Fo'),
+  r('amritsari_fish', 'Amritsari fish', '🐟', 'nonveg', 'nonveg', [240, 17, 12, 13.5], 'piece:50,plate:200', 'plate', 'amritsari fish|fish pakora|fish fingers|fish tikka', 'Fo'),
+  r('tandoori_prawns', 'Tandoori prawns', '🍤', 'nonveg', 'nonveg', [140, 20, 3, 5], 'plate:150', 'plate', 'tandoori prawns|prawn tikka|grilled prawns|garlic prawns', 'Hu'),
+  r('beef_fry', 'Beef fry (Kerala)', '🥩', 'nonveg', 'nonveg', [250, 22, 5, 15.5], 'katori:100', 'katori', 'beef fry|beef ularthiyathu|beef roast|beef curry', 'o'),
+  r('pork_curry', 'Pork curry', '🥩', 'nonveg', 'nonveg', [250, 15, 4, 19.5], 'katori:150', 'katori', 'pork curry|pork vindaloo|vindaloo|pork sorpotel|pork fry|pandi curry', 'o'),
+  r('egg_masala', 'Egg masala fry', '🥚', 'egg', 'egg', [170, 10, 5, 12], 'katori:150,piece:60', 'katori', 'egg masala|egg roast|mutta roast|egg fry masala|anda masala', 'Eo'),
+
+  // ── More sweets ───────────────────────────────────────────────────────────
+  r('rava_ladoo', 'Rava ladoo', '🟡', 'sweet', 'veg', [430, 6, 58, 19.5], 'piece:30', 'piece', 'rava ladoo|rava laddu|sooji ladoo|suji ladoo', 'GDN'),
+  r('coconut_ladoo', 'Coconut ladoo', '🥥', 'sweet', 'veg', [420, 5, 52, 22], 'piece:25', 'piece', 'coconut ladoo|nariyal ladoo|coconut barfi|nariyal barfi', 'D'),
+  r('dry_fruit_ladoo', 'Dry fruit ladoo', '🟤', 'sweet', 'vegan', [430, 9, 55, 20], 'piece:30', 'piece', 'dry fruit ladoo|dates ladoo|khajur ladoo|dink ladoo|gond ladoo|methi ladoo', 'N'),
+  r('balushahi', 'Balushahi', '🍩', 'sweet', 'veg', [450, 4, 55, 24], 'piece:40', 'piece', 'balushahi|badusha|makhan bada', 'GD'),
+  r('ghevar', 'Ghevar', '🍯', 'sweet', 'veg', [460, 4, 52, 26], 'piece:80', 'piece', 'ghevar|malai ghevar', 'GD'),
+  r('petha', 'Petha', '🟩', 'sweet', 'vegan', [300, 0.4, 75, 0.1], 'piece:30', 'piece', 'petha|agra petha|angoori petha'),
+  r('chhena_poda', 'Chhena poda / cham cham', '🍰', 'sweet', 'veg', [280, 9, 40, 9], 'piece:50', 'piece', 'chhena poda|cham cham|chamcham|rasabali|chhena jalebi', 'D'),
+  r('shahi_tukda', 'Shahi tukda / double ka meetha', '🍞', 'sweet', 'veg', [330, 7, 40, 16], 'piece:80', 'piece', 'shahi tukda|double ka meetha|shahi tukra|bread halwa', 'GDN'),
+  r('qubani_ka_meetha', 'Qubani ka meetha', '🍑', 'sweet', 'vegan', [250, 2, 60, 0.5], 'katori:100', 'katori', 'qubani ka meetha|khubani ka meetha|apricot dessert'),
+  r('gujiya', 'Gujiya / karanji', '🥟', 'sweet', 'veg', [440, 6, 50, 24], 'piece:40', 'piece', 'gujiya|karanji|gujia|ghughra|kajjikayalu|nevri', 'GDN'),
+  r('nankhatai', 'Nankhatai', '🍪', 'sweet', 'veg', [510, 6.5, 58, 28], 'piece:15', 'piece', 'nankhatai|nan khatai', 'GD'),
+  r('badam_halwa', 'Badam halwa', '🍯', 'sweet', 'veg', [500, 10, 45, 31], 'katori:100', 'katori', 'badam halwa|badam sheera|lauki halwa|dudhi halwa', 'DN'),
+  r('unniyappam', 'Unniyappam', '🟤', 'sweet', 'vegan', [330, 3.5, 52, 12.5], 'piece:25', 'piece', 'unniyappam|unni appam|neyyappam|adhirasam|anarsa', 'o'),
+  r('kesari_bath', 'Kesari bath', '🟠', 'sweet', 'veg', [310, 3.5, 45, 13], 'katori:100', 'katori', 'kesari bath|rava kesari|pineapple sheera', 'GDN'),
+
+  // ── More drinks ───────────────────────────────────────────────────────────
+  r('kahwa', 'Kahwa', '🍵', 'beverage', 'vegan', [25, 0.3, 5.5, 0.3], 'cup:150', 'cup', 'kahwa|kehwa|kashmiri kahwa', 'l'),
+  r('noon_chai', 'Noon chai', '🍵', 'beverage', 'veg', [55, 2.5, 4, 3.2], 'cup:150', 'cup', 'noon chai|pink tea|sheer chai|kashmiri chai|butter tea', 'Dl'),
+  r('ginger_lemon_tea', 'Black tea / lemon tea', '🍵', 'beverage', 'vegan', [20, 0, 5, 0], 'cup:150', 'cup', 'lemon tea|black tea|ginger lemon honey|ginger tea black|sulaimani|kadha', 'l'),
+];
+
+// prettier-ignore
+const BRANDS_2: FoodDef[] = [
+  // ── Biscuits & cookies ────────────────────────────────────────────────────
+  r('parle_20_20', 'Parle 20-20 cookies', '🍪', 'snack', 'veg', [500, 6, 65, 24], 'piece:8', 'piece', '20 20|20-20|twenty twenty|parle 20 20|butter cookies', 'GD'),
+  r('milano', 'Parle Milano', '🍪', 'snack', 'veg', [510, 6, 62, 26], 'piece:12', 'piece', 'milano|parle milano|milano cookies', 'GD'),
+  r('bounce', 'Sunfeast Bounce', '🍪', 'snack', 'veg', [480, 5, 70, 20], 'piece:11', 'piece', 'bounce|sunfeast bounce|bounce biscuit|cream biscuit|parle kreams|kreams', 'GD'),
+  r('pure_magic', 'Britannia Pure Magic', '🍪', 'snack', 'veg', [510, 6, 62, 26.5], 'piece:12.5', 'piece', 'pure magic|britannia pure magic|pure magic chocolush', 'GD'),
+  r('unibic_choco_chip', 'Unibic choco chip cookies', '🍪', 'snack', 'veg', [500, 6, 64, 24.5], 'piece:9', 'piece', 'unibic|unibic choco chip|unibic cookies', 'GD'),
+  r('cream_cracker', 'Cream cracker', '🍘', 'snack', 'vegan', [450, 9, 70, 15], 'piece:7', 'piece', 'cream cracker|crackers|cracker|britannia cream cracker|salt biscuit|top biscuit', 'G'),
+  r('biscafe', 'Britannia Biscafe', '🍪', 'snack', 'veg', [470, 7, 68, 19], 'piece:6', 'piece', 'biscafe|coffee biscuit|britannia biscafe', 'GD'),
+  r('butter_bite', 'Priyagold Butter Bite', '🍪', 'snack', 'veg', [480, 7, 68, 20], 'piece:6', 'piece', 'butter bite|priyagold|priyagold butter bite|cnc biscuit|coconut crunchies', 'GD'),
+
+  // ── Chips & namkeen ───────────────────────────────────────────────────────
+  r('lays_cream_onion', "Lay's Cream & Onion", '🥔', 'snack', 'vegan', [545, 6.5, 52, 34.5], 'serving:25', 'serving', 'lays cream onion|american style cream onion|green lays|cream and onion chips|sour cream chips', 'Dj'),
+  r('kurkure_puffcorn', 'Kurkure Puffcorn', '🌽', 'snack', 'veg', [520, 5, 62, 28], 'serving:25', 'serving', 'puffcorn|kurkure puffcorn|corn puffs|cheese balls', 'D'),
+  r('cheetos', 'Cheetos', '🧀', 'snack', 'veg', [540, 6, 58, 32], 'serving:28', 'serving', 'cheetos|cheese puffs', 'D'),
+  r('yellow_diamond', 'Yellow Diamond chips', '🥔', 'snack', 'vegan', [550, 6, 52, 35.5], 'serving:25', 'serving', 'yellow diamond|prataap chips|yellow diamond rings|rings', 'j'),
+  r('takatak', "Haldiram's Takatak", '🔶', 'snack', 'vegan', [500, 6, 62, 25.5], 'serving:30', 'serving', 'takatak|haldiram takatak|crax|corn rings|crax rings|wheel chips'),
+  r('diet_chivda', 'Roasted chivda', '🥣', 'snack', 'vegan', [420, 10, 62, 14.5], 'handful:30', 'handful', 'diet chivda|roasted chivda|diet namkeen|poha chivda|makka poha chivda', 'P'),
+  r('salted_peanuts', 'Salted fried peanuts', '🥜', 'snack', 'vegan', [600, 25, 15, 49], 'handful:30', 'handful', 'salted peanuts|haldiram peanuts|fried peanuts|peanuts salted', 'P'),
+
+  // ── Instant meals ─────────────────────────────────────────────────────────
+  r('maggi_atta', 'Maggi Atta noodles (1 pack)', '🍜', 'fast_food', 'veg', [130, 3.5, 19, 4.5], 'serving:230,bowl:230', 'serving', 'maggi atta noodles|atta maggi|atta noodles|maggi nutri licious', 'G'),
+  r('cup_noodles', 'Cup noodles (made up)', '🍜', 'fast_food', 'veg', [110, 2.5, 15, 4.5], 'piece:290', 'piece', 'cuppa mania|maggi cuppa mania|yippee cup|cup noodle', 'G'),
+  r('soupy_noodles', 'Knorr Soupy Noodles', '🍜', 'fast_food', 'veg', [100, 2.5, 14, 3.8], 'serving:250', 'serving', 'soupy noodles|knorr soupy noodles|knorr soupy', 'G'),
+  r('pazzta', 'Maggi Pazzta', '🍝', 'fast_food', 'veg', [130, 3.5, 20, 4], 'serving:200', 'serving', 'pazzta|maggi pazzta|masala penne|instant pasta', 'GD'),
+  r('ready_rajma', 'Ready-to-eat rajma / chole', '🥫', 'dal', 'vegan', [120, 4.5, 14, 5], 'serving:300', 'serving', 'mtr rajma|haldiram rajma|ready rajma|ready chole|mtr chana masala|gits ready meal|haldiram minute khana', 'o'),
+  r('ready_poha_upma', 'Instant poha / upma cup', '🥣', 'breakfast', 'vegan', [130, 2.5, 22, 3.8], 'piece:180', 'piece', 'mtr poha|instant poha|mtr upma|instant upma|poha cup|upma cup|rava idli mix|mtr rava idli', 'Gj'),
+
+  // ── Dairy & spreads ───────────────────────────────────────────────────────
+  r('cheese_spread', 'Cheese spread', '🧀', 'dairy', 'veg', [285, 9, 6, 25], 'tbsp:15,tsp:5', 'tbsp', 'cheese spread|amul cheese spread|britannia cheese spread|cheese dip', 'D'),
+  r('fresh_cream', 'Fresh cream', '🥛', 'dairy', 'veg', [250, 2.5, 3.5, 25], 'tbsp:15', 'tbsp', 'fresh cream|amul fresh cream|cooking cream|whipped cream|dairy cream', 'D'),
+  r('condensed_milk', 'Condensed milk', '🥫', 'sweet', 'veg', [321, 7.9, 54.4, 8.7], 'tbsp:20,tsp:7', 'tbsp', 'milkmaid|condensed milk|nestle milkmaid|amul mithai mate|mithai mate', 'Du'),
+  r('yakult', 'Yakult', '🧃', 'dairy', 'veg', [77, 1.4, 17.5, 0], 'piece:65', 'piece', 'yakult|probiotic drink|probiotic', 'Dl'),
+  r('sandwich_spread', 'Sandwich spread', '🫙', 'fat', 'veg', [380, 1, 18, 34], 'tbsp:15', 'tbsp', 'sandwich spread|veeba sandwich spread|funfoods sandwich spread|tandoori mayo|cheese mayo', 'D'),
+  r('chocolate_syrup', 'Chocolate syrup', '🍫', 'sweet', 'vegan', [280, 2, 66, 1], 'tbsp:20', 'tbsp', 'chocolate syrup|hersheys syrup|chocolate sauce|caramel syrup'),
+
+  // ── Chocolates & candy ────────────────────────────────────────────────────
+  r('fuse', 'Cadbury Fuse', '🍫', 'sweet', 'veg', [495, 9.5, 56, 26], 'piece:25', 'piece', 'fuse|cadbury fuse', 'DP'),
+  r('temptation', 'Cadbury Temptation', '🍫', 'sweet', 'veg', [540, 7, 56, 32], 'piece:72', 'piece', 'temptation|cadbury temptation|celebrations', 'DN'),
+  r('bar_one', 'Nestle Bar-One', '🍫', 'sweet', 'veg', [470, 4, 68, 20], 'piece:22', 'piece', 'bar one|barone|bar-one', 'D'),
+  r('mars', 'Mars', '🍫', 'sweet', 'veg', [450, 4, 70, 17], 'piece:51', 'piece', 'mars|mars bar|milky way', 'D'),
+  r('bounty', 'Bounty', '🥥', 'sweet', 'veg', [490, 3.7, 59, 26], 'piece:57', 'piece', 'bounty', 'D'),
+  r('twix', 'Twix', '🍫', 'sweet', 'veg', [495, 4.5, 64, 24], 'piece:50', 'piece', 'twix', 'GD'),
+  r('galaxy', 'Galaxy', '🍫', 'sweet', 'veg', [545, 6.5, 56, 32], 'piece:56', 'piece', 'galaxy|galaxy chocolate|toblerone|amul chocolate|amul milk chocolate', 'DN'),
+  r('kinder_joy', 'Kinder Joy', '🥚', 'sweet', 'veg', [560, 8, 50, 36], 'piece:20', 'piece', 'kinder joy|kinder|kinder bueno', 'GDN'),
+  r('hard_candy', 'Hard candy / mints', '🍬', 'sweet', 'vegan', [390, 0, 97, 0.2], 'piece:4', 'piece', 'pulse|pulse candy|mentos|candy|polo|center fresh|chewing gum|lollipop|mango bite|kacha mango bite|hajmola candy|candies'),
+
+  // ── Drinks ───────────────────────────────────────────────────────────────
+  r('lahori_zeera', 'Lahori Zeera', '🥤', 'beverage', 'vegan', [30, 0, 7.5, 0], 'piece:160,glass:250', 'piece', 'lahori zeera|lahori|jeera soda|zeera soda|jeera masala soda', 'l'),
+  r('sports_drink', 'Sports drink', '🥤', 'beverage', 'vegan', [26, 0, 6.5, 0], 'piece:500,glass:250', 'piece', 'gatorade|sports drink|enerzal|powerade|electrolyte drink|fast and up', 'l'),
+  r('iced_tea', 'Iced tea (packaged)', '🧋', 'beverage', 'vegan', [32, 0, 8, 0], 'glass:250,piece:250', 'glass', 'ice tea|iced tea|lipton ice tea|nestea|lemon iced tea|peach iced tea', 'l'),
+  r('cold_brew', 'Cold brew (black)', '☕', 'beverage', 'vegan', [3, 0.3, 0.3, 0], 'glass:250,piece:200', 'glass', 'cold brew|sleepy owl|black cold brew|blue tokai cold brew|americano|iced americano', 'l'),
+  r('canned_coffee', 'Canned cold coffee', '☕', 'beverage', 'veg', [65, 2, 10, 1.8], 'piece:180', 'piece', 'nescafe can|canned coffee|starbucks doubleshot|bottled cold coffee|amul cafe', 'Dl'),
+  r('kombucha', 'Kombucha', '🍾', 'beverage', 'vegan', [15, 0, 3.5, 0], 'piece:250', 'piece', 'kombucha', 'l'),
+  r('sharbat', 'Sharbat (Rooh Afza)', '🌹', 'beverage', 'vegan', [45, 0, 11.5, 0], 'glass:250', 'glass', 'rooh afza|rooh afza sharbat|sharbat|sherbet|rose sharbat|bel sharbat|nannari sharbat|khus sharbat', 'l'),
+  r('soda_water', 'Soda water', '🫧', 'beverage', 'vegan', [0, 0, 0, 0], 'glass:250,piece:300', 'glass', 'soda water|club soda|bisleri soda|sparkling water|plain soda|kinley soda', 'l'),
+  r('hot_chocolate', 'Hot chocolate', '☕', 'beverage', 'veg', [90, 3.5, 11.5, 3.5], 'cup:250', 'cup', 'hot chocolate|hot cocoa|drinking chocolate', 'Dl'),
+
+  // ── Chains ───────────────────────────────────────────────────────────────
+  r('mcspicy_paneer', 'McSpicy Paneer', '🍔', 'fast_food', 'veg', [280, 10, 26, 15], 'piece:200', 'piece', 'mcspicy paneer|paneer burger|crispy paneer burger|paneer royale', 'GDo'),
+  r('mcspicy_chicken', 'McSpicy Chicken', '🍔', 'fast_food', 'nonveg', [265, 12, 24, 13.5], 'piece:190', 'piece', 'mcspicy chicken|mcspicy|spicy chicken burger|chicken royale', 'GEo'),
+  r('maharaja_mac', 'Maharaja Mac', '🍔', 'fast_food', 'nonveg', [240, 12, 22, 11.5], 'piece:300', 'piece', 'maharaja mac|chicken maharaja mac|veg maharaja mac|big mac', 'GDE'),
+  r('mcflurry', 'McFlurry', '🍦', 'sweet', 'veg', [180, 4, 28, 6], 'piece:200', 'piece', 'mcflurry|mcflurry oreo|oreo mcflurry|blizzard|soft serve', 'GD'),
+  r('paneer_pizza', 'Paneer pizza', '🍕', 'fast_food', 'veg', [260, 11, 28, 11.5], 'slice:110', 'slice', 'peppy paneer|paneer pizza|paneer tikka pizza|paneer makhani pizza|veg extravaganza', 'GD'),
+  r('taco', 'Crunchy taco', '🌮', 'fast_food', 'veg', [220, 9, 20, 11.5], 'piece:80', 'piece', 'taco|tacos|crunchy taco|taco bell', 'GD'),
+  r('burrito', 'Burrito', '🌯', 'fast_food', 'veg', [200, 7, 28, 6.5], 'piece:250', 'piece', 'burrito|burrito bowl|rice bowl|naked burrito', 'GD'),
+  r('quesadilla', 'Quesadilla', '🫓', 'fast_food', 'veg', [270, 11, 26, 13.5], 'piece:150', 'piece', 'quesadilla|quesadillas', 'GD'),
+  r('mac_and_cheese', 'Mac and cheese', '🧀', 'fast_food', 'veg', [200, 8, 22, 9], 'bowl:200', 'bowl', 'mac and cheese|mac n cheese|macaroni cheese|macaroni', 'GD'),
+  r('peri_peri_fries', 'Peri peri fries', '🍟', 'fast_food', 'vegan', [320, 3.5, 40, 16.5], 'serving:110', 'serving', 'peri peri fries|masala fries|loaded fries|cheese fries|wedges|potato wedges', 'j'),
+  r('paneer_wrap', 'Paneer tikka wrap', '🌯', 'fast_food', 'veg', [230, 9.5, 26, 10], 'piece:200', 'piece', 'paneer wrap|paneer tikka wrap|paneer roll|veg wrap|mexican wrap', 'GD'),
+];
+
+// prettier-ignore
+const GROCERY: FoodDef[] = [
+  // Raw, as bought: for weighing out home cooking.
+  r('atta_raw', 'Wheat flour (atta, raw)', '🌾', 'bread', 'vegan', [340, 13.2, 72, 2.5], 'serving:50,cup:120,tbsp:8', 'serving', 'atta|wheat flour|whole wheat flour|aashirvaad atta|fortune atta|pillsbury atta|chakki atta|gehu ka atta', 'Gu'),
+  r('maida_raw', 'Maida (raw)', '🌾', 'bread', 'vegan', [364, 10.3, 76.3, 1], 'serving:50,cup:125,tbsp:8', 'serving', 'maida|all purpose flour|refined flour|plain flour', 'Gu'),
+  r('besan_raw', 'Besan (raw)', '🌾', 'dal', 'vegan', [387, 22.4, 57.8, 6.7], 'serving:50,cup:92,tbsp:7', 'serving', 'besan|gram flour|chickpea flour|besan flour', 'u'),
+  r('sooji_raw', 'Sooji (raw)', '🌾', 'breakfast', 'vegan', [360, 12.7, 72.8, 1], 'serving:50,cup:167,tbsp:10', 'serving', 'sooji|suji|rava|semolina|bombay rava', 'Gu'),
+  r('rice_raw', 'Rice (raw)', '🍚', 'rice', 'vegan', [365, 7.1, 80, 0.7], 'serving:50,cup:185,katori:150', 'serving', 'raw rice|uncooked rice|basmati rice raw|india gate|daawat|kohinoor rice|sona masoori|kolam rice', 'u'),
+  r('poha_raw', 'Poha (raw)', '🍚', 'breakfast', 'vegan', [346, 6.6, 77, 1.2], 'serving:50,cup:60', 'serving', 'raw poha|flattened rice|beaten rice|aval|chivda poha'),
+  r('sabudana_raw', 'Sabudana (raw)', '⚪', 'breakfast', 'vegan', [358, 0.2, 88.7, 0], 'serving:50,cup:150,tbsp:10', 'serving', 'raw sabudana|sago|tapioca pearls|sabudana dry', 'u'),
+  r('toor_dal_raw', 'Toor dal (raw)', '🫘', 'dal', 'vegan', [343, 22, 63, 1.5], 'serving:50,cup:200,katori:150', 'serving', 'raw toor dal|tata sampann toor dal|arhar dal raw|tuvar dal raw|uncooked dal'),
+  r('moong_dal_raw', 'Moong dal (raw)', '🫘', 'dal', 'vegan', [348, 24, 60, 1.2], 'serving:50,cup:200,katori:150', 'serving', 'raw moong dal|moong dal dry|yellow moong raw|green moong raw'),
+  r('masoor_dal_raw', 'Masoor dal (raw)', '🫘', 'dal', 'vegan', [352, 24.6, 63, 1.1], 'serving:50,cup:200,katori:150', 'serving', 'raw masoor dal|red lentils|masoor raw'),
+  r('chana_dal_raw', 'Chana dal (raw)', '🫘', 'dal', 'vegan', [360, 20.8, 60, 5.6], 'serving:50,cup:200,katori:150', 'serving', 'raw chana dal|bengal gram|chana dal dry'),
+  r('urad_dal_raw', 'Urad dal (raw)', '🫘', 'dal', 'vegan', [341, 25, 59, 1.6], 'serving:50,cup:200,katori:150', 'serving', 'raw urad dal|urad dal|black gram|udad dal'),
+  r('rajma_raw', 'Rajma (raw)', '🫘', 'dal', 'vegan', [333, 23.6, 60, 0.8], 'serving:50,cup:185,handful:30', 'serving', 'raw rajma|kidney beans|rajma dry', 'u'),
+  r('kabuli_chana_raw', 'Kabuli chana (raw)', '🫘', 'dal', 'vegan', [364, 19.3, 61, 6], 'serving:50,cup:200,handful:30', 'serving', 'raw chana|kabuli chana|chickpeas raw|safed chana|dry chickpeas', 'u'),
+  r('ragi_flour', 'Ragi flour (raw)', '🌾', 'bread', 'vegan', [328, 7.3, 72, 1.3], 'serving:50,cup:120,tbsp:8', 'serving', 'ragi flour|nachni atta|ragi atta|finger millet flour'),
+  r('jowar_flour', 'Jowar flour (raw)', '🌾', 'bread', 'vegan', [349, 10.4, 72.6, 1.9], 'serving:50,cup:120,tbsp:8', 'serving', 'jowar flour|jowar atta|sorghum flour'),
+  r('bajra_flour', 'Bajra flour (raw)', '🌾', 'bread', 'vegan', [361, 11.6, 67.5, 5], 'serving:50,cup:120,tbsp:8', 'serving', 'bajra flour|bajra atta|pearl millet flour'),
+];
+
 /** Brand and everyday names for foods already in the base table. */
 const EXTRA_ALIASES: Record<string, string[]> = {
   bread_white: ['britannia bread', 'modern bread', 'harvest gold', 'sandwich bread'],
@@ -415,14 +609,14 @@ const EXTRA_ALIASES: Record<string, string[]> = {
   milk_full: ['amul gold', 'mother dairy full cream', 'full cream milk'],
   buttermilk: ['amul masti', 'masti chaas', 'amul chaas', 'amul buttermilk'],
   lassi: ['amul lassi', 'mango lassi', 'sweet lassi'],
-  ice_cream: ['amul ice cream', 'kwality walls', 'vadilal', 'baskin robbins', 'naturals ice cream', 'havmor'],
+  ice_cream: ['amul ice cream', 'kwality walls', 'vadilal', 'baskin robbins', 'naturals ice cream', 'havmor', 'amul rajbhog', 'sundae cup', 'ice cream cup'],
   rusk: ['britannia toastea', 'parle rusk', 'toast rusk'],
   french_fries: ['mccain fries', 'mcd fries', 'mcdonalds fries'],
-  pizza: ['dominos', 'pizza hut', 'margherita pizza', 'farmhouse pizza'],
+  pizza: ['dominos', 'pizza hut', 'margherita pizza', 'farmhouse pizza', 'la pinoz', 'ovenstory', 'mojo pizza'],
   burger: ['mcveggie', 'mc veggie', 'burger king', 'veg whopper'],
-  coffee_milk: ['nescafe', 'bru', 'bru coffee', 'nescafe coffee'],
-  cold_coffee: ['frappe', 'frappuccino', 'starbucks frappuccino', 'cafe frappe'],
-  chai: ['tata tea', 'red label', 'taj mahal tea', 'cutting chai'],
+  coffee_milk: ['nescafe', 'bru', 'bru coffee', 'nescafe coffee', 'starbucks latte', 'ccd cappuccino', 'third wave coffee', 'blue tokai', 'flat white'],
+  cold_coffee: ['frappe', 'frappuccino', 'starbucks frappuccino', 'cafe frappe', 'ccd cold coffee', 'starbucks cold coffee', 'third wave cold coffee'],
+  chai: ['tata tea', 'red label', 'taj mahal tea', 'cutting chai', 'chaayos', 'chai point', 'irani chai'],
   green_tea: ['lipton green tea', 'tetley green tea', 'organic india green tea'],
   instant_noodles: ['maggi masala', 'maggi noodles', 'chings noodles', 'wai wai', 'knorr noodles'],
   dark_chocolate: ['amul dark chocolate', 'lindt', 'bournville dark'],
@@ -430,11 +624,18 @@ const EXTRA_ALIASES: Record<string, string[]> = {
   jam: ['kissan jam', 'mixed fruit jam'],
   oil: ['fortune oil', 'saffola oil', 'refined oil', 'sunflower oil', 'mustard oil'],
   makhana: ['farmley makhana', 'roasted makhana', 'phool makhana'],
+  greek_yogurt: ['epigamia', 'epigamia greek yogurt', 'milky mist greek yogurt', 'danone greek yogurt'],
+  chicken_biryani: ['behrouz', 'behrouz biryani', 'paradise biryani', 'biryani by kilo', 'meghana biryani', 'ambur biryani', 'dum biryani'],
+  kathi_roll: ['faasos', 'faasos wrap', 'rolls mania', 'kolkata roll'],
+  veg_momos: ['wow momo', 'wow momos'],
+  soy_chunks: ['fortune soya chunks', 'nutrela soya chunks'],
+  namkeen: ['bikano', 'bikanervala namkeen', 'haldiram namkeen', 'aloo lachha'],
+  biscuits: ['tiger glucose', 'sunfeast glucose', 'priyagold glucose'],
 };
 
 function withMore(): FoodDef[] {
   const norm = (list: readonly string[]) => list.map(normalizeFoodName).filter(Boolean);
-  const more = [...DISHES, ...BRANDS];
+  const more = [...DISHES, ...REGIONAL, ...BRANDS, ...BRANDS_2, ...GROCERY];
   // A dish with its own row owns its name; base rows that used it as a loose alias let go.
   const named = new Set(more.flatMap((f) => norm([f.name, f.id.replace(/_/g, ' ')])));
   const base = BASE.map((f) => ({
@@ -448,11 +649,13 @@ function withMore(): FoodDef[] {
   const taken = new Set([...named, ...base.flatMap((f) => norm([f.name, f.id.replace(/_/g, ' ')]))]);
   const fresh = (f: FoodDef) => {
     const own = new Set(norm([f.name, f.id.replace(/_/g, ' ')]));
+    const kept = new Set<string>();
     return {
       ...f,
       aliases: f.aliases.filter((a) => {
         const k = normalizeFoodName(a);
-        if (!k || (taken.has(k) && !own.has(k))) return false;
+        if (!k || kept.has(k) || (taken.has(k) && !own.has(k))) return false;
+        kept.add(k);
         taken.add(k);
         own.add(k);
         return true;
