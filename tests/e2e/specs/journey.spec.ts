@@ -35,7 +35,10 @@ test('the PRD demo: log, move, get a nudge, plan a walk, keep going offline', as
   await test.step('home totals are the same deterministic sums as the review sheet', async () => {
     await expect(page).toHaveURL(/\/$/);
     await expect(page.getByText(`Range ~${sheetRange} kcal`)).toBeVisible();
-    await expect(page.getByText(`${sheetProtein} / ~130 g`, { exact: true })).toBeVisible();
+    await expect(page.getByRole('progressbar', { name: 'Protein' })).toHaveAttribute(
+      'aria-valuenow',
+      String(sheetProtein),
+    );
   });
 
   await test.step('adding steps updates the energy picture', async () => {
