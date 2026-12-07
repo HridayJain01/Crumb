@@ -248,15 +248,19 @@ export function deleteWeight(uid: string, date: string) {
   settle(deleteDoc(refs.weight(uid, date)));
 }
 
-/** +1 / −1 glass. Never below zero (the rules reject it, and the button is disabled at 0). */
-export function addWater(uid: string, date: string, delta: 1 | -1) {
-  settle(
-    setDoc(
-      refs.water(uid, date),
-      { date, glasses: increment(delta), updatedAt: new Date().toISOString() },
-      { merge: true },
-    ),
+/**
+ * +1 / −1 glass. Never below zero (the rules reject it, and the button is disabled at 0).
+ * The count shows at once from the local cache; the promise settles when the server answers,
+ * so a rejected write (say, rules that were never deployed) can be shown, not swallowed.
+ */
+export function addWater(uid: string, date: string, delta: 1 | -1): Promise<void> {
+  const write = setDoc(
+    refs.water(uid, date),
+    { date, glasses: increment(delta), updatedAt: new Date().toISOString() },
+    { merge: true },
   );
+  settle(write);
+  return write;
 }
 
 export function saveRecipe(uid: string, recipe: FoodMemory) {

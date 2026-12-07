@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ChevronDown, X } from 'lucide-react';
+import { ChevronDown, Pencil, X } from 'lucide-react';
 import {
   foodUnitGrams,
   formatQuantity,
@@ -41,6 +41,7 @@ export function ItemRow({
   const [open, setOpen] = useState(false);
   const [editingGrams, setEditingGrams] = useState(false);
   const [grams, setGrams] = useState(String(Math.round(item.grams)));
+  const [editingKcal, setEditingKcal] = useState(false);
   useEffect(() => {
     void loadFoodDb().then(setDb);
   }, []);
@@ -75,13 +76,40 @@ export function ItemRow({
               <X className="size-4" />
             </button>
           </div>
-          {item.needsInput ? (
+          {editingKcal ? (
+            <KcalInput
+              initial={item.needsInput ? 0 : item.nutrition.kcal}
+              amount={formatQuantity(item.quantity, item.unit)}
+              onDone={(v) => {
+                setEditingKcal(false);
+                if (v !== null) onChange(recomputeItem(item, { kcal: v }));
+              }}
+            />
+          ) : item.needsInput ? (
             <p className="mt-0.5 text-[13px] font-medium text-danger">
-              Not sure what this is — tell me below.
+              Not sure what this is — tell me below, or{' '}
+              <button
+                type="button"
+                onClick={() => setEditingKcal(true)}
+                className="font-semibold text-primary-ink underline underline-offset-2"
+              >
+                enter its calories
+              </button>
+              .
             </p>
           ) : (
             <p className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] font-medium text-muted">
-              <span className="text-ink tabular">{range === '0' ? '~0' : `~${range}`} kcal</span>
+              <button
+                type="button"
+                onClick={() => setEditingKcal(true)}
+                aria-label={`About ${Math.round(kcal)} kcal for ${formatQuantity(item.quantity, item.unit)}. Tap to set the calories yourself.`}
+                className="-mx-1.5 inline-flex items-center gap-1 rounded-chip px-1.5 py-0.5 text-ink tabular hover:bg-surface-2"
+              >
+                {item.basis.nutritionOrigin === 'user'
+                  ? `${Math.round(kcal)} kcal`
+                  : `${range === '0' ? '~0' : `~${range}`} kcal`}
+                <Pencil className="size-3 text-muted" aria-hidden />
+              </button>
               <span aria-hidden>·</span>
               <span className="tabular">{Math.round(item.nutrition.proteinG)} g protein</span>
               <ConfidenceBadge level={item.confidence} compact />
@@ -210,5 +238,49 @@ export function ItemRow({
         </>
       )}
     </li>
+  );
+}
+
+/** Calories for this serving, typed by the user; Enter or leaving the field saves it. */
+function KcalInput({
+  initial,
+  amount,
+  onDone,
+}: {
+  initial: number;
+  amount: string;
+  onDone: (kcal: number | null) => void;
+}) {
+  const [value, setValue] = useState(initial > 0 ? String(Math.round(initial)) : '');
+  const done = () => {
+    const n = Number(value);
+    onDone(value.trim() && Number.isFinite(n) && n >= 0 ? Math.min(n, 5000) : null);
+  };
+  return (
+    <form
+      onSubmit={(e) => {
+        e.preventDefault();
+        done();
+      }}
+      className="mt-1.5 flex flex-wrap items-center gap-2"
+    >
+      <span className="inline-flex h-9 items-center gap-1 rounded-chip border border-primary bg-surface px-3">
+        <input
+          autoFocus
+          inputMode="numeric"
+          value={value}
+          onChange={(e) => setValue(e.target.value.replace(/\D/g, ''))}
+          onBlur={done}
+          onKeyDown={(e) => {
+            if (e.key === 'Escape') onDone(null);
+          }}
+          aria-label={`Calories for ${amount}`}
+          placeholder="0"
+          className="w-16 bg-transparent text-[14px] font-semibold outline-none tabular"
+        />
+        <span className="text-[13px] font-medium text-muted">kcal</span>
+      </span>
+      <span className="text-[12px] text-muted">for {amount} · remembered next time</span>
+    </form>
   );
 }

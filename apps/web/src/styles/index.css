@@ -34,15 +34,16 @@
   --color-danger: #c41c29;
   --color-danger-soft: #ffedea;
 
-  /* Macros: moong green, cobalt, beetroot, turmeric — 75°+ apart, all ≥3:1 on white. */
-  --color-protein: #1f7a4d;
-  --color-protein-soft: #ddf5e6;
-  --color-carbs: #1d5fd6;
-  --color-carbs-soft: #dcf1ff;
-  --color-fat: #b0306a;
-  --color-fat-soft: #fde4ef;
-  --color-kcal: #a3480a; /* 5.3:1 on kcal-soft (WCAG AA) */
-  --color-kcal-soft: #fdf0dc;
+  /* Macros: sage, slate cobalt, dusty rose, warm amber — muted rather than loud, and each
+     ink still ≥4.9:1 on its own soft tile and ≥5.6:1 on white (WCAG AA). */
+  --color-protein: #2f7356;
+  --color-protein-soft: #eaf5ef;
+  --color-carbs: #3d63bf;
+  --color-carbs-soft: #eaf1fc;
+  --color-fat: #a3466f;
+  --color-fat-soft: #fbeef3;
+  --color-kcal: #9c531b; /* 5.2:1 on kcal-soft */
+  --color-kcal-soft: #fbf2e6;
 
   /* Theme plumbing: text on ink actions, toast/offline bar, and the light edge on glass. */
   --color-on-ink: #ffffff;

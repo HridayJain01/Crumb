@@ -162,6 +162,22 @@ export function useLogFlow(opts: {
     [opts.profile, opts.memoryList, opts.templates, toDrafts, setSheet],
   );
 
+  /** Typed text that the food list already covers: straight to confirm, no AI round trip. */
+  const fromList = useCallback(
+    (drafts: MealDraft[], text: string, inputType: InputType) => {
+      setSheet({
+        ...CLOSED,
+        status: 'ready',
+        inputType,
+        rawInput: text,
+        drafts,
+        originals: drafts.flatMap((d) => d.items),
+        model: 'food-list',
+      });
+    },
+    [setSheet],
+  );
+
   /** Manual entry: open the sheet with items the user picked themselves. */
   const startManual = useCallback(
     (items: FoodItem[]) => {
@@ -274,5 +290,5 @@ export function useLogFlow(opts: {
     [opts.uid, opts.date, opts.profile.timezone, opts.templates, opts.memory, announce],
   );
 
-  return { sheet, setSheet, analyze, startManual, confirm, quickAdd, close };
+  return { sheet, setSheet, analyze, fromList, startManual, confirm, quickAdd, close };
 }

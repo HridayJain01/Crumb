@@ -63,6 +63,8 @@ export function updateFoodMemory(
       [mealType]: (prev?.mealTypeCounts?.[mealType] ?? 0) + 1,
     },
     corrections: (prev?.corrections ?? 0) + (corrected ? 1 : 0),
+    // Calories the user set stay theirs: items built from this memory keep the 'user' origin.
+    ...(item.basis.nutritionOrigin === 'user' ? { userSet: true } : {}),
     ...(prev?.recipe ? { recipe: prev.recipe } : {}),
   };
 }

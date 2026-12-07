@@ -1,7 +1,19 @@
-import { useEffect, useRef, useState } from 'react';
+import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router';
-import { Camera, Mic, MicOff, Search, Sparkles } from 'lucide-react';
-import { buildManualItem, quickAdds, type WorkoutType } from '@crumb/core';
+import { Camera, Check, Mic, MicOff, Search, Sparkles } from 'lucide-react';
+import {
+  approxKcal,
+  buildManualItem,
+  buildMealDrafts,
+  formatQuantity,
+  parseMealText,
+  quickAdds,
+  sumItems,
+  type FoodDb,
+  type MealDraft,
+  type WorkoutType,
+} from '@crumb/core';
+import { loadFoodDb } from '../../lib/foods';
 import { useProfile } from '../../data/user';
 import { useMemory, useTemplates } from '../../data/memory';
 import { Button, IconButton } from '../../components/ui/Button';
@@ -70,6 +82,31 @@ export function LogScreen() {
     },
   );
   const suggestions = quickAdds(memory.list, templates, hourNow(profile.timezone));
+
+  // When every food typed is one Crumb's list knows for sure, offer to skip the AI entirely.
+  const [db, setDb] = useState<FoodDb | null>(null);
+  useEffect(() => {
+    void loadFoodDb().then(setDb);
+  }, []);
+  const typed = useDeferredValue(text.trim());
+  const listDrafts = useMemo<MealDraft[] | null>(() => {
+    if (!db || typed.length < 2) return null;
+    const interp = parseMealText(typed, db);
+    if (interp.status !== 'ok') return null;
+    const drafts = buildMealDrafts(interp, {
+      db,
+      inputType: 'text',
+      memory: memory.map,
+      templates,
+      hour: hourNow(profile.timezone),
+    });
+    const items = drafts.flatMap((d) => d.items);
+    const sure = items.every(
+      (i) => !i.needsInput && (i.basis.idConfidence === 'high' || i.basis.userChoseFood),
+    );
+    return items.length > 0 && sure ? drafts : null;
+  }, [db, typed, memory.map, templates, profile.timezone]);
+  const listItems = listDrafts?.flatMap((d) => d.items) ?? [];
   const photoMode = params.get('mode') === 'photo';
 
   useEffect(() => {
@@ -177,6 +214,37 @@ export function LogScreen() {
           </Button>
         </div>
       </Card>
+
+      {listDrafts && text.trim() && (
+        <div
+          className="mt-3 flex items-center gap-3 rounded-card border border-edge/70 bg-surface px-4 py-3 shadow-card animate-fade-up"
+          role="status"
+        >
+          <div className="min-w-0 flex-1">
+            <p className="text-[12px] font-semibold text-teal">In your food list · no AI needed</p>
+            <p className="mt-0.5 truncate text-[14px] font-medium">
+              {listItems
+                .map(
+                  (i) => `${i.emoji} ${formatQuantity(i.quantity, i.unit)} ${i.name.toLowerCase()}`,
+                )
+                .join(' · ')}
+            </p>
+            <p className="text-[12px] text-muted tabular">
+              {approxKcal(sumItems(listItems).nutrition.kcal)} kcal · adjust on the next step
+            </p>
+          </div>
+          <Button
+            variant="soft"
+            icon={<Check className="size-5" />}
+            onClick={() => {
+              speech.stop();
+              flow.fromList(listDrafts, text.trim(), viaVoice ? 'voice' : 'text');
+            }}
+          >
+            Use
+          </Button>
+        </div>
+      )}
 
       {suggestions.length > 0 && (
         <>
