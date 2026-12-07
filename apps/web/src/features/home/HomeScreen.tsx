@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, useSyncExternalStore } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { Camera, ChevronLeft, ChevronRight, Flame, Keyboard } from 'lucide-react';
 import {
@@ -83,6 +83,7 @@ function WeekStrip({
 }
 
 export function HomeScreen() {
+  const wide = useWide();
   const { uid, profile, targets } = useProfile();
   const { sampleData } = useUser();
   useHealthConnectAutoSync(uid, profile);
@@ -167,6 +168,15 @@ export function HomeScreen() {
 
   const name = profile.name ? `, ${profile.name}` : '';
   const empty = !day.loading && day.entries.length === 0;
+  const activity = (
+    <ActivityCard
+      uid={uid}
+      date={date}
+      profile={profile}
+      summary={day.summary}
+      activities={day.activities}
+    />
+  );
   const meals = (
     <section>
       <SectionTitle
@@ -267,6 +277,8 @@ export function HomeScreen() {
       <div className="xl:grid xl:grid-cols-[minmax(0,1fr)_360px] xl:items-start xl:gap-6">
         <div className="stagger space-y-4">
           <NutritionCard summary={day.summary} targets={targets} isToday={isToday} />
+          {/* Phones: steps and workouts sit right under calories, where a glance lands. */}
+          {!wide && activity}
           {isToday && (
             <NextStepCard
               uid={uid}
@@ -281,18 +293,25 @@ export function HomeScreen() {
           {meals}
         </div>
         <div className="stagger mt-4 space-y-4 xl:mt-0">
-          <ActivityCard
-            uid={uid}
-            date={date}
-            profile={profile}
-            summary={day.summary}
-            activities={day.activities}
-          />
+          {wide && activity}
           <WaterCard uid={uid} date={date} />
           <EnergyCard summary={day.summary} inProgress={isToday && hour < 20} />
         </div>
       </div>
       <p className="px-2 pt-4 text-center text-[11px] font-normal text-muted">{DISCLAIMER}</p>
     </div>
+  );
+}
+
+/** The desktop layout (xl) moves activity to the side column. */
+const WIDE = '(min-width: 1280px)';
+function useWide(): boolean {
+  return useSyncExternalStore(
+    (onChange) => {
+      const mq = matchMedia(WIDE);
+      mq.addEventListener('change', onChange);
+      return () => mq.removeEventListener('change', onChange);
+    },
+    () => matchMedia(WIDE).matches,
   );
 }
