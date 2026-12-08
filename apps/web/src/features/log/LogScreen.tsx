@@ -42,10 +42,21 @@ export function LogScreen() {
   const placeholder = EXAMPLES[new Date().getMinutes() % EXAMPLES.length];
 
   const [viaVoice, setViaVoice] = useState(false);
+  // Whatever was already typed when the mic was tapped; speech is appended to it, not swapped in.
+  const voiceBase = useRef('');
   const speech = useSpeech((t) => {
-    setText(t);
+    const base = voiceBase.current;
+    setText(base ? `${base} ${t}` : t);
     setViaVoice(true);
   });
+  function toggleMic() {
+    if (speech.listening) {
+      speech.stop();
+      return;
+    }
+    voiceBase.current = text.trim();
+    speech.start();
+  }
   const suggestions = quickAdds(memory.list, templates, hourNow(profile.timezone));
   const photoMode = params.get('mode') === 'photo';
 
@@ -75,7 +86,7 @@ export function LogScreen() {
   async function onAnalyze() {
     const t = text.trim();
     if (!t) return;
-    speech.stop();
+    speech.cancel();
     await flow.analyze({ text: t, inputType: viaVoice ? 'voice' : 'text' });
     setText('');
     setViaVoice(false);
@@ -131,7 +142,7 @@ export function LogScreen() {
           {speech.supported && (
             <IconButton
               label={speech.listening ? 'Stop listening' : 'Speak your meal'}
-              onClick={speech.listening ? speech.stop : speech.start}
+              onClick={toggleMic}
               className={
                 speech.listening
                   ? 'bg-primary text-white animate-pulse hover:bg-primary'
