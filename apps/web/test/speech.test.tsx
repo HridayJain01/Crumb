@@ -161,4 +161,20 @@ describe('useSpeech', () => {
     expect(first.aborted).toBe(true);
     expect(FakeRecognition.instances).toHaveLength(2);
   });
+
+  it('reports phase and the words still being worked out', () => {
+    const { result } = renderHook(() => useSpeech(() => {}));
+    act(() => result.current.start());
+    expect(result.current.phase).toBe('starting');
+    act(() => last().onstart?.());
+    expect(result.current.phase).toBe('listening');
+    act(() => last().emit([res('two rotis'), res('and d', false)]));
+    expect(result.current.pending).toBe('and d');
+    act(() => last().emit([res('two rotis'), res('and dal')]));
+    expect(result.current.pending).toBe('');
+    act(() => result.current.stop());
+    expect(result.current.phase).toBe('finishing');
+    act(() => last().onend?.());
+    expect(result.current.phase).toBe('idle');
+  });
 });

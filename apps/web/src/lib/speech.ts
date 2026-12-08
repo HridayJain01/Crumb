@@ -99,8 +99,18 @@ function messageFor(error: string): string | null {
   }
 }
 
+/**
+ * - starting: mic requested, not yet hearing (don't talk yet)
+ * - listening: the browser is hearing you
+ * - finishing: you tapped stop; waiting for the last words to be confirmed
+ */
+export type SpeechPhase = 'idle' | 'starting' | 'listening' | 'finishing';
+
 export function useSpeech(onText: (text: string, final: boolean) => void) {
-  const [listening, setListening] = useState(false);
+  const [phase, setPhase] = useState<SpeechPhase>('idle');
+  /** Words the recognizer is still unsure about (they may still change). */
+  const [pending, setPending] = useState('');
+  const listening = phase !== 'idle';
   const [error, setError] = useState<string | null>(null);
   const [supported, setSupported] = useState(() => getCtor() !== null);
   const rec = useRef<Recognition | null>(null);
@@ -131,13 +141,15 @@ export function useSpeech(onText: (text: string, final: boolean) => void) {
   const finish = useCallback(() => {
     clearTimers();
     rec.current = null;
-    setListening(false);
+    setPhase('idle');
+    setPending('');
   }, []);
 
   /** Stop listening but keep whatever was heard (the final result may still arrive). */
   const stop = useCallback(() => {
     const r = rec.current;
     if (!r) return;
+    setPhase('finishing');
     try {
       r.stop();
     } catch {
@@ -190,9 +202,23 @@ export function useSpeech(onText: (text: string, final: boolean) => void) {
       r.onresult = (e) => {
         if (rec.current !== r) return;
         heard = true;
-        let allFinal = true;
-        for (let i = 0; i < e.results.length; i++) if (!e.results[i]!.isFinal) allFinal = false;
+        setPhase((p) => (p === 'starting' ? 'listening' : p));
+        const finals: RecognitionResult[] = [];
+        const interims: RecognitionResult[] = [];
+        for (let i = 0; i < e.results.length; i++) {
+          const x = e.results[i]!;
+          (x.isFinal ? finals : interims).push(x);
+        }
+        const allFinal = interims.length === 0;
         const text = joinResults(e.results);
+        const settled = joinResults(finals);
+        setPending(
+          allFinal
+            ? ''
+            : settled && norm(text).startsWith(norm(settled))
+              ? text.slice(settled.length).trim()
+              : joinResults(interims),
+        );
         if (!text || (text === lastText && !allFinal)) return;
         lastText = text;
         cb.current(text, allFinal);
@@ -214,6 +240,9 @@ export function useSpeech(onText: (text: string, final: boolean) => void) {
         teardown(r, 'abort');
         finish();
       };
+      r.onstart = () => {
+        if (rec.current === r) setPhase((p) => (p === 'starting' ? 'listening' : p));
+      };
       r.onend = () => {
         if (rec.current !== r) return;
         finish();
@@ -221,7 +250,8 @@ export function useSpeech(onText: (text: string, final: boolean) => void) {
 
       rec.current = r;
       setError(null);
-      setListening(true);
+      setPending('');
+      setPhase('starting');
       try {
         r.start();
       } catch {
@@ -267,5 +297,5 @@ export function useSpeech(onText: (text: string, final: boolean) => void) {
     [teardown],
   );
 
-  return { supported, listening, error, start, stop, cancel };
+  return { supported, listening, phase, pending, error, start, stop, cancel };
 }

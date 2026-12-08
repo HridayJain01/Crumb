@@ -9,7 +9,7 @@ import { Card, SectionTitle } from '../../components/ui/Card';
 import { Chip, ChipRow } from '../../components/ui/Chip';
 import { useToast } from '../../components/ui/Toast';
 import { preparePhoto } from '../../lib/image';
-import { useSpeech } from '../../lib/speech';
+import { useSpeech, type SpeechPhase } from '../../lib/speech';
 import { hourNow, todayKey } from '../../lib/time';
 import { ConfirmSheet } from './ConfirmSheet';
 import { FoodSearch } from './FoodSearch';
@@ -63,6 +63,12 @@ export function LogScreen() {
   useEffect(() => {
     if (params.get('mode') === 'text') textRef.current?.focus();
   }, [params]);
+
+  // Keep the newest spoken words in view while dictating.
+  useEffect(() => {
+    const el = textRef.current;
+    if (el && speech.listening) el.scrollTop = el.scrollHeight;
+  }, [text, speech.listening]);
 
   async function onPhoto(file: File | undefined) {
     if (!file) return;
@@ -119,6 +125,7 @@ export function LogScreen() {
           placeholder={`e.g. ${placeholder}`}
           className="w-full resize-none bg-transparent text-[18px] font-bold leading-snug outline-none placeholder:text-muted"
         />
+        {speech.listening && <VoiceStatus phase={speech.phase} pending={speech.pending} />}
         {speech.error && <p className="mb-2 text-[13px] font-bold text-danger">{speech.error}</p>}
         <div className="flex items-center gap-2">
           <input
@@ -257,6 +264,41 @@ export function LogScreen() {
         profile={profile}
         current={0}
       />
+    </div>
+  );
+}
+
+/** Live feedback while dictating: what the mic is doing and the words still being worked out. */
+function VoiceStatus({ phase, pending }: { phase: SpeechPhase; pending: string }) {
+  const label =
+    phase === 'starting'
+      ? 'Starting the mic…'
+      : phase === 'finishing'
+        ? 'Finishing up…'
+        : pending
+          ? 'Listening — typing as you speak'
+          : 'Listening — go ahead';
+  return (
+    <div
+      role="status"
+      aria-live="polite"
+      className="mb-2 flex items-center gap-2 rounded-xl bg-primary-soft px-3 py-2 text-[13px] font-bold text-primary-ink"
+    >
+      <span className="flex h-4 items-end gap-[3px]" aria-hidden>
+        {[0, 1, 2, 3].map((i) => (
+          <span
+            key={i}
+            className={`w-[3px] rounded-full bg-primary ${
+              phase === 'listening' ? 'animate-voice-bar' : 'h-1 opacity-50'
+            }`}
+            style={phase === 'listening' ? { animationDelay: `${i * 120}ms` } : undefined}
+          />
+        ))}
+      </span>
+      <span className="shrink-0">{label}</span>
+      {pending && phase !== 'starting' && (
+        <span className="min-w-0 truncate font-semibold italic text-muted">“{pending}”</span>
+      )}
     </div>
   );
 }
