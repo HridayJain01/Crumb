@@ -41,12 +41,17 @@ export function ItemRow({
   const [open, setOpen] = useState(false);
   const [editingGrams, setEditingGrams] = useState(false);
   const [grams, setGrams] = useState(String(Math.round(item.grams)));
+  const [editingProtein, setEditingProtein] = useState(false);
+  const [protein, setProtein] = useState(String(Math.round(item.nutrition.proteinG)));
   useEffect(() => {
     void loadFoodDb().then(setDb);
   }, []);
   useEffect(() => {
     setGrams(String(Math.round(item.grams)));
   }, [item.grams]);
+  useEffect(() => {
+    setProtein(String(Math.round(item.nutrition.proteinG)));
+  }, [item.nutrition.proteinG]);
 
   const isWeight = item.unit === 'g' || item.unit === 'ml';
   const kcal = item.nutrition.kcal;
@@ -83,7 +88,44 @@ export function ItemRow({
             <p className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] font-bold text-muted">
               <span className="text-ink tabular">{range === '0' ? '~0' : `~${range}`} kcal</span>
               <span aria-hidden>·</span>
-              <span className="tabular">{Math.round(item.nutrition.proteinG)} g protein</span>
+              {editingProtein ? (
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    const p = Number(protein);
+                    if (
+                      protein !== '' &&
+                      Number.isFinite(p) &&
+                      p !== Math.round(item.nutrition.proteinG)
+                    ) {
+                      onChange(recomputeItem(item, { proteinG: p }));
+                    }
+                    setEditingProtein(false);
+                  }}
+                  className="inline-flex h-7 items-center gap-1 rounded-chip border border-primary bg-surface px-2"
+                >
+                  <input
+                    autoFocus
+                    inputMode="decimal"
+                    value={protein}
+                    onChange={(e) => setProtein(e.target.value.replace(/[^\d.]/g, ''))}
+                    onBlur={(e) => e.currentTarget.form?.requestSubmit()}
+                    aria-label={`Protein in ${item.name}, grams`}
+                    className="w-10 bg-transparent text-[13px] font-extrabold text-ink outline-none tabular"
+                  />
+                  <span>g protein</span>
+                </form>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setEditingProtein(true)}
+                  disabled={item.grams <= 0}
+                  className="tabular underline decoration-dotted underline-offset-4 hover:text-ink"
+                  aria-label={`${Math.round(item.nutrition.proteinG)} grams protein. Tap to enter exact protein.`}
+                >
+                  {Math.round(item.nutrition.proteinG)} g protein
+                </button>
+              )}
               <ConfidenceBadge level={item.confidence} compact />
             </p>
           )}

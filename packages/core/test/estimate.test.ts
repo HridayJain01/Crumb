@@ -206,6 +206,23 @@ describe('editing items', () => {
     expect(edited.sigma).toBeLessThan(base.sigma);
   });
 
+  it('typing protein sets it exactly and keeps it when the amount changes', () => {
+    const edited = recomputeItem(base, { proteinG: 30 });
+    expect(edited.nutrition.proteinG).toBeCloseTo(30, 0);
+    expect(edited.range.proteinG).toEqual({
+      low: edited.nutrition.proteinG,
+      high: edited.nutrition.proteinG,
+    });
+    expect(edited.nutrition.kcal).toBe(base.nutrition.kcal);
+    expect(edited.assumptions[0]).toMatch(/You set protein to 30 g/);
+    expect(recomputeItem(edited, { quantity: edited.quantity * 2 }).nutrition.proteinG).toBeCloseTo(
+      60,
+      0,
+    );
+    const matar = recomputeItem(edited, { food: db.byId.get('matar_paneer')! });
+    expect(matar.basis.proteinStated).toBe(false);
+  });
+
   it('switching unit uses the food’s own unit weight when known', () => {
     const roti = buildManualItem(db.byId.get('white_rice')!, { quantity: 1, unit: 'bowl' });
     const plate = recomputeItemWithDb(roti, { unit: 'plate' }, db);

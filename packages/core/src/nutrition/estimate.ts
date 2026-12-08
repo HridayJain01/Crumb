@@ -300,6 +300,9 @@ export function describeAssumptions(a: AssumptionInput): string[] {
       notes.push('Unknown food — tell me what this is');
       break;
   }
+  if (a.basis.proteinStated) {
+    notes.unshift(`You set protein to ${Math.round((a.basis.per100g.proteinG * a.grams) / 100)} g`);
+  }
   if (a.basis.prep === 'restaurant') notes.push('Restaurant-style: oil can vary a lot');
   else if (a.oilSensitive) notes.push(OIL_NOTE[a.oilLevel ?? 'unknown']);
   return notes.slice(0, 6);
@@ -327,7 +330,12 @@ export function finalizeItem(
     ...item,
     gramsSource: item.gramsSource ?? gramsSourceFor(item.basis.quantityOrigin, opts.table),
     nutrition,
-    range: { kcal: band(nutrition.kcal), proteinG: band(nutrition.proteinG) },
+    range: {
+      kcal: band(nutrition.kcal),
+      proteinG: item.basis.proteinStated
+        ? { low: nutrition.proteinG, high: nutrition.proteinG }
+        : band(nutrition.proteinG),
+    },
     sigma,
     confidence,
     source: nutritionSourceFor(item.basis.nutritionOrigin),
@@ -529,6 +537,8 @@ export interface ItemPatch {
   unit?: Unit;
   grams?: number;
   food?: FoodDef;
+  /** Total protein (g) the user says this item has, at its current amount. */
+  proteinG?: number;
 }
 
 /**
@@ -570,6 +580,7 @@ export function recomputeItem(item: FoodItem, patch: ItemPatch): FoodItem {
       gramsPerUnit: gpu,
       fatFactor: oilSensitive ? basis.fatFactor : 1,
       prep: oilSensitive ? (basis.prep === 'n/a' ? 'unknown' : basis.prep) : 'n/a',
+      proteinStated: false,
       quantityOrigin:
         basis.quantityOrigin === 'user_grams'
           ? 'user_grams'
@@ -618,6 +629,16 @@ export function recomputeItem(item: FoodItem, patch: ItemPatch): FoodItem {
     grams = gpu * nextQuantity;
     basis = { ...basis, gramsPerUnit: gpu, quantityOrigin: origin };
     table = fromTable;
+  }
+
+  // Protein is stored as a density so it scales if the amount changes later.
+  if (patch.proteinG !== undefined && grams > 0) {
+    const proteinPer100g = clamp((patch.proteinG / grams) * 100, 0, 100);
+    basis = {
+      ...basis,
+      per100g: { ...basis.per100g, proteinG: round1(proteinPer100g * 1000) / 1000 },
+      proteinStated: true,
+    };
   }
 
   return finalizeItem(
