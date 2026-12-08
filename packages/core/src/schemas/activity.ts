@@ -21,7 +21,12 @@ export type WorkoutType = Exclude<ActivityType, 'steps'>;
 export const IntensitySchema = z.enum(['light', 'moderate', 'vigorous']);
 export type Intensity = z.infer<typeof IntensitySchema>;
 
-export const ActivitySourceSchema = z.enum(['manual', 'google_health', 'webhook']);
+export const ActivitySourceSchema = z.enum([
+  'manual',
+  'google_health',
+  'health_connect',
+  'webhook',
+]);
 export type ActivitySource = z.infer<typeof ActivitySourceSchema>;
 
 export const ActivitySchema = z.object({

@@ -5,6 +5,7 @@ import {
   daysBetween,
   type ActivityWithId,
   type HealthSyncRequestSchema,
+  type HealthConnectImport,
   type HealthSyncResponse,
 } from '@crumb/core';
 import type { AppEnv, Deps } from './deps';
@@ -146,4 +147,52 @@ export function integrationRoutes(deps: Deps, syncSchema: typeof HealthSyncReque
   });
 
   return app;
+}
+
+/** Health Connect rows (read on the phone) → activity documents the energy model understands. */
+export function healthConnectActivities(
+  body: HealthConnectImport,
+  nowIso: string,
+): ActivityWithId[] {
+  const base = { source: 'health_connect' as const, createdAt: nowIso, updatedAt: nowIso };
+  const days = body.days
+    .filter((d) => d.steps > 0 || d.activeKcal)
+    .map((d): ActivityWithId => {
+      const id = `hc-steps-${d.date}`;
+      const kcal = Math.round(d.activeKcal ?? 0);
+      return {
+        ...base,
+        id,
+        externalId: id,
+        date: d.date,
+        startedAt: `${d.date}T00:00:00.000Z`,
+        type: 'steps',
+        label: 'Steps (Health Connect)',
+        steps: d.steps,
+        distanceKm: d.distanceKm !== undefined ? Math.round(d.distanceKm * 100) / 100 : undefined,
+        kcal,
+        range: { low: Math.round(kcal * 0.8), high: Math.round(kcal * 1.2) },
+        confidence: 'medium',
+      };
+    });
+  const workouts = body.workouts.map((w): ActivityWithId => {
+    const id = `hc-w-${w.id.replace(/[^\w-]/g, '').slice(0, 80)}`;
+    const kcal = Math.round(w.kcal);
+    const spread = w.measured ? 0.2 : 0.3;
+    return {
+      ...base,
+      id,
+      externalId: id,
+      date: w.date,
+      startedAt: w.startedAt,
+      type: w.type,
+      label: w.label,
+      durationMin: Math.round(w.durationMin),
+      distanceKm: w.distanceKm !== undefined ? Math.round(w.distanceKm * 100) / 100 : undefined,
+      kcal,
+      range: { low: Math.round(kcal * (1 - spread)), high: Math.round(kcal * (1 + spread)) },
+      confidence: w.measured ? 'medium' : 'low',
+    };
+  });
+  return [...days, ...workouts];
 }

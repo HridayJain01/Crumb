@@ -46,8 +46,8 @@ export function BarChart({
               y1={y(reference)}
               y2={y(reference)}
               stroke="var(--color-muted)"
-              strokeDasharray="4 4"
-              strokeWidth={1.2}
+              strokeDasharray="3 3"
+              strokeWidth={1}
             />
           </g>
         )}
@@ -64,16 +64,21 @@ export function BarChart({
                     y={top}
                     width={barW}
                     height={Math.max(2, H - padBottom - top)}
-                    rx={6}
+                    rx={3}
                     fill={color}
-                    opacity={d.highlight ? 1 : 0.75}
+                    opacity={d.highlight ? 1 : 0.4}
+                    style={{
+                      transformBox: 'fill-box',
+                      transformOrigin: 'bottom',
+                      animation: `bar-rise 900ms var(--ease-out-expo) ${i * 60}ms both`,
+                    }}
                   />
                   <text
                     x={x + barW / 2}
                     y={top - 4}
                     textAnchor="middle"
                     fontSize={9.5}
-                    fontWeight={800}
+                    fontWeight={600}
                     fill="var(--color-ink)"
                   >
                     {format(v)}
@@ -94,7 +99,7 @@ export function BarChart({
                 y={H - 6}
                 textAnchor="middle"
                 fontSize={10}
-                fontWeight={d.highlight ? 900 : 700}
+                fontWeight={d.highlight ? 700 : 500}
                 fill={d.highlight ? 'var(--color-ink)' : 'var(--color-muted)'}
               >
                 {d.label}
@@ -105,7 +110,7 @@ export function BarChart({
       </svg>
       {reference !== undefined && reference > 0 && referenceLabel && (
         // The legend sits outside the plot so it never collides with tall bars.
-        <figcaption className="mt-1 flex items-center gap-2 text-[12px] font-bold text-muted">
+        <figcaption className="mt-1 flex items-center gap-2 text-[12px] font-medium text-muted">
           <svg width="22" height="6" aria-hidden>
             <line
               x1={0}

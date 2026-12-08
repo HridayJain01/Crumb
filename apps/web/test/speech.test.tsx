@@ -177,4 +177,81 @@ describe('useSpeech', () => {
     act(() => last().onend?.());
     expect(result.current.phase).toBe('idle');
   });
+
+  describe('with recording for the AI transcript', () => {
+    class FakeRecorder {
+      static last: FakeRecorder | null = null;
+      state = 'inactive';
+      mimeType = 'audio/webm';
+      ondataavailable: ((e: { data: Blob }) => void) | null = null;
+      onstop: (() => void) | null = null;
+      constructor() {
+        FakeRecorder.last = this;
+      }
+      start() {
+        this.state = 'recording';
+      }
+      stop() {
+        this.state = 'inactive';
+        this.ondataavailable?.({ data: new Blob(['x'], { type: 'audio/webm' }) });
+        this.onstop?.();
+      }
+    }
+    const track = { stop: vi.fn() };
+    beforeEach(() => {
+      FakeRecorder.last = null;
+      vi.stubGlobal('MediaRecorder', FakeRecorder);
+      Object.defineProperty(navigator, 'mediaDevices', {
+        configurable: true,
+        value: { getUserMedia: vi.fn(async () => ({ getTracks: () => [track] })) },
+      });
+    });
+    afterEach(() => {
+      vi.unstubAllGlobals();
+    });
+
+    it('keeps recording when the live recognizer loses the mic, and delivers audio on stop', async () => {
+      const onAudio = vi.fn();
+      const { result } = renderHook(() => useSpeech(() => {}, onAudio));
+      await act(async () => {
+        result.current.start();
+        await Promise.resolve();
+      });
+      expect(FakeRecorder.last?.state).toBe('recording');
+      act(() => last().onerror?.({ error: 'audio-capture' }));
+      expect(result.current.error).toBeNull();
+      expect(result.current.listening).toBe(true);
+      expect(result.current.live).toBe(false);
+      act(() => vi.advanceTimersByTime(9000));
+      expect(result.current.listening).toBe(true);
+      act(() => result.current.stop());
+      expect(onAudio).toHaveBeenCalledTimes(1);
+      expect(result.current.listening).toBe(false);
+    });
+
+    it('stops the recording when the recognizer ends after hearing words', async () => {
+      const onAudio = vi.fn();
+      const { result } = renderHook(() => useSpeech(() => {}, onAudio));
+      await act(async () => {
+        result.current.start();
+        await Promise.resolve();
+      });
+      act(() => last().emit([res('idli')]));
+      act(() => last().onend?.());
+      expect(onAudio).toHaveBeenCalledTimes(1);
+      expect(result.current.listening).toBe(false);
+    });
+
+    it('cancel() discards the recording', async () => {
+      const onAudio = vi.fn();
+      const { result } = renderHook(() => useSpeech(() => {}, onAudio));
+      await act(async () => {
+        result.current.start();
+        await Promise.resolve();
+      });
+      act(() => result.current.cancel());
+      expect(onAudio).not.toHaveBeenCalled();
+      expect(result.current.listening).toBe(false);
+    });
+  });
 });

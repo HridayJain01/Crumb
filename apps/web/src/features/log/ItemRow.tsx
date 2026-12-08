@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ChevronDown, X } from 'lucide-react';
+import { ChevronDown, Pencil, X } from 'lucide-react';
 import {
   foodUnitGrams,
   formatQuantity,
@@ -41,6 +41,7 @@ export function ItemRow({
   const [open, setOpen] = useState(false);
   const [editingGrams, setEditingGrams] = useState(false);
   const [grams, setGrams] = useState(String(Math.round(item.grams)));
+  const [editingKcal, setEditingKcal] = useState(false);
   useEffect(() => {
     void loadFoodDb().then(setDb);
   }, []);
@@ -58,14 +59,14 @@ export function ItemRow({
   }
 
   return (
-    <li className="rounded-2xl bg-surface p-3 shadow-card animate-fade-up">
+    <li className="rounded-control bg-surface p-3">
       <div className="flex items-start gap-3">
         <span className="mt-0.5 text-[28px] leading-none" aria-hidden>
           {item.emoji}
         </span>
         <div className="min-w-0 flex-1">
           <div className="flex items-start justify-between gap-2">
-            <p className="text-[16px] font-extrabold leading-tight">{item.name}</p>
+            <p className="text-[16px] font-semibold leading-tight">{item.name}</p>
             <button
               type="button"
               onClick={onRemove}
@@ -75,13 +76,40 @@ export function ItemRow({
               <X className="size-4" />
             </button>
           </div>
-          {item.needsInput ? (
-            <p className="mt-0.5 text-[13px] font-bold text-danger">
-              Not sure what this is — tell me below.
+          {editingKcal ? (
+            <KcalInput
+              initial={item.needsInput ? 0 : item.nutrition.kcal}
+              amount={formatQuantity(item.quantity, item.unit)}
+              onDone={(v) => {
+                setEditingKcal(false);
+                if (v !== null) onChange(recomputeItem(item, { kcal: v }));
+              }}
+            />
+          ) : item.needsInput ? (
+            <p className="mt-0.5 text-[13px] font-medium text-danger">
+              Not sure what this is — tell me below, or{' '}
+              <button
+                type="button"
+                onClick={() => setEditingKcal(true)}
+                className="font-semibold text-primary-ink underline underline-offset-2"
+              >
+                enter its calories
+              </button>
+              .
             </p>
           ) : (
-            <p className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] font-bold text-muted">
-              <span className="text-ink tabular">{range === '0' ? '~0' : `~${range}`} kcal</span>
+            <p className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] font-medium text-muted">
+              <button
+                type="button"
+                onClick={() => setEditingKcal(true)}
+                aria-label={`About ${Math.round(kcal)} kcal for ${formatQuantity(item.quantity, item.unit)}. Tap to set the calories yourself.`}
+                className="-mx-1.5 inline-flex items-center gap-1 rounded-chip px-1.5 py-0.5 text-ink tabular hover:bg-surface-2"
+              >
+                {item.basis.nutritionOrigin === 'user'
+                  ? `${Math.round(kcal)} kcal`
+                  : `${range === '0' ? '~0' : `~${range}`} kcal`}
+                <Pencil className="size-3 text-muted" aria-hidden />
+              </button>
               <span aria-hidden>·</span>
               <span className="tabular">{Math.round(item.nutrition.proteinG)} g protein</span>
               <ConfidenceBadge level={item.confidence} compact />
@@ -109,7 +137,7 @@ export function ItemRow({
                 onChange={(quantity) => onChange(recomputeItem(item, { quantity }))}
               />
             )}
-            <label className="relative inline-flex h-9 items-center rounded-chip bg-surface-2 pl-3 pr-7 text-[14px] font-extrabold">
+            <label className="relative inline-flex h-9 items-center rounded-chip bg-surface-2 pl-3 pr-7 text-[14px] font-semibold">
               <span className="sr-only">Unit</span>
               <select
                 value={item.unit}
@@ -153,16 +181,16 @@ export function ItemRow({
                   onChange={(e) => setGrams(e.target.value.replace(/\D/g, ''))}
                   onBlur={(e) => e.currentTarget.form?.requestSubmit()}
                   aria-label="Grams"
-                  className="w-14 bg-transparent text-[14px] font-extrabold outline-none tabular"
+                  className="w-14 bg-transparent text-[14px] font-semibold outline-none tabular"
                 />
-                <span className="text-[13px] font-bold text-muted">g</span>
+                <span className="text-[13px] font-medium text-muted">g</span>
               </form>
             ) : (
               !isWeight && (
                 <button
                   type="button"
                   onClick={() => setEditingGrams(true)}
-                  className="h-9 rounded-chip px-3 text-[13px] font-bold text-muted underline decoration-dotted underline-offset-4 hover:bg-surface-2"
+                  className="h-9 rounded-chip px-3 text-[13px] font-medium text-muted underline decoration-dotted underline-offset-4 hover:bg-surface-2"
                   aria-label={`About ${Math.round(item.grams)} grams. Tap to enter exact grams.`}
                 >
                   ~{Math.round(item.grams)} g
@@ -173,7 +201,7 @@ export function ItemRow({
               type="button"
               onClick={() => setOpen((o) => !o)}
               aria-expanded={open}
-              className="ml-auto h-9 rounded-chip px-2 text-[13px] font-extrabold text-primary-ink hover:bg-primary-soft"
+              className="ml-auto h-9 rounded-chip px-2 text-[13px] font-semibold text-primary-ink hover:bg-primary-soft"
             >
               {open ? 'Hide' : 'Why?'}
             </button>
@@ -181,13 +209,13 @@ export function ItemRow({
 
           {item.alternatives && item.alternatives.length > 0 && !item.basis.userChoseFood && (
             <div className="mt-2 flex flex-wrap items-center gap-1.5">
-              <span className="text-[12px] font-bold text-muted">Or was it:</span>
+              <span className="text-[12px] font-medium text-muted">Or was it:</span>
               {item.alternatives.map((alt) => (
                 <button
                   key={alt}
                   type="button"
                   onClick={() => pickAlternative(alt)}
-                  className="rounded-chip border border-line px-2.5 py-1 text-[12px] font-extrabold hover:border-primary"
+                  className="rounded-chip border border-line px-2.5 py-1 text-[12px] font-semibold hover:border-primary"
                 >
                   {alt}
                 </button>
@@ -196,7 +224,7 @@ export function ItemRow({
           )}
 
           {open && (
-            <ul className="mt-2 space-y-1 rounded-xl bg-surface-2 p-3 text-[13px] font-semibold text-muted">
+            <ul className="mt-2 space-y-1 rounded-xl bg-surface-2 p-3 text-[13px] font-normal text-muted">
               {item.assumptions.map((a) => (
                 <li key={a}>• {a}</li>
               ))}
@@ -210,5 +238,49 @@ export function ItemRow({
         </>
       )}
     </li>
+  );
+}
+
+/** Calories for this serving, typed by the user; Enter or leaving the field saves it. */
+function KcalInput({
+  initial,
+  amount,
+  onDone,
+}: {
+  initial: number;
+  amount: string;
+  onDone: (kcal: number | null) => void;
+}) {
+  const [value, setValue] = useState(initial > 0 ? String(Math.round(initial)) : '');
+  const done = () => {
+    const n = Number(value);
+    onDone(value.trim() && Number.isFinite(n) && n >= 0 ? Math.min(n, 5000) : null);
+  };
+  return (
+    <form
+      onSubmit={(e) => {
+        e.preventDefault();
+        done();
+      }}
+      className="mt-1.5 flex flex-wrap items-center gap-2"
+    >
+      <span className="inline-flex h-9 items-center gap-1 rounded-chip border border-primary bg-surface px-3">
+        <input
+          autoFocus
+          inputMode="numeric"
+          value={value}
+          onChange={(e) => setValue(e.target.value.replace(/\D/g, ''))}
+          onBlur={done}
+          onKeyDown={(e) => {
+            if (e.key === 'Escape') onDone(null);
+          }}
+          aria-label={`Calories for ${amount}`}
+          placeholder="0"
+          className="w-16 bg-transparent text-[14px] font-semibold outline-none tabular"
+        />
+        <span className="text-[13px] font-medium text-muted">kcal</span>
+      </span>
+      <span className="text-[12px] text-muted">for {amount} · remembered next time</span>
+    </form>
   );
 }

@@ -63,6 +63,12 @@ function blobToDataUrl(blob: Blob): Promise<string> {
   });
 }
 
+/** Raw base64 (no data: prefix) for any blob, e.g. a voice note. */
+export async function blobToBase64(blob: Blob): Promise<string> {
+  const url = await blobToDataUrl(blob);
+  return url.slice(url.indexOf(',') + 1);
+}
+
 export async function preparePhoto(file: File): Promise<PreparedPhoto> {
   const source = await decode(file);
   const big = await toJpeg(draw(source, 1024), 0.8);

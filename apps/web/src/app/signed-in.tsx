@@ -2,6 +2,7 @@ import { Navigate, Outlet } from 'react-router';
 import { UserProvider, useUser } from '../data/user';
 import { LoadingScreen } from '../components/ui/States';
 import { AppShell } from './AppShell';
+import { ReminderRunner } from '../features/profile/Reminders';
 
 /*
  * Everything behind sign-in: Firestore, the data hooks and the main screens. The router
@@ -22,8 +23,13 @@ export function UserRoot() {
 }
 
 export function RequireProfile() {
-  const { loading, profile, targets } = useUser();
+  const { uid, loading, profile, targets } = useUser();
   if (loading) return <LoadingScreen />;
   if (!profile || !targets) return <Navigate to="/onboarding" replace />;
-  return <AppShell />;
+  return (
+    <>
+      <ReminderRunner uid={uid} timezone={profile.timezone} />
+      <AppShell />
+    </>
+  );
 }

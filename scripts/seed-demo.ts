@@ -338,6 +338,8 @@ async function main() {
       'meals',
       'corrections',
       'insights',
+      'weights',
+      'water',
     ]) {
       await db.recursiveDelete(userRef.collection(sub));
     }

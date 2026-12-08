@@ -23,6 +23,8 @@ export const NutritionSourceSchema = z.enum([
   'usda_db',
   'memory',
   'ai_estimate',
+  /** Calories the user typed in for this food themselves. */
+  'user',
   'none',
 ]);
 export type NutritionSource = z.infer<typeof NutritionSourceSchema>;
@@ -37,7 +39,7 @@ export const QuantityOriginSchema = z.enum([
 ]);
 export type QuantityOrigin = z.infer<typeof QuantityOriginSchema>;
 
-export const NutritionOriginSchema = z.enum(['usda', 'curated', 'memory', 'ai', 'none']);
+export const NutritionOriginSchema = z.enum(['usda', 'curated', 'memory', 'ai', 'user', 'none']);
 export type NutritionOrigin = z.infer<typeof NutritionOriginSchema>;
 
 export const PrepCertaintySchema = z.enum(['n/a', 'known', 'unknown', 'restaurant']);

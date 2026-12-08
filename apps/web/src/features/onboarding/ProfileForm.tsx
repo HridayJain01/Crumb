@@ -155,7 +155,7 @@ export function ProfileForm({
           suffix="yrs"
         />
         <div>
-          <span className="mb-1 block text-[13px] font-extrabold text-muted">Sex</span>
+          <span className="mb-1 block text-[13px] font-semibold text-muted">Sex</span>
           <Segmented
             label="Sex"
             value={d.sex}
@@ -171,7 +171,7 @@ export function ProfileForm({
 
       <div>
         <div className="mb-2 flex items-center justify-between">
-          <span className="text-[13px] font-extrabold text-muted">Body</span>
+          <span className="text-[13px] font-semibold text-muted">Body</span>
           <div className="w-40">
             <Segmented
               label="Units"
@@ -234,7 +234,7 @@ export function ProfileForm({
       </div>
 
       <fieldset>
-        <legend className="mb-2 text-[13px] font-extrabold text-muted">
+        <legend className="mb-2 text-[13px] font-semibold text-muted">
           How active are you usually?
         </legend>
         <div className="grid grid-cols-2 gap-2">
@@ -244,24 +244,24 @@ export function ProfileForm({
               type="button"
               aria-pressed={d.activityLevel === a.value}
               onClick={() => set('activityLevel', a.value)}
-              className={`rounded-2xl border p-3 text-left transition active:scale-[0.98] ${
+              className={`rounded-control border p-3 text-left transition active:scale-[0.98] ${
                 d.activityLevel === a.value
                   ? 'border-primary bg-primary-soft'
                   : 'border-line bg-surface'
               }`}
             >
-              <span className="block text-[15px] font-extrabold">{a.label}</span>
-              <span className="block text-[12px] font-semibold text-muted">{a.hint}</span>
+              <span className="block text-[15px] font-semibold">{a.label}</span>
+              <span className="block text-[12px] font-normal text-muted">{a.hint}</span>
             </button>
           ))}
         </div>
         {show('activity') && (
-          <p className="mt-1 text-[12px] font-semibold text-danger">{errors.activity}</p>
+          <p className="mt-1 text-[12px] font-normal text-danger">{errors.activity}</p>
         )}
       </fieldset>
 
       <fieldset>
-        <legend className="mb-2 text-[13px] font-extrabold text-muted">Main goal</legend>
+        <legend className="mb-2 text-[13px] font-semibold text-muted">Main goal</legend>
         <div className="flex flex-wrap gap-2">
           {GOALS.map((g) => (
             <Chip key={g.value} selected={d.goal === g.value} onClick={() => set('goal', g.value)}>
@@ -269,13 +269,11 @@ export function ProfileForm({
             </Chip>
           ))}
         </div>
-        {show('goal') && (
-          <p className="mt-1 text-[12px] font-semibold text-danger">{errors.goal}</p>
-        )}
+        {show('goal') && <p className="mt-1 text-[12px] font-normal text-danger">{errors.goal}</p>}
       </fieldset>
 
       <fieldset>
-        <legend className="mb-2 text-[13px] font-extrabold text-muted">
+        <legend className="mb-2 text-[13px] font-semibold text-muted">
           Food preference (optional)
         </legend>
         <div className="flex flex-wrap gap-2">
@@ -287,18 +285,16 @@ export function ProfileForm({
         </div>
       </fieldset>
 
-      <div className="sticky bottom-0 -mx-4 border-t border-line bg-bg/95 px-4 pt-3 backdrop-blur safe-bottom">
+      <div className="sticky bottom-0 -mx-4 border-t border-line bg-bg px-4 pt-3 safe-bottom">
         <div
-          className="mb-3 flex items-center justify-between rounded-2xl bg-surface px-4 py-3 shadow-card"
+          className="mb-3 flex items-center justify-between rounded-control bg-surface px-4 py-3"
           aria-live="polite"
         >
           {preview ? (
             <>
               <div>
-                <p className="text-[12px] font-extrabold uppercase tracking-wide text-muted">
-                  Your daily targets
-                </p>
-                <p className="text-lg font-black tabular">
+                <p className="text-[12px] font-medium text-muted">Your daily targets</p>
+                <p className="text-lg font-bold tabular">
                   ~{preview.kcal.toLocaleString('en-IN')} kcal · ~{preview.proteinG} g protein
                 </p>
               </div>
@@ -307,13 +303,13 @@ export function ProfileForm({
               </span>
             </>
           ) : (
-            <p className="text-[14px] font-bold text-muted">
+            <p className="text-[14px] font-medium text-muted">
               Fill in the basics to see your targets.
             </p>
           )}
         </div>
         {preview?.notes.map((n) => (
-          <p key={n} className="mb-2 text-[12px] font-semibold text-muted">
+          <p key={n} className="mb-2 text-[12px] font-normal text-muted">
             {n}
           </p>
         ))}

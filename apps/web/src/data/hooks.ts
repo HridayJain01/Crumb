@@ -97,6 +97,9 @@ export const refs = {
   corrections: (uid: string) => collection(db, 'users', uid, 'corrections'),
   insight: (uid: string, key: string) => doc(db, 'users', uid, 'insights', key),
   integration: (uid: string, provider: string) => doc(db, 'users', uid, 'integrations', provider),
+  weights: (uid: string) => collection(db, 'users', uid, 'weights'),
+  weight: (uid: string, date: string) => doc(db, 'users', uid, 'weights', date),
+  water: (uid: string, date: string) => doc(db, 'users', uid, 'water', date),
 };
 
 export const queries = {
@@ -120,4 +123,6 @@ export const queries = {
     ),
   memory: (uid: string) => query(refs.memory(uid), orderBy('count', 'desc'), qLimit(60)),
   meals: (uid: string) => query(refs.meals(uid), orderBy('count', 'desc'), qLimit(20)),
+  // ponytail: last ~6 months of weekly weigh-ins; add a date range when someone has years.
+  weights: (uid: string) => query(refs.weights(uid), orderBy('date', 'desc'), qLimit(30)),
 };

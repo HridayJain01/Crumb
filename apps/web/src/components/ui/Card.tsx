@@ -7,14 +7,14 @@ export function Card({
   ...rest
 }: HTMLAttributes<HTMLDivElement> & { tone?: 'default' | 'warm' | 'teal' | 'primary' }) {
   const tones = {
-    default: 'bg-surface',
-    warm: 'bg-surface-2',
-    teal: 'bg-teal-soft',
-    primary: 'bg-primary-soft',
+    default: 'glass border border-edge/70',
+    warm: 'bg-gradient-to-br from-surface-2 to-surface/70 border border-edge/60',
+    teal: 'bg-gradient-to-br from-protein-soft to-surface/70 border border-edge/60',
+    primary: 'bg-gradient-to-br from-primary-soft to-surface/70 border border-edge/60',
   } as const;
   return (
     <div
-      className={`rounded-card ${tones[tone]} p-4 shadow-card animate-fade-up ${className}`}
+      className={`rounded-card ${tones[tone]} p-5 shadow-card transition-[box-shadow,transform] duration-300 hover:-translate-y-0.5 hover:shadow-lift ${className}`}
       {...rest}
     >
       {children}
@@ -38,8 +38,8 @@ export function CardHeader({
       <div className="flex items-center gap-2">
         {icon && <span className="text-muted">{icon}</span>}
         <div>
-          <h2 className="text-[17px] font-extrabold leading-tight">{title}</h2>
-          {subtitle && <p className="text-[13px] font-semibold text-muted">{subtitle}</p>}
+          <h2 className="text-[18px] font-semibold leading-tight tracking-[-0.01em]">{title}</h2>
+          {subtitle && <p className="mt-0.5 text-[14px] text-muted">{subtitle}</p>}
         </div>
       </div>
       {action}
@@ -49,8 +49,8 @@ export function CardHeader({
 
 export function SectionTitle({ children, action }: { children: ReactNode; action?: ReactNode }) {
   return (
-    <div className="mb-2 mt-6 flex items-center justify-between px-1">
-      <h2 className="text-[13px] font-extrabold uppercase tracking-wider text-muted">{children}</h2>
+    <div className="mb-3 mt-8 flex items-center justify-between px-1">
+      <h2 className="text-[20px] font-semibold tracking-[-0.01em]">{children}</h2>
       {action}
     </div>
   );

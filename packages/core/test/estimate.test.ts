@@ -12,6 +12,7 @@ import { buildMealDrafts } from '../src/nutrition/meal';
 import { parseMealText } from '../src/parse/meal-text';
 import type { AiFoodItem } from '../src/schemas/ai';
 import type { FoodMemory } from '../src/schemas/memory';
+import { updateFoodMemory } from '../src/memory/memory';
 
 const db = getFoodDb();
 
@@ -123,7 +124,7 @@ describe('buildItemFromAi', () => {
   it('unknown food with plausible AI nutrition → Low, labelled as an AI estimate', () => {
     const item = buildItemFromAi(
       ai({
-        name: 'quinoa tabbouleh',
+        name: 'lebanese tabbouleh',
         unit: 'bowl',
         identification: 'medium',
         per100g: { kcal: 140, proteinG: 4, carbsG: 20, fatG: 5 },
@@ -263,5 +264,50 @@ describe('buildMealDrafts', () => {
     expect(buildMealDrafts(interp, { db, inputType: 'text', hour: 20 })[0]!.mealType).toBe(
       'dinner',
     );
+  });
+});
+
+describe('calories the user types in', () => {
+  const roti = db.match('roti')!.food;
+
+  it('sets the serving to that number and keeps macro proportions', () => {
+    const item = buildManualItem(roti, { quantity: 2, unit: 'piece' });
+    const edited = recomputeItem(item, { kcal: 300 });
+    expect(Math.round(edited.nutrition.kcal)).toBe(300);
+    const ratio = (i: typeof item) => i.nutrition.proteinG / i.nutrition.kcal;
+    expect(ratio(edited)).toBeCloseTo(ratio(item), 2);
+    expect(edited.basis.nutritionOrigin).toBe('user');
+    expect(edited.confidence).toBe('high');
+  });
+
+  it('scales with the amount afterwards', () => {
+    const edited = recomputeItem(buildManualItem(roti, { quantity: 2, unit: 'piece' }), {
+      kcal: 300,
+    });
+    expect(Math.round(recomputeItem(edited, { quantity: 1 }).nutrition.kcal)).toBe(150);
+  });
+
+  it('gives an unknown food calories', () => {
+    const unknown = buildItemFromAi(ai({ name: 'zxq mystery bar' }), { db, inputType: 'text' });
+    expect(unknown.needsInput).toBe(true);
+    const fixed = recomputeItem(unknown, { kcal: 210 });
+    expect(fixed.needsInput).toBe(false);
+    expect(Math.round(fixed.nutrition.kcal)).toBe(210);
+  });
+
+  it('remembered calories beat the food table next time', () => {
+    const edited = recomputeItem(buildManualItem(roti, { quantity: 1, unit: 'piece' }), {
+      kcal: 150,
+    });
+    const memory = updateFoodMemory(undefined, edited, 'lunch', new Date(), true);
+    expect(memory.userSet).toBe(true);
+    const again = buildManualItem(roti, { quantity: 1, unit: 'piece', memory });
+    expect(Math.round(again.nutrition.kcal)).toBe(150);
+    const viaText = buildItemFromAi(ai({ name: 'roti', quantity: 1, unit: 'piece' }), {
+      db,
+      inputType: 'text',
+      memory: new Map([[memory.key, memory]]),
+    });
+    expect(Math.round(viaText.nutrition.kcal)).toBe(150);
   });
 });

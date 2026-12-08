@@ -41,7 +41,7 @@ export function Stepper({
       >
         <Minus className="size-4" />
       </button>
-      <span className="min-w-8 text-center text-[15px] font-extrabold tabular" aria-live="polite">
+      <span className="min-w-8 text-center text-[15px] font-semibold tabular" aria-live="polite">
         {format(value)}
       </span>
       <button
