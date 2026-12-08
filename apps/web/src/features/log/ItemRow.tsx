@@ -42,12 +42,17 @@ export function ItemRow({
   const [editingGrams, setEditingGrams] = useState(false);
   const [grams, setGrams] = useState(String(Math.round(item.grams)));
   const [editingKcal, setEditingKcal] = useState(false);
+  const [editingProtein, setEditingProtein] = useState(false);
+  const [protein, setProtein] = useState(String(Math.round(item.nutrition.proteinG)));
   useEffect(() => {
     void loadFoodDb().then(setDb);
   }, []);
   useEffect(() => {
     setGrams(String(Math.round(item.grams)));
   }, [item.grams]);
+  useEffect(() => {
+    setProtein(String(Math.round(item.nutrition.proteinG)));
+  }, [item.nutrition.proteinG]);
 
   const isWeight = item.unit === 'g' || item.unit === 'ml';
   const kcal = item.nutrition.kcal;
@@ -111,7 +116,45 @@ export function ItemRow({
                 <Pencil className="size-3 text-muted" aria-hidden />
               </button>
               <span aria-hidden>·</span>
-              <span className="tabular">{Math.round(item.nutrition.proteinG)} g protein</span>
+              {editingProtein ? (
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    const p = Number(protein);
+                    if (
+                      protein !== '' &&
+                      Number.isFinite(p) &&
+                      p !== Math.round(item.nutrition.proteinG)
+                    ) {
+                      onChange(recomputeItem(item, { proteinG: p }));
+                    }
+                    setEditingProtein(false);
+                  }}
+                  className="inline-flex h-7 items-center gap-1 rounded-chip border border-primary bg-surface px-2"
+                >
+                  <input
+                    autoFocus
+                    inputMode="decimal"
+                    value={protein}
+                    onChange={(e) => setProtein(e.target.value.replace(/[^\d.]/g, ''))}
+                    onBlur={(e) => e.currentTarget.form?.requestSubmit()}
+                    aria-label={`Protein in ${item.name}, grams`}
+                    className="w-10 bg-transparent text-[13px] font-semibold text-ink outline-none tabular"
+                  />
+                  <span>g protein</span>
+                </form>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setEditingProtein(true)}
+                  disabled={item.grams <= 0}
+                  className="-mx-1.5 inline-flex items-center gap-1 rounded-chip px-1.5 py-0.5 tabular hover:bg-surface-2 hover:text-ink"
+                  aria-label={`${Math.round(item.nutrition.proteinG)} grams protein. Tap to set the protein yourself.`}
+                >
+                  {Math.round(item.nutrition.proteinG)} g protein
+                  <Pencil className="size-3" aria-hidden />
+                </button>
+              )}
               <ConfidenceBadge level={item.confidence} compact />
             </p>
           )}

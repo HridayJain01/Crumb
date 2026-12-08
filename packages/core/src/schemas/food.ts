@@ -59,6 +59,8 @@ export const ItemBasisSchema = z.object({
   quantityOrigin: QuantityOriginSchema,
   nutritionOrigin: NutritionOriginSchema,
   prep: PrepCertaintySchema,
+  /** The user typed the protein for this item; per100g.proteinG holds their value. */
+  proteinStated: z.boolean().optional(),
 });
 export type ItemBasis = z.infer<typeof ItemBasisSchema>;
 
