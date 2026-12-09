@@ -5,6 +5,7 @@ import {
   approxKcal,
   buildItemFromMemory,
   buildMealDrafts,
+  communityContributions,
   cloneTemplateItems,
   mealTypeForHour,
   memoryHints,
@@ -247,6 +248,11 @@ export function useLogFlow(opts: {
       });
       setSheet(CLOSED);
       announce(saved);
+      // Foods that aren't in any list yet help grow the shared one (generic names only).
+      const offer = communityContributions(drafts.flatMap((d) => d.items));
+      if (offer.length && navigator.onLine) {
+        api.contributeFoods({ items: offer }).catch(() => undefined);
+      }
       navigate(backdated ? `/?date=${date}` : '/');
       const first = saved[0];
       if (first) void offerTemplate(first);

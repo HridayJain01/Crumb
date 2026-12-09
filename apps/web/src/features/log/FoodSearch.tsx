@@ -122,7 +122,17 @@ export function FoodSearch({
                   {f.emoji}
                 </span>
                 <span className="flex-1">
-                  <span className="block text-[15px] font-semibold">{f.name}</span>
+                  <span className="block text-[15px] font-semibold">
+                    {f.name}
+                    {f.source === 'community' && (
+                      <span
+                        className="ml-2 rounded-chip bg-surface-2 px-1.5 py-0.5 text-[11px] font-semibold text-muted"
+                        title="Added because several Crumb users logged it"
+                      >
+                        Community
+                      </span>
+                    )}
+                  </span>
                   <span className="block text-[12px] font-normal text-muted">
                     ~{Math.round(f.per100g.kcal)} kcal · {Math.round(f.per100g.proteinG)} g protein
                     per 100 g

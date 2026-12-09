@@ -1,4 +1,6 @@
+import { createHash } from 'node:crypto';
 import { Hono, type Context } from 'hono';
+import { getFoodDb } from '@crumb/core/foods';
 import { bodyLimit } from 'hono/body-limit';
 import { secureHeaders } from 'hono/secure-headers';
 import { zValidator } from '@hono/zod-validator';
@@ -12,6 +14,9 @@ import {
   InterpretMealRequestSchema,
   TranscribeRequestSchema,
   WalkRoutesRequestSchema,
+  ContributeFoodsRequestSchema,
+  cleanContribution,
+  communityKey,
   sanitizeActivityInterpretation,
   sanitizeInsight,
   sanitizeMealInterpretation,
@@ -50,10 +55,15 @@ function utcDay(d: Date): string {
 export function createApp(deps: Deps) {
   const { env, log } = deps;
 
-  async function consume(c: Context<AppEnv>, bucket: 'ai' | 'routes'): Promise<boolean> {
+  async function consume(c: Context<AppEnv>, bucket: 'ai' | 'routes' | 'foods'): Promise<boolean> {
     const uid = c.get('uid');
     const day = utcDay(deps.now());
-    const userLimit = bucket === 'ai' ? env.AI_USER_DAILY_LIMIT : env.ROUTES_USER_DAILY_LIMIT;
+    const userLimit =
+      bucket === 'ai'
+        ? env.AI_USER_DAILY_LIMIT
+        : bucket === 'routes'
+          ? env.ROUTES_USER_DAILY_LIMIT
+          : env.FOODS_USER_DAILY_LIMIT;
     if (!(await deps.store.consume(`${uid}_${day}_${bucket}`, userLimit))) return false;
     if (
       bucket === 'ai' &&
@@ -215,6 +225,29 @@ export function createApp(deps: Deps) {
     const body = c.req.valid('json');
     if (!(await consume(c, 'routes'))) throw Errors.rateLimited();
     return c.json(await planWalkRoutes(body, deps));
+  });
+
+  // Shared food list: foods not in the bundled table, shared once 3 different users log them.
+  authed.post('/foods/contribute', validate(ContributeFoodsRequestSchema), async (c) => {
+    const { items } = c.req.valid('json');
+    if (!(await consume(c, 'foods'))) throw Errors.rateLimited();
+    const contributor = createHash('sha256')
+      .update(`crumb-community:${c.get('uid')}`)
+      .digest('hex')
+      .slice(0, 32);
+    const table = getFoodDb();
+    const seen = new Set<string>();
+    let counted = 0;
+    for (const raw of items) {
+      const item = cleanContribution(raw);
+      if (!item) continue;
+      const key = communityKey(item.name);
+      if (seen.has(key) || table.match(item.name)?.method === 'exact') continue;
+      seen.add(key);
+      if (await deps.store.contributeFood(contributor, item, deps.now())) counted += 1;
+    }
+    log.log('INFO', 'foods.contributed', { offered: items.length, counted });
+    return c.json({ counted });
   });
 
   authed.route('/integrations', integrationRoutes(deps, HealthSyncRequestSchema));

@@ -34,7 +34,15 @@ export const SIGMA = {
     ai_text: 0.2,
     ai_photo: 0.25,
   },
-  nutrition: { usda: 0.05, curated: 0.1, memory: 0.15, ai: 0.3, user: 0.03, none: 0.5 },
+  nutrition: {
+    usda: 0.05,
+    curated: 0.1,
+    community: 0.2,
+    memory: 0.15,
+    ai: 0.3,
+    user: 0.03,
+    none: 0.5,
+  },
   prep: { 'n/a': 0, known: 0.05, unknown: 0.1, restaurant: 0.2 },
 } as const satisfies {
   id: Record<Confidence | 'userChose', number>;
@@ -101,6 +109,8 @@ function nutritionSourceFor(origin: NutritionOrigin): NutritionSource {
       return 'usda_db';
     case 'curated':
       return 'curated_db';
+    case 'community':
+      return 'community_db';
     case 'memory':
       return 'memory';
     case 'ai':
@@ -291,6 +301,9 @@ export function describeAssumptions(a: AssumptionInput): string[] {
       break;
     case 'curated':
       notes.push('Typical home-style recipe values');
+      break;
+    case 'community':
+      notes.push('Averaged from what several Crumb users logged');
       break;
     case 'memory':
       notes.push('Based on your earlier confirmed entries');

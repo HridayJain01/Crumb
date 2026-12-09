@@ -1,4 +1,10 @@
-import type { ActivityWithId } from '@crumb/core';
+import {
+  communityKey,
+  mergeCommunityFood,
+  type ActivityWithId,
+  type CommunityContribution,
+  type CommunityFood,
+} from '@crumb/core';
 import type { Firestore } from 'firebase-admin/firestore';
 
 /*
@@ -19,6 +25,16 @@ export interface ServerStore {
   ): Promise<void>;
   upsertActivities(uid: string, activities: ActivityWithId[]): Promise<void>;
   deleteUserData(uid: string): Promise<void>;
+  /**
+   * Adds one user's sample to the shared food list. `contributor` is an anonymous id; each
+   * contributor counts once per food. Returns the record after the change, or null when
+   * this contributor had already counted.
+   */
+  contributeFood(
+    contributor: string,
+    sample: CommunityContribution,
+    at: Date,
+  ): Promise<CommunityFood | null>;
 }
 
 export function createFirestoreStore(db: Firestore): ServerStore {
@@ -66,6 +82,22 @@ export function createFirestoreStore(db: Firestore): ServerStore {
       await db.recursiveDelete(db.doc(`users/${uid}`));
       await db.recursiveDelete(db.doc(`private/${uid}`));
     },
+    async contributeFood(contributor, sample, at) {
+      const ref = db.collection('communityFoods').doc(communityKey(sample.name));
+      const mark = ref.collection('contributors').doc(contributor);
+      return db.runTransaction(async (tx) => {
+        const [food, seen] = await Promise.all([tx.get(ref), tx.get(mark)]);
+        if (seen.exists) return null;
+        const next = mergeCommunityFood(
+          food.exists ? (food.data() as CommunityFood) : undefined,
+          sample,
+          at,
+        );
+        tx.set(ref, next);
+        tx.set(mark, { at: at.toISOString() });
+        return next;
+      });
+    },
   };
 }
 
@@ -75,6 +107,8 @@ export function createMemoryStore(): ServerStore & { dump(): Record<string, unkn
   const tokens = new Map<string, string>();
   const integrations = new Map<string, unknown>();
   const activities = new Map<string, ActivityWithId>();
+  const community = new Map<string, CommunityFood>();
+  const contributors = new Set<string>();
   return {
     async consume(key, limit) {
       const n = counters.get(key) ?? 0;
@@ -102,8 +136,17 @@ export function createMemoryStore(): ServerStore & { dump(): Record<string, unkn
         for (const k of [...map.keys()]) if (k.startsWith(`${uid}/`)) map.delete(k);
       }
     },
+    async contributeFood(contributor, sample, at) {
+      const key = communityKey(sample.name);
+      if (contributors.has(`${key}/${contributor}`)) return null;
+      contributors.add(`${key}/${contributor}`);
+      const next = mergeCommunityFood(community.get(key), sample, at);
+      community.set(key, next);
+      return next;
+    },
     dump() {
       return {
+        community: Object.fromEntries(community),
         counters: Object.fromEntries(counters),
         tokens: Object.fromEntries(tokens),
         integrations: Object.fromEntries(integrations),

@@ -1,0 +1,61 @@
+name: Firestore rules
+
+# Vercel deploys the app and /api on every push to main, but not Firestore's security rules
+# and indexes. This deploys them when they change on main (after their emulator tests pass),
+# or on demand. Needs one repository secret, FIREBASE_SERVICE_ACCOUNT: the same service-account
+# JSON as the Vercel variable of that name. Without it the workflow skips with a notice.
+
+on:
+  push:
+    branches: [main]
+    paths: [firestore.rules, firestore.indexes.json, tests/rules/**]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: firestore-rules
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Test and deploy rules and indexes
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      HAS_KEY: ${{ secrets.FIREBASE_SERVICE_ACCOUNT != '' }}
+    steps:
+      - name: Skip without credentials
+        if: env.HAS_KEY != 'true'
+        run: echo "::notice::Add the FIREBASE_SERVICE_ACCOUNT repository secret to deploy Firestore rules from GitHub."
+      - uses: actions/checkout@v5
+        if: env.HAS_KEY == 'true'
+      - uses: pnpm/action-setup@v4
+        if: env.HAS_KEY == 'true'
+      - uses: actions/setup-node@v5
+        if: env.HAS_KEY == 'true'
+        with:
+          node-version: 22
+          cache: pnpm
+      - uses: actions/setup-java@v4
+        if: env.HAS_KEY == 'true'
+        with:
+          distribution: temurin
+          java-version: 21
+      - if: env.HAS_KEY == 'true'
+        run: pnpm install --frozen-lockfile
+      - name: Rules tests (emulator)
+        if: env.HAS_KEY == 'true'
+        run: pnpm test:rules
+      - name: Deploy rules and indexes
+        if: env.HAS_KEY == 'true'
+        env:
+          SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          key="$RUNNER_TEMP/firebase-sa.json"
+          printf '%s' "$SERVICE_ACCOUNT" > "$key"
+          project="$(jq -r .project_id "$key")"
+          GOOGLE_APPLICATION_CREDENTIALS="$key" pnpm exec firebase deploy \
+            --project "$project" --only firestore:rules,firestore:indexes --non-interactive
+          rm -f "$key"

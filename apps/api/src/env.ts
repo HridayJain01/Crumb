@@ -36,6 +36,8 @@ const EnvSchema = z.object({
   AI_USER_DAILY_LIMIT: z.coerce.number().int().min(1).default(60),
   AI_GLOBAL_DAILY_LIMIT: z.coerce.number().int().min(1).default(3000),
   ROUTES_USER_DAILY_LIMIT: z.coerce.number().int().min(1).default(20),
+  /** Requests a user may make per day to add foods to the shared list. */
+  FOODS_USER_DAILY_LIMIT: z.coerce.number().int().min(1).default(40),
 
   /** Server key restricted to the Routes API. Optional: without it, loops are routed on OpenStreetMap. */
   MAPS_SERVER_KEY: z.string().optional(),

@@ -41,8 +41,11 @@ export interface FoodDef {
   allergens?: readonly Allergen[];
   /** Curries, sabzis and fried foods whose oil varies a lot between kitchens. */
   oilSensitive?: boolean;
-  /** `usda` = USDA FoodData Central (public domain). `curated` = typical home-style recipe estimate. */
-  source: 'usda' | 'curated';
+  /**
+   * `usda` = USDA FoodData Central (public domain). `curated` = typical home-style recipe
+   * estimate. `community` = learned from what several Crumb users logged (not in the table).
+   */
+  source: 'usda' | 'curated' | 'community';
   liquid?: boolean;
 }
 

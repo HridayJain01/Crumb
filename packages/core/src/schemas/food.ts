@@ -21,6 +21,8 @@ export type GramsSource = z.infer<typeof GramsSourceSchema>;
 export const NutritionSourceSchema = z.enum([
   'curated_db',
   'usda_db',
+  /** The shared list learned from several users' logs. */
+  'community_db',
   'memory',
   'ai_estimate',
   /** Calories the user typed in for this food themselves. */
@@ -39,7 +41,15 @@ export const QuantityOriginSchema = z.enum([
 ]);
 export type QuantityOrigin = z.infer<typeof QuantityOriginSchema>;
 
-export const NutritionOriginSchema = z.enum(['usda', 'curated', 'memory', 'ai', 'user', 'none']);
+export const NutritionOriginSchema = z.enum([
+  'usda',
+  'curated',
+  'community',
+  'memory',
+  'ai',
+  'user',
+  'none',
+]);
 export type NutritionOrigin = z.infer<typeof NutritionOriginSchema>;
 
 export const PrepCertaintySchema = z.enum(['n/a', 'known', 'unknown', 'restaurant']);

@@ -69,7 +69,7 @@ Relative uncertainty is the root-sum-square of four independent sources:
 | -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Identification | AI high 0.05 · medium 0.15 · low 0.30 · user picked it 0.03                                                                                           |
 | Quantity       | user grams 0.05 · memory 0.08 · stated count of a food-specific unit 0.10 · stated generic unit 0.15 · AI text estimate 0.20 · AI photo estimate 0.25 |
-| Nutrition data | USDA 0.05 · curated 0.10 · memory 0.15 · AI per-100 g 0.30 · none 0.50                                                                                |
+| Nutrition data | USDA 0.05 · curated 0.10 · community (3+ users) 0.20 · memory 0.15 · AI per-100 g 0.30 · none 0.50                                                    |
 | Preparation    | not oil-sensitive 0 · oil known 0.05 · unknown 0.10 · restaurant 0.20                                                                                 |
 
 Range = value × (1 ± σ). **High** confidence when σ ≤ 0.155, **Medium** when σ ≤ 0.335,

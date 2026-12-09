@@ -30,6 +30,26 @@ All personal data lives in Cloud Firestore under the person's own user id. Secur
   images, coordinates, tokens, e-mail addresses or secrets, and refer to users by a
   truncated hash.
 
+## The shared food list
+
+Foods that are not in Crumb's built-in list are learned from what people log, so the list
+grows for everyone. To keep that private:
+
+- After you confirm a meal, the app offers the server only foods it couldn't find in any list:
+  a **generic name** and **per-100 g numbers** (plus a typical portion). Never your text, photo,
+  amounts, meal or date.
+- Personal names are **never sent**: anything with a possessive or a personal word ("Mom's dal",
+  "my shake", "nani ka achar"), contact details or long numbers stays in your own foods only.
+  The server checks again, and also rejects implausible numbers and names already in the list.
+- The server counts each person **once per food** under a one-way hash, in a collection no
+  client can read. A food becomes visible to signed-in users only after **3 different
+  people** have logged it; until then nobody but the server sees it.
+- Shared foods are anonymous and stay after an account is deleted; nothing in them points
+  back to you. One bad estimate can't skew a food: numbers more than 2× off the average count
+  the person but don't change the values.
+- Limit: guest accounts count as people, so someone with several guest accounts could publish a
+  food alone. It would still only be a name with plausible numbers.
+
 ## AI processing
 
 - In production the API calls **Gemini on Vertex AI** with the service account's own
