@@ -1,0 +1,110 @@
+name: Deploy
+
+# Deploys the API (Cloud Run) and the PWA (Firebase Hosting, Firestore rules and indexes)
+# after CI passes on main, or on demand. Does nothing until the repository is set up for it:
+# see "Deploy from GitHub" in the README and scripts/setup-github-deploy.sh.
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      min_instances:
+        description: 'Cloud Run minimum instances (1 avoids cold starts on demo day; paid from credits)'
+        default: '0'
+        required: false
+
+permissions:
+  contents: read
+  id-token: write # Workload Identity Federation: GitHub's OIDC token, no stored key
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Deploy API and web
+    # Only after a successful CI run of a push to main (not a pull request), or when run by hand.
+    if: >-
+      vars.GCP_PROJECT_ID != '' &&
+      (github.event_name == 'workflow_dispatch' ||
+       (github.event.workflow_run.conclusion == 'success' &&
+        github.event.workflow_run.event == 'push'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment:
+      name: production
+      url: https://${{ vars.GCP_PROJECT_ID }}.web.app
+    env:
+      PROJECT_ID: ${{ vars.GCP_PROJECT_ID }}
+      MIN_INSTANCES: ${{ inputs.min_instances || '0' }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          # The commit CI tested, not whatever main points to now.
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+
+      - name: Authenticate to Google Cloud (Workload Identity Federation)
+        if: vars.GCP_WORKLOAD_IDENTITY_PROVIDER != ''
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.GCP_DEPLOY_SERVICE_ACCOUNT }}
+      - name: Authenticate to Google Cloud (service account key)
+        if: vars.GCP_WORKLOAD_IDENTITY_PROVIDER == ''
+        uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.GCP_SA_KEY }}
+      - uses: google-github-actions/setup-gcloud@v2
+
+      - name: Write the production web config
+        # The Firebase web config is public by design (it ships in the app); access is
+        # enforced by Firebase Auth and the Firestore rules. Stored as repository variables.
+        env:
+          API_KEY: ${{ vars.FIREBASE_API_KEY }}
+          APP_ID: ${{ vars.FIREBASE_APP_ID }}
+          AUTH_DOMAIN: ${{ vars.FIREBASE_AUTH_DOMAIN }}
+          MAPS_EMBED_KEY: ${{ vars.MAPS_EMBED_KEY }}
+        run: |
+          if [ -z "$API_KEY" ] || [ -z "$APP_ID" ]; then
+            echo "::error::Set the FIREBASE_API_KEY and FIREBASE_APP_ID repository variables."
+            exit 1
+          fi
+          {
+            echo "VITE_USE_EMULATORS=false"
+            echo "VITE_FIREBASE_PROJECT_ID=$PROJECT_ID"
+            echo "VITE_FIREBASE_API_KEY=$API_KEY"
+            echo "VITE_FIREBASE_AUTH_DOMAIN=${AUTH_DOMAIN:-$PROJECT_ID.web.app}"
+            echo "VITE_FIREBASE_APP_ID=$APP_ID"
+            echo "VITE_MAPS_EMBED_KEY=$MAPS_EMBED_KEY"
+          } > apps/web/.env.production.local
+
+      - name: Deploy API to Cloud Run
+        env:
+          AI_MODEL_TEXT: ${{ vars.AI_MODEL_TEXT }}
+          AI_MODEL_VISION: ${{ vars.AI_MODEL_VISION }}
+          AI_FALLBACK_MODELS: ${{ vars.AI_FALLBACK_MODELS }}
+          GOOGLE_HEALTH_CLIENT_ID: ${{ vars.GOOGLE_HEALTH_CLIENT_ID }}
+        run: pnpm deploy:api
+
+      - name: Deploy web to Firebase Hosting (with Firestore rules and indexes)
+        run: pnpm deploy:web
+
+      - name: Check the live API
+        run: |
+          for i in 1 2 3 4 5; do
+            if curl -fsS "https://$PROJECT_ID.web.app/api/health"; then exit 0; fi
+            sleep 10
+          done
+          echo "::error::https://$PROJECT_ID.web.app/api/health did not answer"
+          exit 1

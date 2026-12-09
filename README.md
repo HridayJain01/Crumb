@@ -120,6 +120,25 @@ CI (`.github/workflows/ci.yml`) runs all of these except the paid model eval.
    `pnpm seed:demo --project my-crumb --email you@gmail.com --yes` after signing in once
    (uses `gcloud auth application-default login`; the history is labelled as sample data).
 
+**Deploy from GitHub (optional).** `.github/workflows/deploy.yml` deploys the API and the web
+app after CI passes on `main`, or from the Actions tab (**Deploy → Run workflow**, where you can
+also set minimum instances for demo day). It does nothing until it is set up:
+
+1. Steps 1–3 above (project, `setup:gcp`, Firebase sign-in methods and web app).
+2. Let GitHub deploy without a stored key (Workload Identity Federation, limited to this repo):
+   ```bash
+   PROJECT_ID=my-crumb GITHUB_REPO=owner/repo pnpm setup:github-deploy
+   ```
+3. In GitHub → Settings → Secrets and variables → Actions → **Variables**, set the values it
+   prints: `GCP_PROJECT_ID`, `GCP_WORKLOAD_IDENTITY_PROVIDER`, `GCP_DEPLOY_SERVICE_ACCOUNT`, plus
+   `FIREBASE_API_KEY` and `FIREBASE_APP_ID` from the Firebase web app config (public by design),
+   and optionally `FIREBASE_AUTH_DOMAIN`, `MAPS_EMBED_KEY`, `AI_MODEL_TEXT`, `AI_MODEL_VISION`,
+   `AI_FALLBACK_MODELS`, `GOOGLE_HEALTH_CLIENT_ID`. (Instead of step 2, a service-account JSON key
+   in the secret `GCP_SA_KEY` also works.)
+4. Push to `main`, or run the workflow by hand. It finishes by checking
+   `https://<project>.web.app/api/health`. To require approval before each deploy, add reviewers
+   to the `production` environment in the repository settings.
+
 **Optional — Google Health sync** (needs a Fitbit or Pixel Watch): create an OAuth client
 (Web application) with redirect URI `https://<project>.web.app/api/integrations/google-health/callback`,
 add the read-only activity scope and your test users to the consent screen (Testing mode),

@@ -21,6 +21,7 @@
     "ai:eval": "tsx scripts/ai-eval.ts",
     "foods:lookup": "tsx scripts/foods-lookup.ts",
     "setup:gcp": "bash scripts/setup-gcp.sh",
+    "setup:github-deploy": "bash scripts/setup-github-deploy.sh",
     "deploy:api": "bash scripts/deploy-api.sh",
     "deploy:web": "bash scripts/deploy-web.sh"
   },
