@@ -43,6 +43,12 @@ test('log a meal for yesterday from the day view', async ({ page }) => {
     const fields = doc!.fields as Record<string, { stringValue?: string }>;
     expect(fields.date!.stringValue).toBe(yesterday);
     expect(fields.mealType!.stringValue).toBe('dinner');
-    expect(fields.loggedAt!.stringValue!.slice(0, 10) <= yesterday).toBe(true);
+    // Stamped at a typical dinner time on that day, in the phone's own time zone.
+    const local = await page.evaluate((iso) => {
+      const d = new Date(iso);
+      const pad = (n: number) => String(n).padStart(2, '0');
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }, fields.loggedAt!.stringValue!);
+    expect(local).toBe(`${yesterday} 20:30`);
   });
 });
