@@ -65,7 +65,7 @@ export function FoodSearch({
 
   return (
     <div>
-      <label className="flex h-12 items-center gap-2 rounded-2xl border border-line bg-surface px-3 focus-within:border-primary">
+      <label className="flex h-12 items-center gap-2 rounded-control border border-line bg-surface px-3 focus-within:border-primary">
         <Search className="size-5 text-muted" aria-hidden />
         <input
           autoFocus={autoFocus}
@@ -73,11 +73,11 @@ export function FoodSearch({
           onChange={(e) => setQ(e.target.value)}
           placeholder={placeholder}
           aria-label="Search foods"
-          className="h-full w-full bg-transparent text-[16px] font-bold outline-none placeholder:text-muted"
+          className="h-full w-full bg-transparent text-[16px] font-medium outline-none placeholder:text-muted"
         />
       </label>
       {(mine.length > 0 || results.length > 0) && (
-        <ul className="mt-2 divide-y divide-line overflow-hidden rounded-2xl bg-surface shadow-card">
+        <ul className="mt-2 divide-y divide-line overflow-hidden rounded-control bg-surface">
           {mine.map((m) => (
             <li key={m.key}>
               <button
@@ -93,13 +93,13 @@ export function FoodSearch({
                   {m.emoji}
                 </span>
                 <span className="flex-1">
-                  <span className="block text-[15px] font-extrabold">
+                  <span className="block text-[15px] font-semibold">
                     {m.label}{' '}
-                    <span className="ml-1 rounded-chip bg-primary-soft px-1.5 py-0.5 text-[11px] font-extrabold text-primary-ink">
+                    <span className="ml-1 rounded-chip bg-primary-soft px-1.5 py-0.5 text-[11px] font-semibold text-primary-ink">
                       Yours
                     </span>
                   </span>
-                  <span className="block text-[12px] font-semibold text-muted">
+                  <span className="block text-[12px] font-normal text-muted">
                     ~{Math.round(m.per100g.kcal)} kcal · {Math.round(m.per100g.proteinG)} g protein
                     per 100 g
                   </span>
@@ -122,8 +122,8 @@ export function FoodSearch({
                   {f.emoji}
                 </span>
                 <span className="flex-1">
-                  <span className="block text-[15px] font-extrabold">{f.name}</span>
-                  <span className="block text-[12px] font-semibold text-muted">
+                  <span className="block text-[15px] font-semibold">{f.name}</span>
+                  <span className="block text-[12px] font-normal text-muted">
                     ~{Math.round(f.per100g.kcal)} kcal · {Math.round(f.per100g.proteinG)} g protein
                     per 100 g
                   </span>
@@ -134,7 +134,7 @@ export function FoodSearch({
         </ul>
       )}
       {db && q.trim() && results.length === 0 && mine.length === 0 && (
-        <p className="mt-2 px-1 text-[13px] font-semibold text-muted">
+        <p className="mt-2 px-1 text-[13px] font-normal text-muted">
           Not in our list yet — describe it in the text box and the AI will estimate it.
         </p>
       )}

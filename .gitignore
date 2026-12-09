@@ -24,3 +24,5 @@ ui-debug.log*
 test-results/
 playwright-report/
 tests/e2e/.auth/
+.vercel
+.env.local

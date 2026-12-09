@@ -1,55 +1,83 @@
 @import 'tailwindcss';
-@import '@fontsource-variable/nunito';
+@import '@fontsource-variable/manrope';
 
 /*
- * Crumb design tokens. Warm, friendly, not clinical (PRD §19).
- * Every text/background pair below meets WCAG AA; status is never colour-only.
+ * Crumb design tokens — "pastel consumer": a cool off-white ground, white cards under one
+ * large radius, no shadow on anything at rest, near-black actions. Colour lives on the
+ * food itself: each macro has a pale tile with the dark of its own hue as ink, and the
+ * one accent (cobalt) marks today's calories. Every text/background pair meets WCAG AA.
  */
-@theme {
-  --font-sans: 'Nunito Variable', ui-rounded, system-ui, -apple-system, 'Segoe UI', sans-serif;
+@theme static {
+  --font-sans: 'Manrope Variable', 'Manrope', system-ui, -apple-system, 'Segoe UI', sans-serif;
 
-  --color-bg: #fff8f1;
+  --color-bg: #f3f5f7;
   --color-surface: #ffffff;
-  --color-surface-2: #fdefe2;
-  --color-line: #f1e3d3;
-  --color-ink: #2a1e17;
-  --color-muted: #6f5e51;
+  --color-surface-2: #eef1f4;
+  --color-line: #e6e6e6;
+  --color-ink: #1b1d1f;
+  --color-muted: #5c6064;
 
-  --color-primary: #c9471f;
-  --color-primary-strong: #a93a17;
-  --color-primary-ink: #b23c19;
-  --color-primary-soft: #fde3d8;
-  --color-primary-bright: #f2643d;
+  /* The one accent: today's calories, the selected state, links. Actions are ink. */
+  --color-primary: #1d5fd6;
+  --color-primary-strong: #174db0;
+  --color-primary-ink: #0a3a80;
+  --color-primary-soft: #dcf1ff;
+  --color-primary-bright: #1d5fd6;
 
-  --color-teal: #0f766e;
-  --color-teal-soft: #ddf3ef;
+  --color-teal: #1f6f4a;
+  --color-teal-soft: #ddf5e6;
 
-  --color-success: #1e7a44;
-  --color-success-soft: #e7f6ec;
-  --color-warning: #8a5a00;
-  --color-warning-soft: #fff4d6;
-  --color-danger: #b42318;
-  --color-danger-soft: #fdecea;
+  --color-success: #2f7a45;
+  --color-success-soft: #dcfae5;
+  --color-warning: #92400e;
+  --color-warning-soft: #fffbeb;
+  --color-danger: #c41c29;
+  --color-danger-soft: #ffedea;
 
-  --color-protein: #0f766e;
-  --color-carbs: #3b66d6;
-  --color-fat: #a8437f;
-  --color-kcal: #f2643d;
+  /* Macros: sage, slate cobalt, dusty rose, warm amber — muted rather than loud, and each
+     ink still ≥4.9:1 on its own soft tile and ≥5.6:1 on white (WCAG AA). */
+  --color-protein: #2f7356;
+  --color-protein-soft: #eaf5ef;
+  --color-carbs: #3d63bf;
+  --color-carbs-soft: #eaf1fc;
+  --color-fat: #a3466f;
+  --color-fat-soft: #fbeef3;
+  --color-kcal: #9c531b; /* 5.2:1 on kcal-soft */
+  --color-kcal-soft: #fbf2e6;
+
+  /* Theme plumbing: text on ink actions, toast/offline bar, and the light edge on glass. */
+  --color-on-ink: #ffffff;
+  --color-toast: #1b1d1f;
+  --color-edge: #ffffff;
 
   --radius-chip: 999px;
-  --radius-card: 1.25rem;
-  --radius-sheet: 1.75rem;
+  --radius-card: 20px;
+  --radius-sheet: 28px;
+  --radius-control: 10px;
 
-  --shadow-card: 0 1px 2px rgb(42 30 23 / 0.05), 0 6px 16px rgb(42 30 23 / 0.05);
-  --shadow-float: 0 6px 20px rgb(201 71 31 / 0.32);
+  --shadow-card:
+    0 1px 1px rgb(27 29 31 / 0.03), 0 4px 10px -2px rgb(27 29 31 / 0.05),
+    0 18px 36px -18px rgb(29 60 120 / 0.16), inset 0 1px 0 rgb(255 255 255 / 0.9);
+  --shadow-float: 0 10px 28px -6px rgb(27 29 31 / 0.4), inset 0 1px 0 rgb(255 255 255 / 0.18);
+  --shadow-lift:
+    0 2px 4px rgb(27 29 31 / 0.04), 0 24px 48px -16px rgb(29 60 120 / 0.24),
+    inset 0 1px 0 rgb(255 255 255 / 0.9);
 
-  --animate-pop: pop 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
-  --animate-fade-up: fade-up 260ms ease-out;
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+
+  --animate-pop: pop 520ms var(--ease-spring) both;
+  --animate-fade-up: fade-up 600ms var(--ease-out-expo) both;
   --animate-shimmer: shimmer 1.4s linear infinite;
+  --animate-voice-bar: voice-bar 900ms ease-in-out infinite;
+  --animate-float: float 5s ease-in-out infinite;
+  --animate-drift: drift 22s ease-in-out infinite alternate;
+  --animate-sheen: sheen 3.6s ease-in-out infinite;
+  --animate-gradient: gradient-pan 8s ease infinite;
 
   @keyframes pop {
     0% {
-      transform: scale(0.96);
+      transform: scale(0.85);
       opacity: 0;
     }
     100% {
@@ -59,12 +87,22 @@
   }
   @keyframes fade-up {
     0% {
-      transform: translateY(6px);
+      transform: translateY(16px) scale(0.98);
       opacity: 0;
+      filter: blur(4px);
     }
     100% {
       transform: translateY(0);
       opacity: 1;
+    }
+  }
+  @keyframes voice-bar {
+    0%,
+    100% {
+      height: 4px;
+    }
+    50% {
+      height: 16px;
     }
   }
   @keyframes shimmer {
@@ -78,6 +116,63 @@
 }
 
 @layer base {
+  :root {
+    color-scheme: light;
+    --glass-bg: rgb(255 255 255 / 0.72);
+    --ink-gradient: linear-gradient(135deg, #3a3f46 0%, #1b1d1f 55%, #0d1a33 100%);
+    --aurora-1: #cfe3ff;
+    --aurora-2a: #fde4ef;
+    --aurora-2b: #d6f3e3;
+  }
+  /* Dark: same calm system, inverted — near-black ground, raised graphite cards, light
+     actions, and each hue lifted so it stays ≥3:1 (graphics) / AA (text) on the surfaces. */
+  :root[data-theme='dark'] {
+    color-scheme: dark;
+    --color-bg: #0d0f12;
+    --color-surface: #16191d;
+    --color-surface-2: #1f2328;
+    --color-line: #2c3137;
+    --color-ink: #eef1f4;
+    --color-muted: #9ba2aa;
+
+    --color-primary: #5b9bff;
+    --color-primary-strong: #7cb0ff;
+    --color-primary-ink: #a9c9ff;
+    --color-primary-soft: #11264a;
+    --color-primary-bright: #5b9bff;
+
+    --color-teal: #5fd39a;
+    --color-teal-soft: #0f2a1d;
+    --color-success: #5fd39a;
+    --color-success-soft: #0f2a1d;
+    --color-warning: #fbbf24;
+    --color-warning-soft: #2b210c;
+    --color-danger: #ff7b7b;
+    --color-danger-soft: #3a1416;
+
+    --color-protein: #5fd39a;
+    --color-protein-soft: #0f2a1d;
+    --color-carbs: #5b9bff;
+    --color-carbs-soft: #11264a;
+    --color-fat: #f47ab6;
+    --color-fat-soft: #3a1328;
+    --color-kcal: #f5a524;
+    --color-kcal-soft: #33240c;
+
+    --color-on-ink: #0d0f12;
+    --color-toast: #2a2f35;
+    --color-edge: rgb(255 255 255 / 0.12);
+
+    --shadow-card: 0 0 0 1px rgb(255 255 255 / 0.05), 0 18px 36px -18px rgb(0 0 0 / 0.7);
+    --shadow-float: 0 10px 28px -6px rgb(0 0 0 / 0.6);
+    --shadow-lift: 0 0 0 1px rgb(255 255 255 / 0.06), 0 24px 48px -16px rgb(0 0 0 / 0.8);
+
+    --glass-bg: rgb(22 25 29 / 0.72);
+    --ink-gradient: linear-gradient(135deg, #ffffff 0%, #e8ecf1 55%, #cddcf6 100%);
+    --aurora-1: #12305f;
+    --aurora-2a: #3a1530;
+    --aurora-2b: #0f3324;
+  }
   html {
     -webkit-tap-highlight-color: transparent;
     text-size-adjust: 100%;
@@ -85,10 +180,41 @@
   body {
     @apply bg-bg text-ink font-sans antialiased;
     font-feature-settings: 'tnum' 1;
+    font-size: 16px;
     overscroll-behavior-y: none;
   }
+  /* Ambient aurora behind everything: two slow-drifting soft blobs. */
+  body::before,
+  body::after {
+    content: '';
+    position: fixed;
+    z-index: -1;
+    pointer-events: none;
+    border-radius: 50%;
+    filter: blur(70px);
+    opacity: 0.6;
+    animation: var(--animate-drift);
+  }
+  body::before {
+    top: -18vh;
+    left: -20vw;
+    width: 75vw;
+    height: 55vh;
+    background: radial-gradient(circle, var(--aurora-1) 0%, transparent 70%);
+  }
+  body::after {
+    bottom: -10vh;
+    right: -25vw;
+    width: 80vw;
+    height: 60vh;
+    background: radial-gradient(circle, var(--aurora-2a) 0%, var(--aurora-2b) 45%, transparent 72%);
+    animation-delay: -11s;
+  }
+  ::selection {
+    background: var(--color-primary-soft);
+  }
   :focus-visible {
-    outline: 3px solid var(--color-primary-bright);
+    outline: 2px solid var(--color-primary);
     outline-offset: 2px;
     border-radius: 6px;
   }
@@ -106,15 +232,154 @@
   padding-bottom: max(env(safe-area-inset-bottom), 0.75rem);
 }
 
-@utility skeleton {
+/* Children fade up one after another. */
+@utility stagger {
+  & > * {
+    animation: var(--animate-fade-up);
+  }
+  & > *:nth-child(2) {
+    animation-delay: 70ms;
+  }
+  & > *:nth-child(3) {
+    animation-delay: 140ms;
+  }
+  & > *:nth-child(4) {
+    animation-delay: 210ms;
+  }
+  & > *:nth-child(5) {
+    animation-delay: 280ms;
+  }
+  & > *:nth-child(n + 6) {
+    animation-delay: 350ms;
+  }
+}
+
+/* Frosted glass surface. */
+@utility glass {
+  background: var(--glass-bg);
+  backdrop-filter: blur(18px) saturate(1.6);
+  -webkit-backdrop-filter: blur(18px) saturate(1.6);
+}
+
+@utility text-gradient {
   background: linear-gradient(
-    90deg,
-    var(--color-surface-2) 25%,
-    #fff6ee 50%,
-    var(--color-surface-2) 75%
+    110deg,
+    var(--color-ink) 10%,
+    var(--color-primary) 50%,
+    var(--color-fat) 72%,
+    var(--color-ink) 95%
   );
-  background-size: 200% 100%;
-  animation: var(--animate-shimmer);
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: var(--animate-gradient);
+}
+
+/* Actions are ink: a deep ink gradient with a hint of cobalt. */
+@utility bg-ink-gradient {
+  background: var(--ink-gradient);
+}
+
+/* A light sweep across the element every few seconds. */
+@utility sheen {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    width: 40%;
+    background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.28), transparent);
+    animation: var(--animate-sheen);
+    pointer-events: none;
+  }
+}
+
+/* Loading: a flat bar at the value's real size (no shimmer gradient). */
+@utility skeleton {
+  background: var(--color-surface-2);
+}
+
+/* Keyframes used from utilities and inline styles live outside @theme. */
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-2deg);
+  }
+  50% {
+    transform: translateY(-10px) rotate(3deg);
+  }
+}
+@keyframes drift {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(6%, 4%, 0) scale(1.12);
+  }
+  100% {
+    transform: translate3d(-5%, 8%, 0) scale(0.95);
+  }
+}
+@keyframes sheen {
+  0%,
+  60% {
+    transform: translateX(-120%) skewX(-20deg);
+  }
+  100% {
+    transform: translateX(220%) skewX(-20deg);
+  }
+}
+@keyframes gradient-pan {
+  0%,
+  100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+}
+@keyframes ring-draw {
+  from {
+    stroke-dasharray: 0 9999;
+  }
+}
+@keyframes bar-rise {
+  from {
+    transform: scaleY(0);
+  }
+}
+@keyframes bar-grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+/* Route transitions (NavLink viewTransition); the tab bar stays put. */
+::view-transition-old(root) {
+  animation: 180ms ease-in both vt-out;
+}
+::view-transition-new(root) {
+  animation: 420ms var(--ease-out-expo) both vt-in;
+}
+::view-transition-old(tabbar),
+::view-transition-new(tabbar) {
+  animation: none;
+}
+@keyframes vt-out {
+  to {
+    opacity: 0;
+    transform: scale(0.985);
+    filter: blur(3px);
+  }
+}
+@keyframes vt-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -124,4 +389,12 @@
     animation-duration: 1ms !important;
     transition-duration: 1ms !important;
   }
+}
+
+/* Calm, desaturated basemap so the route line carries the colour. */
+.crumb-map .leaflet-tile-pane {
+  filter: grayscale(1) contrast(0.85) brightness(1.08);
+}
+[data-theme='dark'] .crumb-map .leaflet-tile-pane {
+  filter: grayscale(1) invert(1) contrast(0.85) brightness(0.9);
 }

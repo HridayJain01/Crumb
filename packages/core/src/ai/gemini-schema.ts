@@ -87,9 +87,9 @@ function convert(node: JsonSchema): GeminiSchema {
     out.propertyOrdering = keys;
   }
   if (out.type === 'ARRAY' && node.items) {
+    // No min/maxItems: nested array limits blow up Gemini's constrained-decoding state count
+    // ("too many states for serving"). Zod enforces the limits when the reply is parsed.
     out.items = convert(node.items);
-    if (node.maxItems !== undefined) out.maxItems = String(node.maxItems);
-    if (node.minItems !== undefined) out.minItems = String(node.minItems);
   }
   return out;
 }

@@ -1,4 +1,5 @@
-import { useCallback, useState } from 'react';
+import { useCallback } from 'react';
+import { useKeptState } from '../../lib/keptState';
 import { useNavigate } from 'react-router';
 import {
   approxKcal,
@@ -62,11 +63,12 @@ export function useLogFlow(opts: {
   templates: readonly MealTemplateWithId[];
   date?: string;
 }) {
-  const [sheet, setSheet] = useState<LogSheetState>(CLOSED);
+  // Kept across tab switches, so an analysis or an unconfirmed meal is never lost.
+  const [sheet, setSheet] = useKeptState<LogSheetState>(`log-sheet:${opts.uid}`, CLOSED);
   const toast = useToast();
   const navigate = useNavigate();
 
-  const close = useCallback(() => setSheet(CLOSED), []);
+  const close = useCallback(() => setSheet(CLOSED), [setSheet]);
   const today = todayKey(opts.profile.timezone);
   const date = opts.date ?? today;
   /** Logging for an earlier day (from the day view or the date picker). */
@@ -161,7 +163,23 @@ export function useLogFlow(opts: {
         question: interpretation.clarifyingQuestion,
       }));
     },
-    [opts.profile, opts.memoryList, opts.templates, toDrafts],
+    [opts.profile, opts.memoryList, opts.templates, toDrafts, setSheet],
+  );
+
+  /** Typed text that the food list already covers: straight to confirm, no AI round trip. */
+  const fromList = useCallback(
+    (drafts: MealDraft[], text: string, inputType: InputType) => {
+      setSheet({
+        ...CLOSED,
+        status: 'ready',
+        inputType,
+        rawInput: text,
+        drafts,
+        originals: drafts.flatMap((d) => d.items),
+        model: 'food-list',
+      });
+    },
+    [setSheet],
   );
 
   /** Manual entry: open the sheet with items the user picked themselves. */
@@ -176,7 +194,7 @@ export function useLogFlow(opts: {
         originals: [],
       });
     },
-    [opts.profile.timezone],
+    [opts.profile.timezone, setSheet],
   );
 
   const offerTemplate = useCallback(
@@ -233,7 +251,7 @@ export function useLogFlow(opts: {
       const first = saved[0];
       if (first) void offerTemplate(first);
     },
-    [opts.uid, date, backdated, opts.memory, sheet, announce, navigate, offerTemplate],
+    [setSheet, opts.uid, date, backdated, opts.memory, sheet, announce, navigate, offerTemplate],
   );
 
   /** One tap: usual meal or frequent food, saved immediately with undo (no AI call). */
@@ -274,8 +292,17 @@ export function useLogFlow(opts: {
       });
       announce(saved, 'Added');
     },
-    [opts.uid, date, backdated, opts.profile.timezone, opts.templates, opts.memory, announce],
+    [
+      setSheet,
+      opts.uid,
+      date,
+      backdated,
+      opts.profile.timezone,
+      opts.templates,
+      opts.memory,
+      announce,
+    ],
   );
 
-  return { sheet, setSheet, analyze, startManual, confirm, quickAdd, close };
+  return { sheet, setSheet, analyze, fromList, startManual, confirm, quickAdd, close };
 }

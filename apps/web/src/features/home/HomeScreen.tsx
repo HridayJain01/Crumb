@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useMemo, useSyncExternalStore } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
 import { Camera, ChevronLeft, ChevronRight, Flame, Keyboard } from 'lucide-react';
 import {
@@ -30,11 +30,70 @@ import { ActivityCard } from './ActivityCard';
 import { EnergyCard } from './EnergyCard';
 import { NextStepCard } from './NextStepCard';
 import { MealTimeline } from './MealTimeline';
+import { WaterCard } from './WaterCard';
+import { useHealthConnectAutoSync } from '../profile/HealthConnect';
 import { useInsight } from './useInsight';
 
+/** Last 7 days as tappable pills; a dot marks days with something logged. */
+function WeekStrip({
+  today,
+  selected,
+  onSelect,
+  logged,
+}: {
+  today: string;
+  selected: string;
+  onSelect: (d: string) => void;
+  logged: Set<string>;
+}) {
+  const days = Array.from({ length: 7 }, (_, i) => addDays(today, i - 6));
+  return (
+    <div className="mb-5 grid grid-cols-7 gap-1.5 xl:max-w-xl" role="group" aria-label="Pick a day">
+      {days.map((d) => {
+        const at = new Date(`${d}T00:00:00Z`);
+        const active = d === selected;
+        return (
+          <button
+            key={d}
+            type="button"
+            onClick={() => onSelect(d)}
+            aria-pressed={active}
+            aria-label={at.toLocaleDateString('en-IN', {
+              weekday: 'long',
+              day: 'numeric',
+              month: 'long',
+              timeZone: 'UTC',
+            })}
+            className={`flex flex-col items-center gap-1 rounded-control py-2 transition duration-200 ease-[var(--ease-spring)] active:scale-95 ${
+              active
+                ? 'bg-ink-gradient text-on-ink shadow-float'
+                : 'glass border border-edge/70 text-ink shadow-card hover:-translate-y-px'
+            }`}
+          >
+            <span className={`text-[11px] font-medium ${active ? 'opacity-80' : 'text-muted'}`}>
+              {at.toLocaleDateString('en-IN', { weekday: 'narrow', timeZone: 'UTC' })}
+            </span>
+            <span className="text-[16px] font-semibold leading-none tabular">
+              {at.getUTCDate()}
+            </span>
+            <span
+              className={`size-1.5 rounded-full ${
+                logged.has(d) ? (active ? 'bg-on-ink' : 'bg-primary') : 'bg-transparent'
+              }`}
+              aria-hidden
+            />
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
 export function HomeScreen() {
+  const wide = useWide();
   const { uid, profile, targets } = useProfile();
   const { sampleData } = useUser();
+  useHealthConnectAutoSync(uid, profile);
   const navigate = useNavigate();
   const today = todayKey(profile.timezone);
   // The day being viewed lives in the URL (?date=), so logging a past meal returns here.
@@ -129,73 +188,21 @@ export function HomeScreen() {
 
   const name = profile.name ? `, ${profile.name}` : '';
   const empty = !day.loading && day.entries.length === 0;
-
-  return (
-    <div className="space-y-3 pb-4">
-      <header className="flex items-start justify-between pt-2">
-        <div>
-          <p className="text-[14px] font-bold text-muted">
-            {isToday ? `${greeting(hour)}${name} 👋` : 'Looking back'}
-          </p>
-          <div className="flex items-center gap-1">
-            <button
-              type="button"
-              aria-label="Previous day"
-              onClick={() => setDate(addDays(date, -1))}
-              className="-ml-2 flex size-9 items-center justify-center rounded-full hover:bg-surface-2"
-            >
-              <ChevronLeft className="size-5" />
-            </button>
-            <h1 className="text-[26px] font-black tracking-tight">{dayTitle(date, today)}</h1>
-            {!isToday && (
-              <button
-                type="button"
-                aria-label="Next day"
-                onClick={() => setDate(addDays(date, 1))}
-                className="flex size-9 items-center justify-center rounded-full hover:bg-surface-2"
-              >
-                <ChevronRight className="size-5" />
-              </button>
-            )}
-          </div>
-        </div>
-        {sampleData && (
-          <Pill className="mt-2" title="Generated for a demo, not real health data">
-            Sample history
-          </Pill>
-        )}
-        {!sampleData && streak > 1 && (
-          <Pill tone="primary" className="mt-2">
-            <Flame className="size-3.5" aria-hidden /> {streak}-day streak
-          </Pill>
-        )}
-      </header>
-
-      <NutritionCard summary={day.summary} targets={targets} isToday={isToday} />
-      {isToday && (
-        <NextStepCard
-          uid={uid}
-          date={date}
-          timezone={profile.timezone}
-          insight={insight.insight}
-          loading={insight.loading}
-          recommendations={recommendations}
-          memory={memory.map}
-        />
-      )}
-      <ActivityCard
-        uid={uid}
-        date={date}
-        profile={profile}
-        summary={day.summary}
-        activities={day.activities}
-      />
-      <EnergyCard summary={day.summary} inProgress={isToday && hour < 20} />
-
+  const activity = (
+    <ActivityCard
+      uid={uid}
+      date={date}
+      profile={profile}
+      summary={day.summary}
+      activities={day.activities}
+    />
+  );
+  const meals = (
+    <section>
       <SectionTitle
         action={
           canLog && (
-            <Link to={logPath()} className="text-[13px] font-extrabold text-primary-ink">
+            <Link to={logPath()} className="text-[13px] font-semibold text-primary-ink">
               + Add meal
             </Link>
           )
@@ -204,7 +211,7 @@ export function HomeScreen() {
         Meals
       </SectionTitle>
       {empty ? (
-        <div className="rounded-card bg-surface shadow-card">
+        <div className="glass rounded-card border border-edge/70 shadow-card">
           <EmptyState
             title={isToday ? 'Nothing logged yet' : 'Nothing logged this day'}
             body={
@@ -238,7 +245,99 @@ export function HomeScreen() {
       ) : (
         <MealTimeline uid={uid} entries={day.entries} diet={profile.diet} />
       )}
-      <p className="px-2 pt-4 text-center text-[11px] font-semibold text-muted">{DISCLAIMER}</p>
+    </section>
+  );
+
+  return (
+    <div className="pb-4">
+      <header className="mb-5 flex items-start justify-between pt-2">
+        <div>
+          <p className="text-[14px] font-medium text-muted">
+            {isToday ? `${greeting(hour)}${name}` : 'Looking back'}
+          </p>
+          <div className="flex items-center gap-1">
+            <button
+              type="button"
+              aria-label="Previous day"
+              onClick={() => setDate(addDays(date, -1))}
+              className="-ml-2 flex size-9 items-center justify-center rounded-full hover:bg-surface-2"
+            >
+              <ChevronLeft className="size-5" />
+            </button>
+            <h1 className="text-gradient text-[28px] font-bold tracking-[-0.02em]">
+              {dayTitle(date, today)}
+            </h1>
+            {!isToday && (
+              <button
+                type="button"
+                aria-label="Next day"
+                onClick={() => setDate(addDays(date, 1))}
+                className="flex size-9 items-center justify-center rounded-full hover:bg-surface-2"
+              >
+                <ChevronRight className="size-5" />
+              </button>
+            )}
+          </div>
+        </div>
+        {sampleData && (
+          <Pill className="mt-2" title="Generated for a demo, not real health data">
+            Sample history
+          </Pill>
+        )}
+        {!sampleData && streak > 1 && (
+          <Pill tone="primary" className="mt-2">
+            <Flame className="size-3.5" aria-hidden /> {streak}-day streak
+          </Pill>
+        )}
+      </header>
+
+      <WeekStrip
+        today={today}
+        selected={date}
+        onSelect={setDate}
+        logged={
+          new Set([...recent.data, day.summary].filter((d) => d.mealsLogged > 0).map((d) => d.date))
+        }
+      />
+
+      <div className="xl:grid xl:grid-cols-[minmax(0,1fr)_360px] xl:items-start xl:gap-6">
+        <div className="stagger space-y-4">
+          <NutritionCard summary={day.summary} targets={targets} isToday={isToday} />
+          {/* Phones: steps and workouts sit right under calories, where a glance lands. */}
+          {!wide && activity}
+          {isToday && (
+            <NextStepCard
+              uid={uid}
+              date={date}
+              timezone={profile.timezone}
+              insight={insight.insight}
+              loading={insight.loading}
+              recommendations={recommendations}
+              memory={memory.map}
+            />
+          )}
+          {meals}
+        </div>
+        <div className="stagger mt-4 space-y-4 xl:mt-0">
+          {wide && activity}
+          <WaterCard uid={uid} date={date} />
+          <EnergyCard summary={day.summary} inProgress={isToday && hour < 20} />
+        </div>
+      </div>
+      <p className="px-2 pt-4 text-center text-[11px] font-normal text-muted">{DISCLAIMER}</p>
     </div>
+  );
+}
+
+/** The desktop layout (xl) moves activity to the side column. */
+const WIDE = '(min-width: 1280px)';
+function useWide(): boolean {
+  return useSyncExternalStore(
+    (onChange) => {
+      const mq = matchMedia(WIDE);
+      mq.addEventListener('change', onChange);
+      return () => mq.removeEventListener('change', onChange);
+    },
+    () => matchMedia(WIDE).matches,
   );
 }

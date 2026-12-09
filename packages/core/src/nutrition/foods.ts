@@ -1,5 +1,5 @@
 import Fuse from 'fuse.js';
-import { FOODS } from './foods-data';
+import { ALL_FOODS as FOODS } from './foods-more';
 import { normalizeFoodName } from './normalize';
 import type { FoodDb, FoodDef, FoodMatch } from './types';
 

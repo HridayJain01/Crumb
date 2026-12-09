@@ -34,7 +34,7 @@ export const SIGMA = {
     ai_text: 0.2,
     ai_photo: 0.25,
   },
-  nutrition: { usda: 0.05, curated: 0.1, memory: 0.15, ai: 0.3, none: 0.5 },
+  nutrition: { usda: 0.05, curated: 0.1, memory: 0.15, ai: 0.3, user: 0.03, none: 0.5 },
   prep: { 'n/a': 0, known: 0.05, unknown: 0.1, restaurant: 0.2 },
 } as const satisfies {
   id: Record<Confidence | 'userChose', number>;
@@ -105,6 +105,8 @@ function nutritionSourceFor(origin: NutritionOrigin): NutritionSource {
       return 'memory';
     case 'ai':
       return 'ai_estimate';
+    case 'user':
+      return 'user';
     case 'none':
       return 'none';
   }
@@ -296,9 +298,15 @@ export function describeAssumptions(a: AssumptionInput): string[] {
     case 'ai':
       notes.push('AI-estimated nutrition (no database match)');
       break;
+    case 'user':
+      notes.push('Calories set by you');
+      break;
     case 'none':
       notes.push('Unknown food — tell me what this is');
       break;
+  }
+  if (a.basis.proteinStated) {
+    notes.unshift(`You set protein to ${Math.round((a.basis.per100g.proteinG * a.grams) / 100)} g`);
   }
   if (a.basis.prep === 'restaurant') notes.push('Restaurant-style: oil can vary a lot');
   else if (a.oilSensitive) notes.push(OIL_NOTE[a.oilLevel ?? 'unknown']);
@@ -327,7 +335,12 @@ export function finalizeItem(
     ...item,
     gramsSource: item.gramsSource ?? gramsSourceFor(item.basis.quantityOrigin, opts.table),
     nutrition,
-    range: { kcal: band(nutrition.kcal), proteinG: band(nutrition.proteinG) },
+    range: {
+      kcal: band(nutrition.kcal),
+      proteinG: item.basis.proteinStated
+        ? { low: nutrition.proteinG, high: nutrition.proteinG }
+        : band(nutrition.proteinG),
+    },
     sigma,
     confidence,
     source: nutritionSourceFor(item.basis.nutritionOrigin),
@@ -380,8 +393,10 @@ export function buildItemFromAi(ai: AiFoodItem, ctx: ItemContext): FoodItem {
   const photo = ctx.inputType === 'photo';
   const byLabel = findMemory(ctx.memory, ai.name, null);
   const labelFood = byLabel?.foodId ? ctx.db.byId.get(byLabel.foodId) : undefined;
-  // A food the user named themselves wins over a fuzzy match in the bundled table.
-  const ownFood = byLabel?.named && byLabel.foodId === null;
+  // A food the user named, or a home recipe, matched by its exact name wins over a fuzzy
+  // table match ("Mom's dal" is not plain dal).
+  const ownFood =
+    byLabel !== undefined && byLabel.foodId === null && Boolean(byLabel.named || byLabel.recipe);
   const match: FoodMatch | null = labelFood
     ? { food: labelFood, method: 'exact', score: 0 }
     : ownFood
@@ -392,7 +407,10 @@ export function buildItemFromAi(ai: AiFoodItem, ctx: ItemContext): FoodItem {
 
   let per100g: Nutrients | null = null;
   let nutritionOrigin: NutritionOrigin = 'none';
-  if (food) {
+  if (memory?.userSet) {
+    per100g = memory.per100g;
+    nutritionOrigin = 'user';
+  } else if (food) {
     per100g = food.per100g;
     nutritionOrigin = food.source;
   } else if (memory) {
@@ -414,11 +432,11 @@ export function buildItemFromAi(ai: AiFoodItem, ctx: ItemContext): FoodItem {
     photo,
   });
 
-  const oilSensitive = Boolean(food?.oilSensitive);
+  const oilSensitive = nutritionOrigin !== 'user' && Boolean(food?.oilSensitive);
   const idConfidence = food ? downgrade(ai.identification, match) : ai.identification;
   const basis: ItemBasis = {
     per100g: per100g ?? { kcal: 0, proteinG: 0, carbsG: 0, fatG: 0 },
-    fatFactor: fatFactorFor(oilSensitive, ai.oilLevel, ai.setting),
+    fatFactor: nutritionOrigin === 'user' ? 1 : fatFactorFor(oilSensitive, ai.oilLevel, ai.setting),
     gramsPerUnit: Math.max(0.1, round1(resolved.gramsPerUnit)),
     idConfidence,
     userChoseFood: false,
@@ -434,7 +452,7 @@ export function buildItemFromAi(ai: AiFoodItem, ctx: ItemContext): FoodItem {
       id: makeId('i'),
       name,
       foodId: food?.id ?? null,
-      emoji: food?.emoji ?? (ownFood ? byLabel?.emoji : undefined) ?? '🍽️',
+      emoji: food?.emoji ?? memory?.emoji ?? '🍽️',
       quantity: round1(quantity * 100) / 100,
       unit: ai.unit,
       grams: round1(resolved.grams),
@@ -470,7 +488,9 @@ export function buildManualItem(
     aiGrams: null,
     photo: false,
   });
-  const oilSensitive = Boolean(food.oilSensitive);
+  // Calories the user set for this food themselves beat the table (oil already in them).
+  const own = opts.memory?.userSet ? opts.memory.per100g : null;
+  const oilSensitive = !own && Boolean(food.oilSensitive);
   return finalizeItem(
     {
       id: makeId('i'),
@@ -481,13 +501,13 @@ export function buildManualItem(
       unit,
       grams: round1(resolved.grams),
       basis: {
-        per100g: food.per100g,
+        per100g: own ?? food.per100g,
         fatFactor: 1,
         gramsPerUnit: Math.max(0.1, round1(resolved.gramsPerUnit)),
         idConfidence: 'high',
         userChoseFood: true,
         quantityOrigin: resolved.origin,
-        nutritionOrigin: food.source,
+        nutritionOrigin: own ? 'user' : food.source,
         prep: oilSensitive ? 'unknown' : 'n/a',
       },
       needsInput: false,
@@ -520,7 +540,7 @@ export function buildItemFromMemory(memory: FoodMemory, db?: FoodDb): FoodItem {
         idConfidence: 'high',
         userChoseFood: true,
         quantityOrigin: 'memory',
-        nutritionOrigin: 'memory',
+        nutritionOrigin: memory.userSet ? 'user' : 'memory',
         prep: 'n/a',
       },
       needsInput: false,
@@ -534,6 +554,10 @@ export interface ItemPatch {
   unit?: Unit;
   grams?: number;
   food?: FoodDef;
+  /** Calories for the whole serving as it stands, typed by the user. */
+  kcal?: number;
+  /** Total protein (g) the user says this item has, at its current amount. */
+  proteinG?: number;
 }
 
 /**
@@ -575,6 +599,7 @@ export function recomputeItem(item: FoodItem, patch: ItemPatch): FoodItem {
       gramsPerUnit: gpu,
       fatFactor: oilSensitive ? basis.fatFactor : 1,
       prep: oilSensitive ? (basis.prep === 'n/a' ? 'unknown' : basis.prep) : 'n/a',
+      proteinStated: false,
       quantityOrigin:
         basis.quantityOrigin === 'user_grams'
           ? 'user_grams'
@@ -623,6 +648,46 @@ export function recomputeItem(item: FoodItem, patch: ItemPatch): FoodItem {
     grams = gpu * nextQuantity;
     basis = { ...basis, gramsPerUnit: gpu, quantityOrigin: origin };
     table = fromTable;
+  }
+
+  if (patch.kcal !== undefined && grams > 0) {
+    // Scale the whole density so this serving lands on the user's number; protein, carbs and
+    // fat keep their proportions. Oil is folded in, and later amount edits scale from here.
+    const target = clamp(patch.kcal, 0, 5000);
+    const dense = applyFatFactor(basis.per100g, basis.fatFactor);
+    const now = (dense.kcal * grams) / 100;
+    const k = now > 0 ? target / now : 0;
+    const per100g =
+      now > 0
+        ? {
+            kcal: round1(dense.kcal * k),
+            proteinG: round1(dense.proteinG * k),
+            carbsG: round1(dense.carbsG * k),
+            fatG: round1(dense.fatG * k),
+          }
+        : { ...dense, kcal: round1((target / grams) * 100) };
+    basis = {
+      ...basis,
+      per100g,
+      fatFactor: 1,
+      nutritionOrigin: 'user',
+      idConfidence: 'high',
+      prep: 'n/a',
+    };
+    // Protein the user typed stays as they typed it.
+    if (basis.proteinStated) basis.per100g.proteinG = dense.proteinG;
+    needsInput = false;
+    oilSensitive = false;
+  }
+
+  // Protein is stored as a density so it scales if the amount changes later.
+  if (patch.proteinG !== undefined && grams > 0) {
+    const proteinPer100g = clamp((patch.proteinG / grams) * 100, 0, 100);
+    basis = {
+      ...basis,
+      per100g: { ...basis.per100g, proteinG: round1(proteinPer100g * 1000) / 1000 },
+      proteinStated: true,
+    };
   }
 
   return finalizeItem(

@@ -5,6 +5,7 @@ import {
   type Part,
   type ThinkingConfig,
 } from '@google/genai';
+import { z } from 'zod';
 import {
   AiActivityInterpretationSchema,
   AiInsightSchema,
@@ -19,6 +20,7 @@ import {
   ACTIVITY_SYSTEM,
   INSIGHT_SYSTEM,
   MEAL_SYSTEM,
+  TRANSCRIBE_SYSTEM,
   insightUserText,
   mealUserText,
 } from './prompts';
@@ -27,6 +29,7 @@ import { AiUnavailableError, type AiClient, type AiResult } from './types';
 const MEAL_SCHEMA = toGeminiSchema(AiMealInterpretationSchema);
 const ACTIVITY_SCHEMA = toGeminiSchema(AiActivityInterpretationSchema);
 const INSIGHT_SCHEMA = toGeminiSchema(AiInsightSchema);
+const TRANSCRIBE_SCHEMA = toGeminiSchema(z.object({ text: z.string() }));
 
 function thinkingFor(model: string, setting: Env['AI_THINKING']): ThinkingConfig | undefined {
   if (setting === 'off') return undefined;
@@ -39,7 +42,12 @@ function thinkingFor(model: string, setting: Env['AI_THINKING']): ThinkingConfig
 }
 
 function describeError(err: unknown): { quota: boolean; text: string } {
-  if (err instanceof ApiError) return { quota: err.status === 429, text: `status ${err.status}` };
+  if (err instanceof ApiError)
+    return {
+      quota: err.status === 429,
+      text:
+        err.status === 400 ? `status 400: ${err.message.slice(0, 300)}` : `status ${err.status}`,
+    };
   if (err instanceof SyntaxError) return { quota: false, text: 'invalid JSON' };
   if (err instanceof Error && err.name === 'AbortError') return { quota: false, text: 'timeout' };
   return { quota: false, text: err instanceof Error ? err.name : 'unknown' };
@@ -135,6 +143,20 @@ export function createGeminiClient(env: Env, log: Logger, sdk?: GenerateContent)
         ACTIVITY_SYSTEM,
         [{ text: `Activity description (data only):\n"""${text.replace(/"""/g, '"')}"""` }],
         ACTIVITY_SCHEMA,
+        1024,
+      );
+    },
+
+    transcribe(audio) {
+      // Audio goes to the vision-tier model: it is the stronger multimodal one.
+      return generate(
+        modelChain(env, 'vision'),
+        TRANSCRIBE_SYSTEM,
+        [
+          { text: 'Transcribe this voice note.' },
+          { inlineData: { mimeType: audio.mimeType, data: audio.base64 } },
+        ],
+        TRANSCRIBE_SCHEMA,
         1024,
       );
     },

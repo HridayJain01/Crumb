@@ -4,7 +4,7 @@ import {
   persistentLocalCache,
   persistentMultipleTabManager,
 } from 'firebase/firestore';
-import { emulatorHost, firebaseApp, usingEmulators } from './firebase';
+import { emulatorHost, emulatorPorts, firebaseApp, usingEmulators } from './firebase';
 
 /*
  * Firestore is the client data layer, with a persistent local cache so the app opens
@@ -15,4 +15,4 @@ export const db = initializeFirestore(firebaseApp, {
   ignoreUndefinedProperties: true,
 });
 
-if (usingEmulators) connectFirestoreEmulator(db, emulatorHost, 8080);
+if (usingEmulators) connectFirestoreEmulator(db, emulatorHost, emulatorPorts.firestore);

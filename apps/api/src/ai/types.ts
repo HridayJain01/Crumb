@@ -18,9 +18,11 @@ export interface MealAiRequest {
 }
 
 export interface AiClient {
-  readonly provider: 'vertex' | 'gemini-api' | 'mock';
+  readonly provider: 'vertex' | 'gemini-api' | 'openrouter' | 'mock';
   interpretMeal(req: MealAiRequest): Promise<AiResult>;
   interpretActivity(text: string): Promise<AiResult>;
+  /** Speech → text for a short food/activity voice note. Value: `{ text }`. */
+  transcribe(audio: { base64: string; mimeType: string }): Promise<AiResult>;
   wordInsight(kind: 'daily' | 'weekly' | 'tomorrow', context: InsightContext): Promise<AiResult>;
 }
 

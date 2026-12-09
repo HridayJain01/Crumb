@@ -11,7 +11,9 @@ export default defineConfig({
     react(),
     tailwindcss(),
     VitePWA({
-      registerType: 'autoUpdate',
+      // A new version waits until the user taps Refresh (src/lib/appUpdate.ts), so a reload
+      // never lands mid-meal.
+      registerType: 'prompt',
       injectRegister: false,
       includeAssets: ['favicon.svg', 'icons/apple-touch-icon.png'],
       manifest: {
@@ -19,8 +21,8 @@ export default defineConfig({
         short_name: 'Crumb',
         description:
           'Log meals by photo, voice or text. See calories, protein and activity at a glance.',
-        theme_color: '#FFF8F1',
-        background_color: '#FFF8F1',
+        theme_color: '#f3f5f7',
+        background_color: '#f3f5f7',
         display: 'standalone',
         orientation: 'portrait',
         start_url: '/',
@@ -57,6 +59,8 @@ export default defineConfig({
         // Never serve the app shell for API calls or Firebase's auth helper pages.
         navigateFallbackDenylist: [/^\/api\//, /^\/__\//],
         cleanupOutdatedCaches: true,
+        // Reminder taps open the app (notificationclick handler).
+        importScripts: ['/notify-sw.js'],
       },
     }),
   ],
