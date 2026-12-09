@@ -16,6 +16,8 @@ export const FoodMemorySchema = z.object({
   per100g: NutrientsSchema,
   mealTypeCounts: z.record(z.string(), z.number().int().min(0)),
   corrections: z.number().int().min(0),
+  /** A food the user named themselves: shown in search and one-tap from its first use. */
+  named: z.boolean().optional(),
 });
 export type FoodMemory = z.infer<typeof FoodMemorySchema>;
 

@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react';
-import { ChevronDown, X } from 'lucide-react';
+import { ChevronDown, Pencil, X } from 'lucide-react';
 import {
+  buildItemFromMemory,
   foodUnitGrams,
   formatQuantity,
   formatRange,
   recomputeItem,
   recomputeItemWithDb,
+  renameItem,
   UNITS,
   type Diet,
   type FoodDb,
@@ -41,6 +43,8 @@ export function ItemRow({
   const [open, setOpen] = useState(false);
   const [editingGrams, setEditingGrams] = useState(false);
   const [grams, setGrams] = useState(String(Math.round(item.grams)));
+  const [renaming, setRenaming] = useState(false);
+  const [newName, setNewName] = useState(item.name);
   useEffect(() => {
     void loadFoodDb().then(setDb);
   }, []);
@@ -51,6 +55,11 @@ export function ItemRow({
   const isWeight = item.unit === 'g' || item.unit === 'ml';
   const kcal = item.nutrition.kcal;
   const range = formatRange(item.range.kcal.low, item.range.kcal.high);
+
+  function saveName() {
+    setRenaming(false);
+    onChange(renameItem(item, newName, db ?? undefined));
+  }
 
   function pickAlternative(name: string) {
     const match = db?.match(name);
@@ -65,7 +74,55 @@ export function ItemRow({
         </span>
         <div className="min-w-0 flex-1">
           <div className="flex items-start justify-between gap-2">
-            <p className="text-[16px] font-extrabold leading-tight">{item.name}</p>
+            {renaming ? (
+              <form
+                className="flex min-w-0 flex-1 items-center gap-2"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  saveName();
+                }}
+              >
+                <input
+                  autoFocus
+                  value={newName}
+                  maxLength={60}
+                  aria-label={`New name for ${item.name}`}
+                  onChange={(e) => setNewName(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Escape') {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      setRenaming(false);
+                    }
+                  }}
+                  className="h-9 min-w-0 flex-1 rounded-chip border border-primary bg-surface px-3 text-[15px] font-extrabold outline-none"
+                />
+                <button
+                  type="submit"
+                  className="h-9 shrink-0 rounded-chip bg-primary px-3 text-[13px] font-extrabold text-white"
+                >
+                  Save
+                </button>
+              </form>
+            ) : (
+              <p className="min-w-0 text-[16px] font-extrabold leading-tight">
+                {item.name}
+                {!item.needsInput && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setNewName(item.name);
+                      setRenaming(true);
+                    }}
+                    aria-label={`Rename ${item.name}`}
+                    title="Call it something else"
+                    className="-my-1 ml-1 inline-flex size-7 items-center justify-center rounded-full align-middle text-muted hover:bg-surface-2 hover:text-ink"
+                  >
+                    <Pencil className="size-3.5" />
+                  </button>
+                )}
+              </p>
+            )}
             <button
               type="button"
               onClick={onRemove}
@@ -96,7 +153,13 @@ export function ItemRow({
             diet={diet}
             initialQuery={item.name}
             placeholder="What is it? e.g. paneer roll"
-            onPick={(food) => onChange(recomputeItem(item, { food }))}
+            onPick={(_, pick) =>
+              onChange(
+                'food' in pick
+                  ? recomputeItem(item, { food: pick.food })
+                  : { ...buildItemFromMemory(pick.memory, db ?? undefined), id: item.id },
+              )
+            }
           />
         </div>
       ) : (
@@ -178,6 +241,12 @@ export function ItemRow({
               {open ? 'Hide' : 'Why?'}
             </button>
           </div>
+
+          {item.userNamed && (
+            <p className="mt-2 text-[12px] font-bold text-muted">
+              Added to your foods as “{item.name}” — same estimate, your name.
+            </p>
+          )}
 
           {item.alternatives && item.alternatives.length > 0 && !item.basis.userChoseFood && (
             <div className="mt-2 flex flex-wrap items-center gap-1.5">

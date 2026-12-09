@@ -380,9 +380,13 @@ export function buildItemFromAi(ai: AiFoodItem, ctx: ItemContext): FoodItem {
   const photo = ctx.inputType === 'photo';
   const byLabel = findMemory(ctx.memory, ai.name, null);
   const labelFood = byLabel?.foodId ? ctx.db.byId.get(byLabel.foodId) : undefined;
+  // A food the user named themselves wins over a fuzzy match in the bundled table.
+  const ownFood = byLabel?.named && byLabel.foodId === null;
   const match: FoodMatch | null = labelFood
     ? { food: labelFood, method: 'exact', score: 0 }
-    : bestMatch(ctx.db, ai);
+    : ownFood
+      ? null
+      : bestMatch(ctx.db, ai);
   const food = match?.food ?? null;
   const memory = findMemory(ctx.memory, ai.name, food?.id ?? null) ?? byLabel;
 
@@ -423,13 +427,14 @@ export function buildItemFromAi(ai: AiFoodItem, ctx: ItemContext): FoodItem {
     prep: prepCertainty(oilSensitive, ai.oilLevel, ai.setting),
   };
 
-  const name = capitalize(cleanLabel(ai.name) || food?.name || 'Food');
+  const name =
+    ownFood && byLabel ? byLabel.label : capitalize(cleanLabel(ai.name) || food?.name || 'Food');
   return finalizeItem(
     {
       id: makeId('i'),
       name,
       foodId: food?.id ?? null,
-      emoji: food?.emoji ?? '🍽️',
+      emoji: food?.emoji ?? (ownFood ? byLabel?.emoji : undefined) ?? '🍽️',
       quantity: round1(quantity * 100) / 100,
       unit: ai.unit,
       grams: round1(resolved.grams),
@@ -688,4 +693,20 @@ export function sumItems(items: readonly FoodItem[]): Totals {
     kcal: { low: round1(Math.max(0, kcal - kSd)), high: round1(kcal + kSd) },
     proteinG: { low: round1(Math.max(0, proteinG - pSd)), high: round1(proteinG + pSd) },
   };
+}
+
+/**
+ * The user corrects what an item is called. A name that is exactly a food in the table
+ * switches to that food; any other name keeps the estimate and makes the item one of the
+ * user's own foods (remembered under that name, offered in search and one-tap).
+ */
+export function renameItem(item: FoodItem, newName: string, db?: FoodDb): FoodItem {
+  const name = cleanLabel(newName, 60);
+  if (!name || name === item.name) return item;
+  const match = db?.match(name);
+  if (match?.method === 'exact') {
+    if (match.food.id === item.foodId) return { ...item, name };
+    return { ...recomputeItem(item, { food: match.food }), name, alternatives: undefined };
+  }
+  return { ...item, name, foodId: null, userNamed: true, alternatives: undefined };
 }

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { CalendarDays, Camera, Mic, MicOff, Search, Sparkles } from 'lucide-react';
-import { buildManualItem, quickAdds, type WorkoutType } from '@crumb/core';
+import { quickAdds, type WorkoutType } from '@crumb/core';
 import { useProfile } from '../../data/user';
 import { useMemory, useTemplates } from '../../data/memory';
 import { Button, IconButton } from '../../components/ui/Button';
@@ -243,9 +243,9 @@ export function LogScreen() {
         <FoodSearch
           autoFocus
           diet={profile.diet}
-          onPick={(food) => {
+          onPick={(item) => {
             setSearching(false);
-            flow.startManual([buildManualItem(food, { memory: memory.map.get(food.id) })]);
+            flow.startManual([item]);
           }}
         />
       ) : (

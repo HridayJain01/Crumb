@@ -80,6 +80,8 @@ export const FoodItemSchema = z.object({
   oilLevel: OilLevelSchema.optional(),
   setting: SettingSchema.optional(),
   alternatives: z.array(z.string().max(60)).max(3).optional(),
+  /** The user gave this item its own name: it is remembered as one of their foods. */
+  userNamed: z.boolean().optional(),
   aiOriginal: z
     .object({
       name: z.string().max(80),

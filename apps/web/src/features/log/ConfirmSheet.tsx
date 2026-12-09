@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Check, Info, Plus, Sparkles } from 'lucide-react';
 import {
-  buildManualItem,
   formatRange,
   MEAL_LABEL,
   MEAL_TYPES,
@@ -169,11 +168,9 @@ export function ConfirmSheet({
                   <FoodSearch
                     autoFocus
                     diet={diet}
-                    onPick={(food) => {
+                    onPick={(item) => {
                       setDrafts((ds) =>
-                        ds.map((d, i) =>
-                          i === di ? { ...d, items: [...d.items, buildManualItem(food)] } : d,
-                        ),
+                        ds.map((d, i) => (i === di ? { ...d, items: [...d.items, item] } : d)),
                       );
                       setAdding(null);
                     }}

@@ -1,4 +1,4 @@
-import { deleteDoc, doc, getDocs, setDoc, updateDoc, writeBatch } from 'firebase/firestore';
+import { deleteDoc, doc, getDoc, getDocs, setDoc, updateDoc, writeBatch } from 'firebase/firestore';
 import {
   diffCorrections,
   findTemplateCandidate,
@@ -129,6 +129,25 @@ export function updateEntryItems(uid: string, id: string, entry: FoodEntry, item
     updatedAt: new Date().toISOString(),
   };
   settle(setDoc(refs.entry(uid, id), updated));
+  // Items renamed while editing a saved meal join the user's foods under the new name.
+  const before = new Map(entry.items.map((i) => [i.id, i.name]));
+  for (const item of items) {
+    if (item.userNamed && before.get(item.id) !== item.name) {
+      settle(rememberFood(uid, item, updated.mealType));
+    }
+  }
+}
+
+async function rememberFood(uid: string, item: FoodItem, mealType: FoodEntry['mealType']) {
+  const ref = refs.memoryItem(uid, memoryKeyFor(item.name, item.foodId));
+  let prev: FoodMemory | undefined;
+  try {
+    const snap = await getDoc(ref);
+    prev = snap.exists() ? (snap.data() as FoodMemory) : undefined;
+  } catch {
+    prev = undefined; // offline and not cached: start the record fresh
+  }
+  await setDoc(ref, updateFoodMemory(prev, item, mealType, new Date(), true));
 }
 
 /** Today's step total from the phone or watch, typed by the user (one doc per day). */
