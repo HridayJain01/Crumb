@@ -20,6 +20,7 @@ import { Stepper } from '../../components/ui/Stepper';
 import { useToast } from '../../components/ui/Toast';
 import { addWorkout, deleteActivity, setManualSteps } from '../../data/mutations';
 import { api, ApiError } from '../../lib/api';
+import { dayTitle, todayKey } from '../../lib/time';
 
 export const WORKOUT_CHOICES: { type: WorkoutType; label: string; emoji: string }[] = [
   { type: 'walk', label: 'Walk', emoji: '🚶' },
@@ -238,11 +239,13 @@ export function StepsSheet({
   }, [open, current]);
   const steps = Number(value) || 0;
   const kcal = stepsNetKcal(steps, profile);
+  const today = todayKey(profile.timezone);
+  const day = date === today ? 'Today' : dayTitle(date, today);
   return (
     <Sheet
       open={open}
       onOpenChange={(o) => !o && onClose()}
-      title="Today’s steps"
+      title={`${day}’s steps`}
       description="Copy the total from your phone’s health app."
       footer={
         <Button
@@ -261,7 +264,7 @@ export function StepsSheet({
     >
       <div className="space-y-4">
         <Field
-          label="Steps today"
+          label={date === today ? 'Steps today' : `Steps on ${day}`}
           inputMode="numeric"
           autoFocus
           value={value}

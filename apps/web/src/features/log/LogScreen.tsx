@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router';
-import { Camera, Mic, MicOff, Search, Sparkles } from 'lucide-react';
+import { CalendarDays, Camera, Mic, MicOff, Search, Sparkles } from 'lucide-react';
 import { buildManualItem, quickAdds, type WorkoutType } from '@crumb/core';
 import { useProfile } from '../../data/user';
 import { useMemory, useTemplates } from '../../data/memory';
@@ -10,7 +10,7 @@ import { Chip, ChipRow } from '../../components/ui/Chip';
 import { useToast } from '../../components/ui/Toast';
 import { preparePhoto } from '../../lib/image';
 import { useSpeech } from '../../lib/speech';
-import { hourNow, todayKey } from '../../lib/time';
+import { dayTitle, earliestBackfillDay, hourNow, parseDateParam, todayKey } from '../../lib/time';
 import { ConfirmSheet } from './ConfirmSheet';
 import { FoodSearch } from './FoodSearch';
 import { useLogFlow } from './useLogFlow';
@@ -28,9 +28,20 @@ export function LogScreen() {
   const { uid, profile } = useProfile();
   const memory = useMemory(uid);
   const { templates } = useTemplates(uid);
-  const flow = useLogFlow({ uid, profile, memory: memory.map, memoryList: memory.list, templates });
-  const toast = useToast();
   const [params, setParams] = useSearchParams();
+  const today = todayKey(profile.timezone);
+  const date = parseDateParam(params.get('date'), today);
+  const isToday = date === today;
+  const dayName = dayTitle(date, today);
+  const flow = useLogFlow({
+    uid,
+    profile,
+    memory: memory.map,
+    memoryList: memory.list,
+    templates,
+    date,
+  });
+  const toast = useToast();
   const [text, setText] = useState('');
   const [photoBusy, setPhotoBusy] = useState(false);
   const [searching, setSearching] = useState(false);
@@ -38,7 +49,6 @@ export function LogScreen() {
   const [stepsOpen, setStepsOpen] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
   const textRef = useRef<HTMLTextAreaElement>(null);
-  const today = todayKey(profile.timezone);
   const placeholder = EXAMPLES[new Date().getMinutes() % EXAMPLES.length];
 
   const [viaVoice, setViaVoice] = useState(false);
@@ -68,7 +78,7 @@ export function LogScreen() {
     } finally {
       setPhotoBusy(false);
       if (fileRef.current) fileRef.current.value = '';
-      if (photoMode) setParams({}, { replace: true });
+      if (photoMode) setParams(isToday ? {} : { date }, { replace: true });
     }
   }
 
@@ -83,10 +93,46 @@ export function LogScreen() {
 
   return (
     <div className="pb-6">
-      <h1 className="pt-2 text-[28px] font-black tracking-tight">What did you eat?</h1>
-      <p className="mb-4 text-[15px] font-semibold text-muted">
+      <h1 className="pt-2 text-[28px] font-black tracking-tight">
+        {isToday
+          ? 'What did you eat?'
+          : `What did you eat ${dayName === 'Yesterday' ? 'yesterday' : `on ${dayName}`}?`}
+      </h1>
+      <p className="mb-3 text-[15px] font-semibold text-muted">
         Snap it, say it or type it — I’ll do the counting.
       </p>
+
+      <div className="mb-4 flex items-center gap-2">
+        <label
+          className={`relative flex items-center gap-2 rounded-full px-3 py-1.5 text-[14px] font-extrabold ${
+            isToday ? 'bg-surface-2' : 'bg-primary-soft text-primary-ink'
+          }`}
+        >
+          <CalendarDays className="size-4" aria-hidden />
+          <span>Logging for {isToday ? 'today' : dayName}</span>
+          <input
+            type="date"
+            aria-label="Day to log for"
+            value={date}
+            min={earliestBackfillDay(today)}
+            max={today}
+            onChange={(e) => {
+              const next = parseDateParam(e.target.value, today);
+              setParams(next === today ? {} : { date: next }, { replace: true });
+            }}
+            className="absolute inset-0 cursor-pointer opacity-0"
+          />
+        </label>
+        {!isToday && (
+          <button
+            type="button"
+            className="text-[13px] font-extrabold text-primary-ink"
+            onClick={() => setParams({}, { replace: true })}
+          >
+            Back to today
+          </button>
+        )}
+      </div>
 
       <Card className={photoMode ? 'ring-4 ring-primary-soft' : ''}>
         <label htmlFor="meal-text" className="sr-only">
@@ -208,7 +254,11 @@ export function LogScreen() {
         </p>
       )}
 
-      <SectionTitle>Moved today?</SectionTitle>
+      <SectionTitle>
+        {isToday
+          ? 'Moved today?'
+          : `Moved ${dayName.toLowerCase() === 'yesterday' ? 'yesterday' : `on ${dayName}`}?`}
+      </SectionTitle>
       <ChipRow>
         <Chip onClick={() => setStepsOpen(true)}>
           <span aria-hidden>👟</span> Steps
@@ -234,7 +284,7 @@ export function LogScreen() {
         open={workout !== null}
         onClose={() => setWorkout(null)}
         uid={uid}
-        date={today}
+        date={date}
         profile={profile}
         initialType={workout ?? 'walk'}
       />
@@ -242,7 +292,7 @@ export function LogScreen() {
         open={stepsOpen}
         onClose={() => setStepsOpen(false)}
         uid={uid}
-        date={today}
+        date={date}
         profile={profile}
         current={0}
       />

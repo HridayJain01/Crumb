@@ -1,5 +1,5 @@
-import { useMemo, useState } from 'react';
-import { Link, useNavigate } from 'react-router';
+import { useMemo } from 'react';
+import { Link, useNavigate, useSearchParams } from 'react-router';
 import { Camera, ChevronLeft, ChevronRight, Flame, Keyboard } from 'lucide-react';
 import {
   addDays,
@@ -17,7 +17,14 @@ import { SectionTitle } from '../../components/ui/Card';
 import { Button } from '../../components/ui/Button';
 import { EmptyState } from '../../components/ui/States';
 import { Pill } from '../../components/ui/Badge';
-import { dayTitle, greeting, hourNow, todayKey } from '../../lib/time';
+import {
+  dayTitle,
+  earliestBackfillDay,
+  greeting,
+  hourNow,
+  parseDateParam,
+  todayKey,
+} from '../../lib/time';
 import { NutritionCard } from './NutritionCard';
 import { ActivityCard } from './ActivityCard';
 import { EnergyCard } from './EnergyCard';
@@ -30,8 +37,21 @@ export function HomeScreen() {
   const { sampleData } = useUser();
   const navigate = useNavigate();
   const today = todayKey(profile.timezone);
-  const [date, setDate] = useState(today);
+  // The day being viewed lives in the URL (?date=), so logging a past meal returns here.
+  const [params, setParams] = useSearchParams();
+  // Any past day can be viewed; meals can be added up to MAX_BACKFILL_DAYS back.
+  const date = parseDateParam(params.get('date'), today, '1900-01-01');
+  const canLog = date >= earliestBackfillDay(today);
+  const setDate = (next: string) =>
+    setParams(next >= today ? {} : { date: next }, { replace: true });
   const isToday = date === today;
+  const logPath = (mode?: 'photo' | 'text') => {
+    const q = new URLSearchParams();
+    if (mode) q.set('mode', mode);
+    if (!isToday) q.set('date', date);
+    const s = q.toString();
+    return s ? `/log?${s}` : '/log';
+  };
   const hour = isToday ? hourNow(profile.timezone) : 21;
 
   const day = useDay(uid, date, profile);
@@ -121,7 +141,7 @@ export function HomeScreen() {
             <button
               type="button"
               aria-label="Previous day"
-              onClick={() => setDate((d) => addDays(d, -1))}
+              onClick={() => setDate(addDays(date, -1))}
               className="-ml-2 flex size-9 items-center justify-center rounded-full hover:bg-surface-2"
             >
               <ChevronLeft className="size-5" />
@@ -131,7 +151,7 @@ export function HomeScreen() {
               <button
                 type="button"
                 aria-label="Next day"
-                onClick={() => setDate((d) => (d < today ? addDays(d, 1) : d))}
+                onClick={() => setDate(addDays(date, 1))}
                 className="flex size-9 items-center justify-center rounded-full hover:bg-surface-2"
               >
                 <ChevronRight className="size-5" />
@@ -174,8 +194,8 @@ export function HomeScreen() {
 
       <SectionTitle
         action={
-          isToday && (
-            <Link to="/log" className="text-[13px] font-extrabold text-primary-ink">
+          canLog && (
+            <Link to={logPath()} className="text-[13px] font-extrabold text-primary-ink">
               + Add meal
             </Link>
           )
@@ -187,20 +207,26 @@ export function HomeScreen() {
         <div className="rounded-card bg-surface shadow-card">
           <EmptyState
             title={isToday ? 'Nothing logged yet' : 'Nothing logged this day'}
-            body={isToday ? 'Snap a photo or type one sentence — it takes seconds.' : undefined}
+            body={
+              isToday
+                ? 'Snap a photo or type one sentence — it takes seconds.'
+                : canLog
+                  ? 'Forgot to log? Add what you ate that day.'
+                  : undefined
+            }
             action={
-              isToday && (
+              canLog && (
                 <div className="flex gap-2">
                   <Button
                     icon={<Camera className="size-5" />}
-                    onClick={() => navigate('/log?mode=photo')}
+                    onClick={() => navigate(logPath('photo'))}
                   >
                     Snap a meal
                   </Button>
                   <Button
                     variant="soft"
                     icon={<Keyboard className="size-5" />}
-                    onClick={() => navigate('/log?mode=text')}
+                    onClick={() => navigate(logPath('text'))}
                   >
                     Type it
                   </Button>

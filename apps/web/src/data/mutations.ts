@@ -18,11 +18,12 @@ import {
   type TemplateCandidate,
   addDays,
   localHour,
+  toDateKey,
   type Intensity,
   type WorkoutType,
 } from '@crumb/core';
 import { db } from '../lib/db';
-import { deviceTimeZone } from '../lib/time';
+import { deviceTimeZone, typicalLoggedAt } from '../lib/time';
 import { queries, refs } from './hooks';
 
 /*
@@ -46,6 +47,8 @@ export interface SaveMealsInput {
   aiModel?: string;
   memory: ReadonlyMap<string, FoodMemory>;
   templateId?: string;
+  /** Logging for an earlier day: timestamp entries at a typical time on that day. */
+  backdated?: boolean;
 }
 
 export interface SavedEntry {
@@ -66,7 +69,9 @@ export function saveMeals(input: SaveMealsInput): SavedEntry[] {
     const entry: FoodEntry = {
       date: input.date,
       // Keep multi-meal saves in the order they were described.
-      loggedAt: new Date(now.getTime() + index).toISOString(),
+      loggedAt: input.backdated
+        ? typicalLoggedAt(input.date, draft.mealType, index)
+        : new Date(now.getTime() + index).toISOString(),
       mealType: draft.mealType,
       inputType: input.inputType,
       rawInput: input.rawInput?.slice(0, 1000) || undefined,
@@ -162,11 +167,15 @@ export function addWorkout(
     confidence: Activity['confidence'];
   },
 ): string {
-  const iso = new Date().toISOString();
+  const now = new Date();
+  const iso = now.toISOString();
   const ref = doc(refs.activities(uid));
+  // A workout added for an earlier day starts that evening, not today.
+  const startedAt =
+    toDateKey(now, deviceTimeZone()) === date ? iso : new Date(`${date}T18:00:00`).toISOString();
   const activity: Activity = {
     date,
-    startedAt: iso,
+    startedAt,
     type: w.type,
     label: w.label,
     durationMin: w.durationMin,
