@@ -22,7 +22,7 @@ All personal data lives in Cloud Firestore under the person's own user id. Secur
 
 ## What is never stored
 
-- **Photos.** A meal photo is compressed on the phone (≈1024 px JPEG), sent to the API
+- **Photos.** A meal photo is compressed on the phone (≈768 px JPEG), sent to the API
   once for interpretation and discarded. Only the tiny thumbnail is kept.
 - **Location.** The walk planner sends the current position with one request; the API
   uses it to plan the loop and does not store or log it.

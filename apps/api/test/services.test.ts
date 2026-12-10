@@ -77,6 +77,31 @@ describe('Gemini client model fallback', () => {
     );
   });
 
+  it('uses the fast settings by default: minimal thinking, text model for voice', async () => {
+    const fast = loadEnv({
+      AI_PROVIDER: 'gemini-api',
+      GEMINI_API_KEY: 'k',
+      AI_MODEL_TEXT: 'gemini-3.5-flash-lite',
+      AI_MODEL_VISION: 'gemini-3.6-flash',
+    });
+    expect(fast.AI_TIMEOUT_MS).toBe(12000);
+    const seen: { model: string; thinking: unknown }[] = [];
+    const fake: GenerateContent = {
+      generateContent: (async (p: { model: string; config?: { thinkingConfig?: unknown } }) => {
+        seen.push({ model: p.model, thinking: p.config?.thinkingConfig });
+        return { text: '{"text":"two rotis"}' } as never;
+      }) as GenerateContent['generateContent'],
+    };
+    await createGeminiClient(fast, silentLogger, fake).transcribe({
+      base64: 'AAAA',
+      mimeType: 'audio/webm',
+    });
+    expect(seen[0]).toEqual({
+      model: 'gemini-3.5-flash-lite',
+      thinking: { thinkingLevel: 'MINIMAL' },
+    });
+  });
+
   it('sends a structured-output schema with the request', async () => {
     let seen: unknown;
     const fake: GenerateContent = {

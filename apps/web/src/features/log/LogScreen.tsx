@@ -1,4 +1,4 @@
-import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { CalendarDays, Camera, Check, Mic, MicOff, Search, Sparkles } from 'lucide-react';
 import {
@@ -66,6 +66,8 @@ export function LogScreen() {
 
   const [viaVoice, setViaVoice] = useKeptState(`log-voice:${uid}`, false);
   const [polishing, setPolishing] = useState(false);
+  /** Bumped when a voice clean-up's answer should be ignored (Analyze was tapped first). */
+  const polishRun = useRef(0);
   // Whatever was already typed when the mic was tapped; speech is added after it, not swapped in.
   const voiceBase = useRef('');
   const withBase = (t: string) => (voiceBase.current ? `${voiceBase.current} ${t}` : t);
@@ -77,11 +79,13 @@ export function LogScreen() {
     async (audio) => {
       // Swap the browser's quick transcript for the AI's; keep the quick one on any failure.
       setPolishing(true);
+      const run = ++polishRun.current;
       try {
         const { text: better } = await api.transcribe({
           audioBase64: await blobToBase64(audio),
           mimeType: audio.type || 'audio/webm',
         });
+        if (run !== polishRun.current) return;
         if (better) {
           setText(withBase(better));
           setViaVoice(true);
@@ -89,7 +93,7 @@ export function LogScreen() {
       } catch {
         /* keep the browser transcript */
       } finally {
-        setPolishing(false);
+        if (run === polishRun.current) setPolishing(false);
       }
     },
   );
@@ -109,23 +113,28 @@ export function LogScreen() {
     void loadFoodDb().then(setDb);
   }, []);
   const typed = useDeferredValue(text.trim());
-  const listDrafts = useMemo<MealDraft[] | null>(() => {
-    if (!db || typed.length < 2) return null;
-    const interp = parseMealText(typed, db);
-    if (interp.status !== 'ok') return null;
-    const drafts = buildMealDrafts(interp, {
-      db,
-      inputType: 'text',
-      memory: memory.map,
-      templates,
-      hour: hourNow(profile.timezone),
-    });
-    const items = drafts.flatMap((d) => d.items);
-    const sure = items.every(
-      (i) => !i.needsInput && (i.basis.idConfidence === 'high' || i.basis.userChoseFood),
-    );
-    return items.length > 0 && sure ? drafts : null;
-  }, [db, typed, memory.map, templates, profile.timezone]);
+  /** Drafts for `t` if the food list knows every food in it for sure, else null. */
+  const draftsFromList = useCallback(
+    (t: string): MealDraft[] | null => {
+      if (!db || t.length < 2) return null;
+      const interp = parseMealText(t, db);
+      if (interp.status !== 'ok') return null;
+      const drafts = buildMealDrafts(interp, {
+        db,
+        inputType: 'text',
+        memory: memory.map,
+        templates,
+        hour: hourNow(profile.timezone),
+      });
+      const items = drafts.flatMap((d) => d.items);
+      const sure = items.every(
+        (i) => !i.needsInput && (i.basis.idConfidence === 'high' || i.basis.userChoseFood),
+      );
+      return items.length > 0 && sure ? drafts : null;
+    },
+    [db, memory.map, templates, profile.timezone],
+  );
+  const listDrafts = useMemo(() => draftsFromList(typed), [draftsFromList, typed]);
   const listItems = listDrafts?.flatMap((d) => d.items) ?? [];
   const photoMode = params.get('mode') === 'photo';
 
@@ -161,8 +170,18 @@ export function LogScreen() {
     const t = text.trim();
     if (!t) return;
     speech.cancel();
+    // A voice clean-up still running is dropped: analysing what's on screen now is faster.
+    polishRun.current++;
+    setPolishing(false);
+    const inputType = viaVoice ? 'voice' : 'text';
+    // Every food already known for sure: no AI round trip, the review sheet opens at once.
+    const known = typed === t ? listDrafts : draftsFromList(t);
+    if (known) {
+      flow.fromList(known, t, inputType);
+      return;
+    }
     // The text stays until the meal is saved, so closing the sheet or leaving loses nothing.
-    await flow.analyze({ text: t, inputType: viaVoice ? 'voice' : 'text' });
+    await flow.analyze({ text: t, inputType });
   }
 
   return (
@@ -272,7 +291,7 @@ export function LogScreen() {
           <Button
             className="ml-auto"
             icon={<Sparkles className="size-5" />}
-            disabled={!text.trim() || polishing || flow.sheet.status === 'analyzing'}
+            disabled={!text.trim() || flow.sheet.status === 'analyzing'}
             onClick={() => void onAnalyze()}
           >
             Analyze

@@ -94,8 +94,8 @@ test('the PRD demo: log, move, get a nudge, plan a walk, keep going offline', as
     await expect(page.getByText(/Added · ~[\d,]+ kcal/)).toBeVisible();
 
     await page.getByLabel('Describe your meal').fill('2 idlis and sambar');
+    // Foods the list knows for sure open straight away, with no AI and no network.
     await page.getByRole('button', { name: 'Analyze' }).click();
-    await expect(page.getByText(/The AI is taking a break/)).toBeVisible();
     await page.getByRole('button', { name: /Looks right/ }).click();
 
     // Third time in two weeks: offer to save it as a usual meal.

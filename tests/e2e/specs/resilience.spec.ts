@@ -21,11 +21,26 @@ test('when the AI is down, logging falls back to basic mode instead of failing',
       body: JSON.stringify({ error: { code: 'ai_unavailable', message: 'AI is resting' } }),
     }),
   );
-  await describeMeal(page, 'two rotis and a bowl of dal');
+  // The chutney isn't in the food list, so this needs the AI, which is down.
+  await describeMeal(page, 'two rotis and dal with homemade mystery chutney');
   await expect(page.getByText(/The AI is taking a break/)).toBeVisible();
   await expect(page.getByRole('dialog').getByText('Rotis')).toBeVisible();
   await page.getByRole('button', { name: /Looks right/ }).click();
   await expect(page.getByText(/Logged · ~[\d,]+ kcal/)).toBeVisible();
+});
+
+test('foods the list knows for sure skip the AI, so the review opens at once', async ({ page }) => {
+  await onboard(page);
+  let aiCalls = 0;
+  await page.route('**/api/meals/interpret', (route) => {
+    aiCalls++;
+    return route.continue();
+  });
+  await describeMeal(page, 'two rotis and a bowl of dal');
+  const sheet = page.getByRole('dialog');
+  await expect(sheet.getByText('Rotis')).toBeVisible({ timeout: 2000 });
+  await expect(page.getByText(/The AI is taking a break/)).toHaveCount(0);
+  expect(aiCalls).toBe(0);
 });
 
 test('a photo becomes an editable plate with confidence labels and a tiny thumbnail', async ({
