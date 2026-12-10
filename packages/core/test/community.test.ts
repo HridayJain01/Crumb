@@ -50,11 +50,12 @@ describe('shareable names', () => {
 });
 
 describe('merging contributions', () => {
-  it(`publishes a food once ${COMMUNITY_MIN_USERS} different users have logged it`, () => {
+  it('adds a food to the list as soon as one user logs it, then averages later users', () => {
+    expect(COMMUNITY_MIN_USERS).toBe(1);
     let food = mergeCommunityFood(undefined, oats(100), at);
-    expect([food.users, food.published]).toEqual([1, false]);
+    expect([food.users, food.published]).toEqual([1, true]);
     food = mergeCommunityFood(food, oats(120), at);
-    expect([food.users, food.published]).toEqual([2, false]);
+    expect([food.users, food.published]).toEqual([2, true]);
     food = mergeCommunityFood(food, oats(110), at);
     expect([food.users, food.published]).toEqual([3, true]);
     expect(food.per100g.kcal).toBe(110);

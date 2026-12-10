@@ -1,3 +1,4 @@
+import type { APIRequestContext } from '@playwright/test';
 import { expect, test } from './fixtures';
 import { FIRESTORE, onboard, zoneForLocalHour } from './helpers';
 
@@ -7,12 +8,8 @@ const str = (v: string) => ({ stringValue: v });
 const num = (v: number) => ({ doubleValue: v });
 const map = (o: Record<string, unknown>) => ({ mapValue: { fields: o } });
 
-/** A food the server has shared (3 users logged it), written with emulator admin access. */
-async function shareFood(
-  request: import('@playwright/test').APIRequestContext,
-  key: string,
-  published: boolean,
-) {
+/** A food in the shared list, written with emulator admin access. */
+async function shareFood(request: APIRequestContext, key: string, published: boolean) {
   const res = await request.patch(`${FIRESTORE}/communityFoods/${key}`, {
     headers: { Authorization: 'Bearer owner' },
     data: {
@@ -23,7 +20,7 @@ async function shareFood(
         per100g: map({ kcal: num(110), proteinG: num(4), carbsG: num(18), fatG: num(2.4) }),
         unit: str('bowl'),
         gramsPerUnit: num(200),
-        users: { integerValue: published ? '3' : '2' },
+        users: { integerValue: '1' },
         published: { booleanValue: published },
         createdAt: str('2026-12-09T08:00:00.000Z'),
         updatedAt: str('2026-12-09T08:00:00.000Z'),
@@ -33,7 +30,7 @@ async function shareFood(
   expect(res.ok()).toBe(true);
 }
 
-test('foods shared by 3+ users show up in search for everyone', async ({ page }) => {
+test('foods other users added show up in search like any other food', async ({ page }) => {
   await shareFood(page.request, 'qwzx-bowl', true);
   await shareFood(page.request, 'vrnk-bowl', false);
   await onboard(page);
@@ -46,7 +43,7 @@ test('foods shared by 3+ users show up in search for everyone', async ({ page })
   await expect(page.getByText(/Not in our list yet/)).toBeVisible();
 
   await search.fill('qwzx');
-  const shared = page.getByRole('button', { name: /Qwzx bowl\s*Community/ });
+  const shared = page.getByRole('button', { name: /^Qwzx bowl ~110 kcal/ });
   await expect(shared).toBeVisible();
   await shared.click();
   const sheet = page.getByRole('dialog');

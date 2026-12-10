@@ -8,13 +8,14 @@ import { applyFatFactor } from '../nutrition/estimate';
 import { capitalize, round1 } from '../util';
 
 /*
- * The community food list: foods that are not in the bundled table, learned from what
- * users log. Only the server writes it. A food is shared with everyone once
- * COMMUNITY_MIN_USERS different people have logged it under the same name. What is
- * shared is a generic name and per-100 g numbers: never who logged it or what they typed.
+ * The shared food list: foods that are not in the bundled table, learned from what users
+ * log. Only the server writes it. A food joins everyone's list as soon as one person logs
+ * it; later loggers refine its numbers (one vote each). What is shared is a generic name
+ * and per-100 g numbers: never who logged it or what they typed.
  */
 
-export const COMMUNITY_MIN_USERS = 3;
+/** People who must log a food before it is shared: 1 = straight into the list. */
+export const COMMUNITY_MIN_USERS = 1;
 /** Items one request may contribute. */
 export const COMMUNITY_MAX_ITEMS = 10;
 export const COMMUNITY_ID_PREFIX = 'c:';

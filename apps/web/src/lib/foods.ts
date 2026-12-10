@@ -2,7 +2,7 @@ import { communityFoodDef, type CommunityFood, type FoodDb, type FoodDef } from 
 
 /*
  * The food list: the bundled table (own chunk, precached by the service worker) plus the
- * shared community foods that 3+ users have logged. Community foods come from the local
+ * foods Crumb users have added (the shared list). Shared foods come from the local
  * Firestore cache first, so the list is instant and works offline; a fresh copy is
  * fetched once per session in the background and used from the next lookup on.
  * Bundled foods always win a name clash (they are indexed first).

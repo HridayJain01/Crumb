@@ -303,7 +303,7 @@ export function describeAssumptions(a: AssumptionInput): string[] {
       notes.push('Typical home-style recipe values');
       break;
     case 'community':
-      notes.push('Averaged from what several Crumb users logged');
+      notes.push('From foods Crumb users have added');
       break;
     case 'memory':
       notes.push('Based on your earlier confirmed entries');

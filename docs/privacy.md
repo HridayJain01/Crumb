@@ -42,13 +42,13 @@ grows for everyone. To keep that private:
   "my shake", "nani ka achar"), contact details or long numbers stays in your own foods only.
   The server checks again, and also rejects implausible numbers and names already in the list.
 - The server counts each person **once per food** under a one-way hash, in a collection no
-  client can read. A food becomes visible to signed-in users only after **3 different
-  people** have logged it; until then nobody but the server sees it.
+  client can read. A food joins the list for every signed-in user **as soon as one person
+  logs it**; each later person refines its numbers.
 - Shared foods are anonymous and stay after an account is deleted; nothing in them points
   back to you. One bad estimate can't skew a food: numbers more than 2× off the average count
   the person but don't change the values.
-- Limit: guest accounts count as people, so someone with several guest accounts could publish a
-  food alone. It would still only be a name with plausible numbers.
+- Limit: anyone can add a food, so a misspelled or odd name can appear in the list. It is
+  still only a generic name with plausible numbers.
 
 ## AI processing
 

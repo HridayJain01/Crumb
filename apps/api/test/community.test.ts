@@ -11,15 +11,16 @@ const item = (name = 'Qwzx bowl', kcal = 110) => ({
 type Community = Record<string, { users: number; published: boolean; name: string }>;
 
 describe('POST /api/foods/contribute', () => {
-  it('shares a food only after 3 different users log it, counting each user once', async () => {
+  it('shares a food as soon as one user logs it, counting each user once', async () => {
     const { call, store } = makeTestApp();
     const send = (uid: string) => call('POST', '/api/foods/contribute', { items: [item()] }, uid);
     const community = () => store.dump().community as Community;
 
     expect(await json(await send('alice'))).toEqual({ counted: 1 });
+    expect(community()['qwzx-bowl']).toMatchObject({ users: 1, published: true });
     expect(await json(await send('alice'))).toEqual({ counted: 0 });
     await send('bob');
-    expect(community()['qwzx-bowl']).toMatchObject({ users: 2, published: false });
+    expect(community()['qwzx-bowl']).toMatchObject({ users: 2, published: true });
     await send('carol');
     expect(community()['qwzx-bowl']).toMatchObject({ users: 3, published: true });
   });
