@@ -35,7 +35,8 @@ test('log a meal for yesterday from the day view', async ({ page }) => {
     const yesterday = /\?date=(\d{4}-\d{2}-\d{2})/.exec(page.url())![1]!;
     await page.getByRole('button', { name: 'Next day' }).click();
     await expect(page.getByRole('heading', { name: 'Today', exact: true })).toBeVisible();
-    await expect(page.getByText('Nothing logged yet')).toBeVisible();
+    // The empty-day heading; a time-of-day reminder can say "Nothing logged yet today" too.
+    await expect(page.getByRole('heading', { name: 'Nothing logged yet' })).toBeVisible();
 
     const uid = await currentUid(page);
     await expect.poll(async () => (await serverDocs(page, `users/${uid}/entries`)).length).toBe(1);
