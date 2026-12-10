@@ -1,6 +1,7 @@
 import {
   deleteDoc,
   doc,
+  getDoc,
   getDocs,
   increment,
   setDoc,
@@ -26,11 +27,12 @@ import {
   type TemplateCandidate,
   addDays,
   localHour,
+  toDateKey,
   type Intensity,
   type WorkoutType,
 } from '@crumb/core';
 import { db } from '../lib/db';
-import { deviceTimeZone } from '../lib/time';
+import { deviceTimeZone, typicalLoggedAt } from '../lib/time';
 import { queries, refs } from './hooks';
 
 /*
@@ -54,6 +56,8 @@ export interface SaveMealsInput {
   aiModel?: string;
   memory: ReadonlyMap<string, FoodMemory>;
   templateId?: string;
+  /** Logging for an earlier day: timestamp entries at a typical time on that day. */
+  backdated?: boolean;
 }
 
 export interface SavedEntry {
@@ -74,7 +78,9 @@ export function saveMeals(input: SaveMealsInput): SavedEntry[] {
     const entry: FoodEntry = {
       date: input.date,
       // Keep multi-meal saves in the order they were described.
-      loggedAt: new Date(now.getTime() + index).toISOString(),
+      loggedAt: input.backdated
+        ? typicalLoggedAt(input.date, draft.mealType, index)
+        : new Date(now.getTime() + index).toISOString(),
       mealType: draft.mealType,
       inputType: input.inputType,
       rawInput: input.rawInput?.slice(0, 1000) || undefined,
@@ -132,6 +138,25 @@ export function updateEntryItems(uid: string, id: string, entry: FoodEntry, item
     updatedAt: new Date().toISOString(),
   };
   settle(setDoc(refs.entry(uid, id), updated));
+  // Items renamed while editing a saved meal join the user's foods under the new name.
+  const before = new Map(entry.items.map((i) => [i.id, i.name]));
+  for (const item of items) {
+    if (item.userNamed && before.get(item.id) !== item.name) {
+      settle(rememberFood(uid, item, updated.mealType));
+    }
+  }
+}
+
+async function rememberFood(uid: string, item: FoodItem, mealType: FoodEntry['mealType']) {
+  const ref = refs.memoryItem(uid, memoryKeyFor(item.name, item.foodId));
+  let prev: FoodMemory | undefined;
+  try {
+    const snap = await getDoc(ref);
+    prev = snap.exists() ? (snap.data() as FoodMemory) : undefined;
+  } catch {
+    prev = undefined; // offline and not cached: start the record fresh
+  }
+  await setDoc(ref, updateFoodMemory(prev, item, mealType, new Date(), true));
 }
 
 /** Today's step total from the phone or watch, typed by the user (one doc per day). */
@@ -170,11 +195,15 @@ export function addWorkout(
     confidence: Activity['confidence'];
   },
 ): string {
-  const iso = new Date().toISOString();
+  const now = new Date();
+  const iso = now.toISOString();
   const ref = doc(refs.activities(uid));
+  // A workout added for an earlier day starts that evening, not today.
+  const startedAt =
+    toDateKey(now, deviceTimeZone()) === date ? iso : new Date(`${date}T18:00:00`).toISOString();
   const activity: Activity = {
     date,
-    startedAt: iso,
+    startedAt,
     type: w.type,
     label: w.label,
     durationMin: w.durationMin,

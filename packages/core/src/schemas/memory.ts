@@ -16,6 +16,8 @@ export const FoodMemorySchema = z.object({
   per100g: NutrientsSchema,
   mealTypeCounts: z.record(z.string(), z.number().int().min(0)),
   corrections: z.number().int().min(0),
+  /** A food the user named themselves: shown in search and one-tap from its first use. */
+  named: z.boolean().optional(),
   /** The user typed this food's calories in themselves: their numbers beat the food table. */
   userSet: z.boolean().optional(),
   /** Set for a home recipe the user entered: the whole pot, split into servings. */

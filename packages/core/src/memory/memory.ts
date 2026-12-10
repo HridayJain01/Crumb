@@ -11,6 +11,7 @@ import {
   MEMORY_MIN_COUNT,
   sumItems,
 } from '../nutrition/estimate';
+import { normalizeFoodName } from '../nutrition/normalize';
 import { formatQuantity, naturalQuantity } from '../nutrition/units';
 import { makeId, round1 } from '../util';
 
@@ -41,9 +42,10 @@ export function updateFoodMemory(
   }
   const sameUnit = prev?.typicalUnit === item.unit;
   const per100g = applyFatFactor(item.basis.per100g, item.basis.fatFactor);
+  const named = Boolean(prev?.named || item.userNamed);
   return {
     key: memoryKeyFor(item.name, item.foodId),
-    label: prev?.label ?? item.name,
+    label: item.userNamed ? item.name : (prev?.label ?? item.name),
     foodId: item.foodId,
     emoji: item.emoji,
     count: (prev?.count ?? 0) + 1,
@@ -63,6 +65,7 @@ export function updateFoodMemory(
       [mealType]: (prev?.mealTypeCounts?.[mealType] ?? 0) + 1,
     },
     corrections: (prev?.corrections ?? 0) + (corrected ? 1 : 0),
+    ...(named ? { named: true } : {}),
     // Calories the user set stay theirs: items built from this memory keep the 'user' origin.
     ...(item.basis.nutritionOrigin === 'user' ? { userSet: true } : {}),
     ...(prev?.recipe ? { recipe: prev.recipe } : {}),
@@ -107,6 +110,37 @@ export function recipeMemory(
     corrections: 0,
     recipe: { ingredients: ingredientsText.slice(0, 1000), servings },
   };
+}
+
+/** Foods used often enough, or named by the user, to offer back to them. */
+function isFamiliar(m: FoodMemory): boolean {
+  return m.count >= 2 || (Boolean(m.named) && m.count >= 1);
+}
+
+/**
+ * The user's own foods (ones not in the bundled table) whose name matches the query,
+ * for food search. Named foods first, then the most used.
+ */
+export function searchPersonalFoods(
+  memories: readonly FoodMemory[],
+  query: string,
+  limit = 4,
+): FoodMemory[] {
+  const q = normalizeFoodName(query);
+  if (!q) return [];
+  return memories
+    .filter((m) => m.foodId === null && m.count >= 1)
+    .filter((m) => {
+      const label = normalizeFoodName(m.label);
+      return label.includes(q) || q.split(' ').every((t) => label.includes(t));
+    })
+    .sort(
+      (a, b) =>
+        Number(Boolean(b.named)) - Number(Boolean(a.named)) ||
+        b.count - a.count ||
+        b.lastUsed.localeCompare(a.lastUsed),
+    )
+    .slice(0, limit);
 }
 
 /** What the user changed relative to the AI draft (PRD §14). */
@@ -276,7 +310,7 @@ export function memoryHints(
         .slice(0, 60),
     }));
   const foods = memories
-    .filter((m) => m.count >= 2)
+    .filter(isFamiliar)
     .slice()
     .sort((a, b) => b.count - a.count || b.lastUsed.localeCompare(a.lastUsed))
     .slice(0, 15 - hints.length)
@@ -322,7 +356,7 @@ export function quickAdds(
       subtitle: `${tpl.items.length} items · ${approxKcal(tpl.items.reduce((s, i) => s + i.nutrition.kcal, 0))} kcal`,
     }));
   const f = memories
-    .filter((m) => m.count >= 2)
+    .filter(isFamiliar)
     .slice()
     .sort(
       (a, b) =>

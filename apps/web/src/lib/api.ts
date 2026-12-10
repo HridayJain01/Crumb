@@ -12,6 +12,7 @@ import {
   type InterpretMealRequest,
   type TranscribeRequest,
   type WalkRoutesRequest,
+  type ContributeFoodsRequest,
 } from '@crumb/core';
 import type { ZodType } from 'zod';
 import { auth } from './firebase';
@@ -87,6 +88,8 @@ export const api = {
   transcribe: (body: TranscribeRequest) =>
     request('POST', '/voice/transcribe', TranscribeResponseSchema, body, 20_000),
   insight: (body: InsightRequest) => request('POST', '/insights', InsightResponseSchema, body),
+  contributeFoods: (body: ContributeFoodsRequest) =>
+    request<{ counted: number }>('POST', '/foods/contribute', null, body),
   walkRoutes: (body: WalkRoutesRequest) =>
     request('POST', '/walk/routes', WalkRoutesResponseSchema, body),
   googleHealthStart: () =>

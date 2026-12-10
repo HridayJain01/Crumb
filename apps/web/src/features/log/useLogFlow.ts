@@ -5,6 +5,7 @@ import {
   approxKcal,
   buildItemFromMemory,
   buildMealDrafts,
+  communityContributions,
   cloneTemplateItems,
   mealTypeForHour,
   memoryHints,
@@ -69,6 +70,10 @@ export function useLogFlow(opts: {
   const navigate = useNavigate();
 
   const close = useCallback(() => setSheet(CLOSED), [setSheet]);
+  const today = todayKey(opts.profile.timezone);
+  const date = opts.date ?? today;
+  /** Logging for an earlier day (from the day view or the date picker). */
+  const backdated = date < today;
 
   const toDrafts = useCallback(
     async (interp: AiMealInterpretation, inputType: InputType, mealTypeHint?: MealType) => {
@@ -231,7 +236,8 @@ export function useLogFlow(opts: {
     (drafts: MealDraft[]) => {
       const saved = saveMeals({
         uid: opts.uid,
-        date: opts.date ?? todayKey(opts.profile.timezone),
+        date,
+        backdated,
         drafts,
         originalItems: sheet.originals,
         inputType: sheet.inputType,
@@ -242,21 +248,16 @@ export function useLogFlow(opts: {
       });
       setSheet(CLOSED);
       announce(saved);
-      navigate('/');
+      // Foods that aren't in any list yet help grow the shared one (generic names only).
+      const offer = communityContributions(drafts.flatMap((d) => d.items));
+      if (offer.length && navigator.onLine) {
+        api.contributeFoods({ items: offer }).catch(() => undefined);
+      }
+      navigate(backdated ? `/?date=${date}` : '/');
       const first = saved[0];
       if (first) void offerTemplate(first);
     },
-    [
-      setSheet,
-      opts.uid,
-      opts.date,
-      opts.profile.timezone,
-      opts.memory,
-      sheet,
-      announce,
-      navigate,
-      offerTemplate,
-    ],
+    [setSheet, opts.uid, date, backdated, opts.memory, sheet, announce, navigate, offerTemplate],
   );
 
   /** One tap: usual meal or frequent food, saved immediately with undo (no AI call). */
@@ -276,9 +277,19 @@ export function useLogFlow(opts: {
         if (!m) return;
         items = [buildItemFromMemory(m, await loadFoodDb())];
       }
+      if (backdated) {
+        // For an earlier day the meal type can't be guessed from the clock: review first.
+        setSheet({
+          ...CLOSED,
+          status: 'ready',
+          inputType: 'quick',
+          drafts: [{ mealType, items }],
+        });
+        return;
+      }
       const saved = saveMeals({
         uid: opts.uid,
-        date: opts.date ?? todayKey(opts.profile.timezone),
+        date,
         drafts: [{ mealType, items }],
         originalItems: [],
         inputType: 'quick',
@@ -287,7 +298,16 @@ export function useLogFlow(opts: {
       });
       announce(saved, 'Added');
     },
-    [opts.uid, opts.date, opts.profile.timezone, opts.templates, opts.memory, announce],
+    [
+      setSheet,
+      opts.uid,
+      date,
+      backdated,
+      opts.profile.timezone,
+      opts.templates,
+      opts.memory,
+      announce,
+    ],
   );
 
   return { sheet, setSheet, analyze, fromList, startManual, confirm, quickAdd, close };

@@ -125,6 +125,17 @@ service cloud.firestore {
       }
     }
 
+    // Shared food list, written only by the server (Admin SDK). Signed-in users read the
+    // foods that 3+ different people have logged; who logged them is never readable.
+    match /communityFoods/{key} {
+      allow read: if signedIn() && resource.data.published == true;
+      allow write: if false;
+
+      match /contributors/{contributor} {
+        allow read, write: if false;
+      }
+    }
+
     match /private/{document=**} {
       allow read, write: if false;
     }

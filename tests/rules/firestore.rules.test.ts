@@ -223,3 +223,46 @@ describe('weight and water', () => {
     await assertFails(setDoc(doc(bob(), 'users/alice/water/2026-12-04'), { ...base, glasses: 1 }));
   });
 });
+
+describe('shared food list', () => {
+  const food = (published: boolean) => ({
+    key: 'masala-oat',
+    name: 'Masala oats',
+    emoji: '🥣',
+    per100g: { kcal: 110, proteinG: 4, carbsG: 18, fatG: 2.5 },
+    unit: 'bowl',
+    users: published ? 3 : 1,
+    published,
+    createdAt: iso,
+    updatedAt: iso,
+  });
+
+  beforeEach(async () => {
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      const db = ctx.firestore();
+      await setDoc(doc(db, 'communityFoods/masala-oat'), food(true));
+      await setDoc(doc(db, 'communityFoods/rare-dish'), { ...food(false), key: 'rare-dish' });
+      await setDoc(doc(db, 'communityFoods/masala-oat/contributors/abc'), { at: iso });
+    });
+  });
+
+  it('lets signed-in users read published foods only', async () => {
+    await assertSucceeds(getDoc(doc(alice(), 'communityFoods/masala-oat')));
+    await assertFails(getDoc(doc(alice(), 'communityFoods/rare-dish')));
+    await assertFails(getDoc(doc(anonymous(), 'communityFoods/masala-oat')));
+    const { query, where } = await import('firebase/firestore');
+    await assertSucceeds(
+      getDocs(query(collection(alice(), 'communityFoods'), where('published', '==', true))),
+    );
+    await assertFails(getDocs(collection(alice(), 'communityFoods')));
+  });
+
+  it('never lets a client write foods or see who contributed', async () => {
+    await assertFails(setDoc(doc(alice(), 'communityFoods/new-food'), food(true)));
+    await assertFails(updateDoc(doc(alice(), 'communityFoods/masala-oat'), { users: 99 }));
+    await assertFails(getDoc(doc(alice(), 'communityFoods/masala-oat/contributors/abc')));
+    await assertFails(
+      setDoc(doc(bob(), 'communityFoods/masala-oat/contributors/bob'), { at: iso }),
+    );
+  });
+});

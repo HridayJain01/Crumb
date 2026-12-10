@@ -1,5 +1,5 @@
 /*
- * Photos are compressed on the device before upload (PRD §39): a ~1024 px JPEG for Gemini
+ * Photos are compressed on the device before upload (PRD §39): a ~768 px JPEG for Gemini (one image tile: fast to send and to read)
  * and a tiny ~192 px thumbnail for the timeline. The original is never uploaded or stored.
  */
 
@@ -71,7 +71,7 @@ export async function blobToBase64(blob: Blob): Promise<string> {
 
 export async function preparePhoto(file: File): Promise<PreparedPhoto> {
   const source = await decode(file);
-  const big = await toJpeg(draw(source, 1024), 0.8);
+  const big = await toJpeg(draw(source, 768), 0.8);
   let thumbDataUrl = await blobToDataUrl(await toJpeg(draw(source, 192), 0.7));
   if (thumbDataUrl.length > 38_000)
     thumbDataUrl = await blobToDataUrl(await toJpeg(draw(source, 128), 0.6));

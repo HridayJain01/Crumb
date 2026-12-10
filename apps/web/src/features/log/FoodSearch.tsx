@@ -1,9 +1,38 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Search } from 'lucide-react';
-import { fitsDiet, type Diet, type FoodDb, type FoodDef } from '@crumb/core';
+import {
+  buildItemFromMemory,
+  buildManualItem,
+  fitsDiet,
+  searchPersonalFoods,
+  type Diet,
+  type FoodDb,
+  type FoodDef,
+  type FoodItem,
+  type FoodMemory,
+} from '@crumb/core';
+import { useProfile } from '../../data/user';
+import { useMemory } from '../../data/memory';
 import { loadFoodDb } from '../../lib/foods';
 
-/** Instant, offline food search over the bundled table (no AI, no network). */
+/** A pick from the bundled table or from the user's own foods. */
+export type FoodPick = { food: FoodDef } | { memory: FoodMemory };
+
+/** The item a pick logs, at the user's usual amount when they have one. */
+function itemFromPick(
+  pick: FoodPick,
+  memory: ReadonlyMap<string, FoodMemory>,
+  db?: FoodDb,
+): FoodItem {
+  return 'food' in pick
+    ? buildManualItem(pick.food, { memory: memory.get(pick.food.id) })
+    : buildItemFromMemory(pick.memory, db);
+}
+
+/**
+ * Instant, offline food search over the user's own foods (ones they named or that the AI
+ * estimated before) and the bundled table. No AI, no network.
+ */
 export function FoodSearch({
   onPick,
   diet = 'any',
@@ -11,7 +40,8 @@ export function FoodSearch({
   initialQuery = '',
   placeholder = 'Search foods — roti, dal, paneer…',
 }: {
-  onPick: (food: FoodDef) => void;
+  /** `item` is ready to log; `pick` says where it came from. */
+  onPick: (item: FoodItem, pick: FoodPick) => void;
   diet?: Diet;
   autoFocus?: boolean;
   initialQuery?: string;
@@ -19,6 +49,9 @@ export function FoodSearch({
 }) {
   const [db, setDb] = useState<FoodDb | null>(null);
   const [q, setQ] = useState(initialQuery);
+  const { uid } = useProfile();
+  const memory = useMemory(uid);
+  const mine = useMemo(() => searchPersonalFoods(memory.list, q), [memory.list, q]);
   useEffect(() => {
     void loadFoodDb().then(setDb);
   }, []);
@@ -43,14 +76,44 @@ export function FoodSearch({
           className="h-full w-full bg-transparent text-[16px] font-medium outline-none placeholder:text-muted"
         />
       </label>
-      {results.length > 0 && (
+      {(mine.length > 0 || results.length > 0) && (
         <ul className="mt-2 divide-y divide-line overflow-hidden rounded-control bg-surface">
+          {mine.map((m) => (
+            <li key={m.key}>
+              <button
+                type="button"
+                onClick={() => {
+                  const pick = { memory: m };
+                  onPick(itemFromPick(pick, memory.map, db ?? undefined), pick);
+                  setQ('');
+                }}
+                className="flex w-full items-center gap-3 px-3 py-2.5 text-left transition hover:bg-surface-2"
+              >
+                <span className="text-2xl" aria-hidden>
+                  {m.emoji}
+                </span>
+                <span className="flex-1">
+                  <span className="block text-[15px] font-semibold">
+                    {m.label}{' '}
+                    <span className="ml-1 rounded-chip bg-primary-soft px-1.5 py-0.5 text-[11px] font-semibold text-primary-ink">
+                      Yours
+                    </span>
+                  </span>
+                  <span className="block text-[12px] font-normal text-muted">
+                    ~{Math.round(m.per100g.kcal)} kcal · {Math.round(m.per100g.proteinG)} g protein
+                    per 100 g
+                  </span>
+                </span>
+              </button>
+            </li>
+          ))}
           {results.map((f) => (
             <li key={f.id}>
               <button
                 type="button"
                 onClick={() => {
-                  onPick(f);
+                  const pick = { food: f };
+                  onPick(itemFromPick(pick, memory.map, db ?? undefined), pick);
                   setQ('');
                 }}
                 className="flex w-full items-center gap-3 px-3 py-2.5 text-left transition hover:bg-surface-2"
@@ -70,7 +133,7 @@ export function FoodSearch({
           ))}
         </ul>
       )}
-      {db && q.trim() && results.length === 0 && (
+      {db && q.trim() && results.length === 0 && mine.length === 0 && (
         <p className="mt-2 px-1 text-[13px] font-normal text-muted">
           Not in our list yet — describe it in the text box and the AI will estimate it.
         </p>

@@ -148,9 +148,9 @@ export function createGeminiClient(env: Env, log: Logger, sdk?: GenerateContent)
     },
 
     transcribe(audio) {
-      // Audio goes to the vision-tier model: it is the stronger multimodal one.
+      // Transcribing is easy: the fast text-tier model hears audio well enough.
       return generate(
-        modelChain(env, 'vision'),
+        modelChain(env, 'text'),
         TRANSCRIBE_SYSTEM,
         [
           { text: 'Transcribe this voice note.' },

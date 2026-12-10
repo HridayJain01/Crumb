@@ -30,12 +30,18 @@ const EnvSchema = z.object({
   AI_MODEL_TEXT: z.string().default('gemini-3.5-flash-lite'),
   AI_MODEL_VISION: z.string().default('gemini-3.6-flash'),
   AI_FALLBACK_MODELS: z.string().default('gemini-3.5-flash'),
-  /** `low` (default), `minimal`, `off` (omit thinking config), for latency vs. quality. */
-  AI_THINKING: z.enum(['minimal', 'low', 'off']).default('low'),
-  AI_TIMEOUT_MS: z.coerce.number().int().min(2000).max(55000).default(20000),
+  /**
+   * `minimal` (default: fastest), `low`, `off` (omit thinking config). The model only
+   * names foods and portions, and code does the maths, so extra thinking buys little.
+   */
+  AI_THINKING: z.enum(['minimal', 'low', 'off']).default('minimal'),
+  /** Per model attempt. Short, so a stuck model falls back fast within the app's 30 s. */
+  AI_TIMEOUT_MS: z.coerce.number().int().min(2000).max(55000).default(12000),
   AI_USER_DAILY_LIMIT: z.coerce.number().int().min(1).default(60),
   AI_GLOBAL_DAILY_LIMIT: z.coerce.number().int().min(1).default(3000),
   ROUTES_USER_DAILY_LIMIT: z.coerce.number().int().min(1).default(20),
+  /** Requests a user may make per day to add foods to the shared list. */
+  FOODS_USER_DAILY_LIMIT: z.coerce.number().int().min(1).default(40),
 
   /** Server key restricted to the Routes API. Optional: without it, loops are routed on OpenStreetMap. */
   MAPS_SERVER_KEY: z.string().optional(),

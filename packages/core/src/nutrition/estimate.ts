@@ -34,7 +34,15 @@ export const SIGMA = {
     ai_text: 0.2,
     ai_photo: 0.25,
   },
-  nutrition: { usda: 0.05, curated: 0.1, memory: 0.15, ai: 0.3, user: 0.03, none: 0.5 },
+  nutrition: {
+    usda: 0.05,
+    curated: 0.1,
+    community: 0.2,
+    memory: 0.15,
+    ai: 0.3,
+    user: 0.03,
+    none: 0.5,
+  },
   prep: { 'n/a': 0, known: 0.05, unknown: 0.1, restaurant: 0.2 },
 } as const satisfies {
   id: Record<Confidence | 'userChose', number>;
@@ -101,6 +109,8 @@ function nutritionSourceFor(origin: NutritionOrigin): NutritionSource {
       return 'usda_db';
     case 'curated':
       return 'curated_db';
+    case 'community':
+      return 'community_db';
     case 'memory':
       return 'memory';
     case 'ai':
@@ -292,6 +302,9 @@ export function describeAssumptions(a: AssumptionInput): string[] {
     case 'curated':
       notes.push('Typical home-style recipe values');
       break;
+    case 'community':
+      notes.push('From foods Crumb users have added');
+      break;
     case 'memory':
       notes.push('Based on your earlier confirmed entries');
       break;
@@ -393,10 +406,13 @@ export function buildItemFromAi(ai: AiFoodItem, ctx: ItemContext): FoodItem {
   const photo = ctx.inputType === 'photo';
   const byLabel = findMemory(ctx.memory, ai.name, null);
   const labelFood = byLabel?.foodId ? ctx.db.byId.get(byLabel.foodId) : undefined;
-  // A home recipe named exactly wins over a fuzzy table match ("Mom's dal" is not plain dal).
+  // A food the user named, or a home recipe, matched by its exact name wins over a fuzzy
+  // table match ("Mom's dal" is not plain dal).
+  const ownFood =
+    byLabel !== undefined && byLabel.foodId === null && Boolean(byLabel.named || byLabel.recipe);
   const match: FoodMatch | null = labelFood
     ? { food: labelFood, method: 'exact', score: 0 }
-    : byLabel?.recipe
+    : ownFood
       ? null
       : bestMatch(ctx.db, ai);
   const food = match?.food ?? null;
@@ -442,7 +458,8 @@ export function buildItemFromAi(ai: AiFoodItem, ctx: ItemContext): FoodItem {
     prep: prepCertainty(oilSensitive, ai.oilLevel, ai.setting),
   };
 
-  const name = capitalize(cleanLabel(ai.name) || food?.name || 'Food');
+  const name =
+    ownFood && byLabel ? byLabel.label : capitalize(cleanLabel(ai.name) || food?.name || 'Food');
   return finalizeItem(
     {
       id: makeId('i'),
@@ -754,4 +771,20 @@ export function sumItems(items: readonly FoodItem[]): Totals {
     kcal: { low: round1(Math.max(0, kcal - kSd)), high: round1(kcal + kSd) },
     proteinG: { low: round1(Math.max(0, proteinG - pSd)), high: round1(proteinG + pSd) },
   };
+}
+
+/**
+ * The user corrects what an item is called. A name that is exactly a food in the table
+ * switches to that food; any other name keeps the estimate and makes the item one of the
+ * user's own foods (remembered under that name, offered in search and one-tap).
+ */
+export function renameItem(item: FoodItem, newName: string, db?: FoodDb): FoodItem {
+  const name = cleanLabel(newName, 60);
+  if (!name || name === item.name) return item;
+  const match = db?.match(name);
+  if (match?.method === 'exact') {
+    if (match.food.id === item.foodId) return { ...item, name };
+    return { ...recomputeItem(item, { food: match.food }), name, alternatives: undefined };
+  }
+  return { ...item, name, foodId: null, userNamed: true, alternatives: undefined };
 }

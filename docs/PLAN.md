@@ -171,7 +171,7 @@ All endpoints take a Firebase ID token and use Zod schemas from `@crumb/core` on
   - An Atwater check: 4P + 4C + 9F must be within ±25% of kcal, or the per-100 g estimate is dropped.
   - At most 20 items.
   - One retry, then a 503.
-- **Images.** The client compresses to a 1024 px JPEG (about 100–200 KB), which is sent inline. The server never stores or logs it.
+- **Images.** The client compresses to a 768 px JPEG (about 60–120 KB), which is sent inline. The server never stores or logs it.
 - **AI call budget.** One call per typed, spoken or photographed meal. Insight wording only when the day's state hash changes, at most 6 times per user per day. Quick-add, edits, manual entry, totals, targets and energy make **zero** AI calls.
 - **Caps.** The server enforces 60 AI calls per user per day plus a global daily cap, to protect credits.
 
@@ -289,7 +289,7 @@ All endpoints take a Firebase ID token and use Zod schemas from `@crumb/core` on
 **PWA and performance:**
 - vite-plugin-pwa with `generateSW` precaches the app shell, the font and the lazy-loaded `foods.json`. `/api` calls always go to the network. The manifest includes maskable icons and shortcuts.
 - Camera: `<input type=file accept="image/*" capture="environment">`.
-- Images are compressed with canvas: 1024 px for the AI, a 192 px thumbnail for the timeline.
+- Images are compressed with canvas: 768 px for the AI, a 192 px thumbnail for the timeline.
 - Budgets: initial JS at most 250 KB gzipped (**met: ~135 KB**, see §19), LCP under 2.5 s on 4G, Lighthouse 90+ for performance, PWA and accessibility. Screens are code-split, and charts and the walk planner load lazily.
 
 ## 12. Security, privacy, safety

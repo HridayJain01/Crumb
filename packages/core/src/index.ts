@@ -19,6 +19,7 @@ export * from './energy/met';
 export * from './energy/energy';
 export * from './summary/day';
 export * from './memory/memory';
+export * from './community/community';
 export * from './insights/weekly';
 export * from './recommend/rules';
 export * from './recommend/food-suggestions';
